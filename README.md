@@ -64,17 +64,25 @@ cd perform-hub-backend-main
 npm install
 ```
 
-Create `perform-hub-backend-main/.env`:
+Copy `perform-hub-backend-main/.env.example` to `perform-hub-backend-main/.env` and fill it in:
 
 | Variable | Description | Example |
 |---|---|---|
 | `PORT` | Port the API listens on | `8000` |
-| `MONGODB_URI` | MongoDB connection string | `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/<db>` |
+| `MONGODB_URI` | MongoDB connection string. **Use a development database, never production** | `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/sunabine_dev` |
 | `JWT_SECRET` | Secret used to sign login tokens — use a long random string | |
 | `CLIENT_URL` | Frontend URL, allowed by CORS | `http://localhost:5173` |
 | `NODE_ENV` | Set to `production` in production (enables secure cookies) | |
 
-Start it with auto-reload:
+Fill the development database with sample data:
+
+```bash
+npm run seed
+```
+
+This creates 6 performers, 2 clients and 4 bookings. All sample accounts use the password `dev-password-123`; for example, log in as performer `aurora@example.test` or client `ana@example.test`. The script deletes all users and bookings first, so it only runs when the database name ends in `_dev` or `_test`. It refuses to touch any other database. Run it again any time to reset your local data.
+
+Start the API with auto-reload:
 
 ```bash
 npm run dev
@@ -89,7 +97,7 @@ cd perform-hub-main
 npm install
 ```
 
-Create `perform-hub-main/.env`:
+Copy `perform-hub-main/.env.example` to `perform-hub-main/.env` and fill it in:
 
 | Variable | Description | Example |
 |---|---|---|
