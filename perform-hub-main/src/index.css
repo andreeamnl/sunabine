@@ -142,7 +142,27 @@ button {
 }
 
 a:not(.btn-primary):not(.btn-secondary):not(.btn-outline) {
-  @apply text-[hsl(var(--primary))] hover:text-[hsl(var(--primary-dark))] underline-offset-4 hover:underline;
+  @apply text-[hsl(var(--primary))] hover:text-[hsl(var(--primary-dark))] underline-offset-4;
+}
+
+/* Only plain text links get an underline on hover. Styled links (menu items,
+   buttons, cards) have their own hover effect, and an extra underline on top
+   of it looked like a double line. Add the "link" class to opt a styled link in. */
+a:not([class]):hover,
+a.link:hover {
+  @apply underline;
+}
+
+/* Focus ring only for keyboard navigation, in the brand color, instead of the
+   browser's blue box after a mouse click */
+a:focus:not(:focus-visible) {
+  outline: none;
+}
+
+a:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 /* Animations */

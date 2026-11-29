@@ -3,6 +3,7 @@
 import { Link } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { usePerformerStore } from "../store/performerStore"
+import PerformerImage from "../components/PerformerImage"
 
 const HomePage = () => {
   const { performers, fetchPerformers, isLoading } = usePerformerStore()
@@ -121,13 +122,10 @@ const HomePage = () => {
 
                 {/* Main image */}
                 <div className="h-96 w-full overflow-hidden">
-                  <img
-                    src={
-                      performer.profileImage ||
-                      `/placeholder.svg?height=600&width=400&query=musician+performing+${index || "/placeholder.svg"}`
-                    }
-                    alt={performer.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  <PerformerImage
+                    src={performer.profileImage}
+                    name={performer.name}
+                    imgClassName="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                 </div>
 

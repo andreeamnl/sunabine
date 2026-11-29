@@ -8,6 +8,7 @@ import Calendar from "../components/Calendar"
 import CloudinaryUpload from "../components/CloudinaryUpload"
 import TimeSlotSelector from "../components/TimeSlotSelector"
 import BookingsList from "../components/BookingsList"
+import PerformerImage from "../components/PerformerImage"
 
 const Dashboard = () => {
   const navigate = useNavigate()
@@ -249,11 +250,7 @@ const Dashboard = () => {
             <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end">
               <div className="mr-6">
                 <div className="h-24 w-24 rounded-full border-4 border-white shadow-lg overflow-hidden bg-white">
-                  <img
-                    src={profileData.profileImage || "/placeholder.svg?height=200&width=200&query=musician+portrait"}
-                    alt={user?.name}
-                    className="h-full w-full object-cover"
-                  />
+                  <PerformerImage src={profileData.profileImage} name={user?.name} variant="avatar" />
                 </div>
               </div>
               <div className="text-white">
@@ -926,10 +923,11 @@ const Dashboard = () => {
                         <div className="flex items-center space-x-4">
                           <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-[hsl(var(--primary))] bg-[hsl(var(--muted))]">
                             {profileData.profileImage ? (
-                              <img
-                                src={profileData.profileImage || "/placeholder.svg"}
+                              <PerformerImage
+                                src={profileData.profileImage}
+                                name={user?.name}
                                 alt="Profile preview"
-                                className="w-full h-full object-cover"
+                                variant="avatar"
                               />
                             ) : (
                               <div className="flex items-center justify-center h-full text-[hsl(var(--muted-foreground))]">
@@ -959,10 +957,11 @@ const Dashboard = () => {
                           <div className="flex flex-col space-y-4">
                             <div className="relative w-full h-32 rounded-md overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--muted))]">
                               {profileData.bannerImage ? (
-                                <img
-                                  src={profileData.bannerImage || "/placeholder.svg"}
+                                <PerformerImage
+                                  src={profileData.bannerImage}
+                                  name={user?.name}
                                   alt="Banner preview"
-                                  className="w-full h-full object-cover"
+                                  variant="banner"
                                 />
                               ) : (
                                 <div className="flex items-center justify-center h-full text-[hsl(var(--muted-foreground))]">

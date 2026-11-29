@@ -7,6 +7,7 @@ import { useAuthStore } from "../store/authStore"
 import useBookingStore from "../store/bookingStore"
 import MediaGallery from "../components/MediaGallery"
 import BookingForm from "../components/BookingForm"
+import PerformerImage from "../components/PerformerImage"
 
 const PerformerProfile = () => {
   const { id } = useParams()
@@ -193,22 +194,17 @@ const PerformerProfile = () => {
       <div className="card overflow-hidden">
         {/* Header/Banner */}
         <div className="relative h-80 w-full overflow-hidden">
-          <img
-            src={currentPerformer.bannerImage || "/placeholder.svg?height=400&width=1200&query=music+stage+banner"}
+          <PerformerImage
+            src={currentPerformer.bannerImage}
+            name={currentPerformer.name}
             alt={`${currentPerformer.name} banner`}
-            className="w-full h-full object-cover"
+            variant="banner"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
             <div className="absolute bottom-0 left-0 right-0 p-8 flex items-end">
               <div className="mr-6">
                 <div className="h-24 w-24 rounded-full border-4 border-white shadow-lg overflow-hidden">
-                  <img
-                    src={
-                      currentPerformer.profileImage || "/placeholder.svg?height=200&width=200&query=musician+portrait"
-                    }
-                    alt={currentPerformer.name}
-                    className="h-full w-full object-cover"
-                  />
+                  <PerformerImage src={currentPerformer.profileImage} name={currentPerformer.name} variant="avatar" />
                 </div>
               </div>
               <div className="text-white">
@@ -228,33 +224,33 @@ const PerformerProfile = () => {
           <div className="lg:col-span-1">
             <div className="mb-8">
               <h2 className="text-xl font-semibold mb-4 bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] bg-clip-text text-transparent">
-                About
+                Despre
               </h2>
               <p className="text-[hsl(var(--foreground))]">{currentPerformer.bio}</p>
             </div>
 
             <div className="mb-8">
               <h2 className="text-xl font-semibold mb-4 bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] bg-clip-text text-transparent">
-                Details
+                Detalii
               </h2>
-              <div className="space-y-3">
-                <div className="flex items-center">
-                  <span className="text-[hsl(var(--muted-foreground))] w-24">Genre:</span>
-                  <span className="font-medium">{currentPerformer.genre}</span>
-                </div>
-                <div className="flex items-center">
-                  <span className="text-[hsl(var(--muted-foreground))] w-24">Location:</span>
-                  <span className="font-medium">{currentPerformer.location}</span>
-                </div>
-                <div className="flex items-center">
-                  <span className="text-[hsl(var(--muted-foreground))] w-24">Performance:</span>
-                  <span className="font-medium">{currentPerformer.performanceType || "Live Music"}</span>
-                </div>
-                <div className="flex items-center">
-                  <span className="text-[hsl(var(--muted-foreground))] w-24">Group Size:</span>
-                  <span className="font-medium">{currentPerformer.groupSize || 1} members</span>
-                </div>
-              </div>
+              {/* Two-column grid: the label column is as wide as the longest
+                  label, with a fixed gap, so labels and values never touch */}
+              <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-3">
+                <dt className="text-[hsl(var(--muted-foreground))]">Gen</dt>
+                <dd className="font-medium">{currentPerformer.genre}</dd>
+                <dt className="text-[hsl(var(--muted-foreground))]">Locație</dt>
+                <dd className="font-medium">{currentPerformer.location}</dd>
+                <dt className="text-[hsl(var(--muted-foreground))]">Tip spectacol</dt>
+                <dd className="font-medium">
+                  {!currentPerformer.performanceType || currentPerformer.performanceType === "Live Music"
+                    ? "Muzică live"
+                    : currentPerformer.performanceType}
+                </dd>
+                <dt className="text-[hsl(var(--muted-foreground))]">Membri</dt>
+                <dd className="font-medium">
+                  {(currentPerformer.groupSize || 1) === 1 ? "Artist solo" : `${currentPerformer.groupSize} membri`}
+                </dd>
+              </dl>
             </div>
 
             {/* Media Gallery */}

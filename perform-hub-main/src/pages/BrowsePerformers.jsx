@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react"
 import { Link } from "react-router-dom"
 import { usePerformerStore } from "../store/performerStore"
+import PerformerImage from "../components/PerformerImage"
 
 const BrowsePerformers = () => {
   const { performers, fetchPerformers, isLoading } = usePerformerStore()
@@ -323,13 +324,10 @@ const BrowsePerformers = () => {
                 {/* Top section with image and gradient overlay */}
                 <div className="relative h-64 overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent z-10"></div>
-                  <img
-                    src={
-                      performer.profileImage ||
-                      `/placeholder.svg?height=400&width=600&query=musician+performing+${index}`
-                    }
-                    alt={performer.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  <PerformerImage
+                    src={performer.profileImage}
+                    name={performer.name}
+                    imgClassName="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
 
                   {/* Floating genre badge */}
@@ -366,20 +364,8 @@ const BrowsePerformers = () => {
 
                 {/* Bottom section with content */}
                 <div className="bg-white dark:bg-[hsl(var(--card))] p-5 relative">
-                  {/* Decorative music icon */}
-                  <div className="absolute -top-8 left-4 w-16 h-16 rounded-full bg-[hsl(var(--accent))] flex items-center justify-center text-white shadow-lg transform -translate-y-1/2 group-hover:rotate-12 transition-transform">
-                    <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                      />
-                    </svg>
-                  </div>
-
                   {/* Bio with line clamp */}
-                  <div className="mt-4 pt-2">
+                  <div>
                     <p className="text-[hsl(var(--foreground))] line-clamp-3 mb-4">
                       {performer.bio || "Professional performer available for bookings."}
                     </p>
@@ -425,13 +411,10 @@ const BrowsePerformers = () => {
                 {/* Left side with image and overlay */}
                 <div className="md:w-1/3 h-60 md:h-auto relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent z-10 md:bg-gradient-to-t"></div>
-                  <img
-                    src={
-                      performer.profileImage ||
-                      `/placeholder.svg?height=400&width=600&query=musician+performing+${index || "/placeholder.svg"}`
-                    }
-                    alt={performer.name}
-                    className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+                  <PerformerImage
+                    src={performer.profileImage}
+                    name={performer.name}
+                    imgClassName="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
                   />
 
                   {/* Mobile view name overlay */}
