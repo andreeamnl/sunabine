@@ -51,7 +51,7 @@ describe("Performer profile", () => {
     expect(res.status).toBe(404)
   })
 
-  it("handles a malformed ID without crashing [piece 4]", async () => {
+  it("handles a malformed ID without crashing", async () => {
     const res = await api().get("/api/performers/not-an-id")
     expect([400, 404]).toContain(res.status)
   })
@@ -86,7 +86,7 @@ describe("Updating a profile", () => {
     expect(login.status).toBe(200)
   })
 
-  it("rejects image links that aren't https URLs [piece 4]", async () => {
+  it("rejects image links that aren't https URLs", async () => {
     const performer = await createPerformer()
     const res = await api()
       .put("/api/performers/profile")
@@ -95,16 +95,25 @@ describe("Updating a profile", () => {
     expect(res.status).toBe(400)
   })
 
-  it("rejects a bio longer than 2000 characters [piece 4]", async () => {
+  it("rejects a bio longer than 500 characters, the limit the forms show", async () => {
     const performer = await createPerformer()
     const res = await api()
       .put("/api/performers/profile")
       .set(auth(performer))
-      .send({ bio: "x".repeat(5000) })
+      .send({ bio: "x".repeat(501) })
     expect(res.status).toBe(400)
   })
 
-  it("rejects an oversized request with a clear error, not a crash [piece 4]", async () => {
+  it("accepts a bio of exactly 500 characters", async () => {
+    const performer = await createPerformer()
+    const res = await api()
+      .put("/api/performers/profile")
+      .set(auth(performer))
+      .send({ bio: "x".repeat(500) })
+    expect(res.status).toBe(200)
+  })
+
+  it("rejects an oversized request with a clear error, not a crash", async () => {
     const performer = await createPerformer()
     const res = await api()
       .put("/api/performers/profile")
@@ -141,7 +150,7 @@ describe("Setting availability", () => {
     expect(res.status).toBe(403)
   })
 
-  it("rejects dates in the past [piece 4]", async () => {
+  it("rejects dates in the past", async () => {
     const performer = await createUser("performer")
     const res = await api()
       .post("/api/performers/availability")
@@ -150,7 +159,7 @@ describe("Setting availability", () => {
     expect(res.status).toBe(400)
   })
 
-  it("rejects a time slot that ends before it starts [piece 4]", async () => {
+  it("rejects a time slot that ends before it starts", async () => {
     const performer = await createUser("performer")
     const res = await api()
       .post("/api/performers/availability")
@@ -159,7 +168,7 @@ describe("Setting availability", () => {
     expect(res.status).toBe(400)
   })
 
-  it("rejects malformed entries [piece 4]", async () => {
+  it("rejects malformed entries", async () => {
     const performer = await createUser("performer")
     const res = await api()
       .post("/api/performers/availability")

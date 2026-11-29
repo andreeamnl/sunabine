@@ -18,7 +18,7 @@ describe("Security basics", () => {
     expect(statuses).toContain(429)
   })
 
-  it("answers malformed JSON with 400, not a server error [piece 4]", async () => {
+  it("answers malformed JSON with 400, not a server error", async () => {
     const res = await api().post("/api/auth/login").set("Content-Type", "application/json").send("{ not json")
     expect(res.status).toBe(400)
   })

@@ -2,43 +2,39 @@ import express from "express"
 import jwt from "jsonwebtoken"
 import User from "../models/User.js"
 import { authenticateToken } from "../middleware/auth.js"
+import { validate } from "../middleware/validate.js"
+import { loginBody, registerBody } from "../validation/schemas.js"
 
 const router = express.Router()
 
-// Register a new user
-router.post("/register", async (req, res) => {
+// Register a new user (input checked by registerBody: valid email, 8+ character password, ...)
+router.post("/register", validate({ body: registerBody }), async (req, res) => {
   try {
     const { name, email, password, genre, location, bio, phone, role } = req.body
 
-    // Check if user already exists
+    // Check if user already exists (emails are stored lowercase)
     const existingUser = await User.findOne({ email })
     if (existingUser) {
-      return res.status(400).json({ message: "User already exists with this email" })
+      return res.status(400).json({ code: "EMAIL_TAKEN", message: "User already exists with this email" })
     }
 
-    // Create new user
-    const user = new User({
-      name,
-      email,
-      password,
-      genre,
-      location,
-      bio,
-      phone,
-      role: role || "client", // Default to client if not specified
-    })
-
+    const user = new User({ name, email, password, genre, location, bio, phone, role })
     await user.save()
 
     res.status(201).json({ message: "User registered successfully" })
   } catch (error) {
+    // Two sign-ups with the same email at the same moment: the database's
+    // unique index catches the second one
+    if (error.code === 11000) {
+      return res.status(400).json({ code: "EMAIL_TAKEN", message: "User already exists with this email" })
+    }
     console.error("Registration error:", error)
     res.status(500).json({ message: "Server error" })
   }
 })
 
-// Login user
-router.post("/login", async (req, res) => {
+// Login user. The email is lowercased first, so "Ana@Example.com" also works.
+router.post("/login", validate({ body: loginBody }), async (req, res) => {
   try {
     const { email, password } = req.body
 

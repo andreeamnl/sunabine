@@ -36,22 +36,22 @@ describe("Registration", () => {
     expect(res.status).toBe(400)
   })
 
-  it("rejects an invalid email address [piece 4]", async () => {
+  it("rejects an invalid email address", async () => {
     const res = await api().post("/api/auth/register").send(newUser({ email: "not-an-email" }))
     expect(res.status).toBe(400)
   })
 
-  it("rejects a password shorter than 8 characters [piece 4]", async () => {
+  it("rejects a password shorter than 8 characters", async () => {
     const res = await api().post("/api/auth/register").send(newUser({ password: "1234567" }))
     expect(res.status).toBe(400)
   })
 
-  it("rejects an unknown role [piece 4]", async () => {
+  it("rejects an unknown role", async () => {
     const res = await api().post("/api/auth/register").send(newUser({ role: "admin" }))
     expect(res.status).toBe(400)
   })
 
-  it("rejects a registration with no name [piece 4]", async () => {
+  it("rejects a registration with no name", async () => {
     const res = await api().post("/api/auth/register").send(newUser({ name: undefined }))
     expect(res.status).toBe(400)
   })

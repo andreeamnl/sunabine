@@ -38,9 +38,10 @@ const bookingSchema = new mongoose.Schema(
         required: true,
       },
     },
+    // Optional: the booking form doesn't require it
     eventDetails: {
       type: String,
-      required: true,
+      default: "",
     },
     eventType: {
       type: String,

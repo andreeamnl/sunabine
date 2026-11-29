@@ -1,6 +1,8 @@
 import express from "express"
 import User from "../models/User.js"
 import { authenticateToken, requireRole } from "../middleware/auth.js"
+import { validate } from "../middleware/validate.js"
+import { availabilityBody, idParams, profileBody } from "../validation/schemas.js"
 
 const router = express.Router()
 
@@ -20,7 +22,7 @@ router.get("/", async (req, res) => {
 })
 
 // Get performer by ID
-router.get("/:id", async (req, res) => {
+router.get("/:id", validate({ params: idParams }), async (req, res) => {
   try {
     const performer = await User.findOne({ _id: req.params.id, role: "performer" }).select(PRIVATE_FIELDS)
     if (!performer) {
@@ -34,24 +36,30 @@ router.get("/:id", async (req, res) => {
   }
 })
 
-// Update performer availability
-router.post("/availability", authenticateToken, requireRole("performer"), async (req, res) => {
-  try {
-    const { dates } = req.body
-    const user = req.currentUser
+// Update performer availability (upcoming dates only, each with valid time slots)
+router.post(
+  "/availability",
+  authenticateToken,
+  requireRole("performer"),
+  validate({ body: availabilityBody }),
+  async (req, res) => {
+    try {
+      const { dates } = req.body
+      const user = req.currentUser
 
-    user.availability = dates
-    await user.save()
+      user.availability = dates
+      await user.save()
 
-    res.json({ message: "Availability updated successfully", user })
-  } catch (error) {
-    console.error("Update availability error:", error)
-    res.status(500).json({ message: "Server error" })
-  }
-})
+      res.json({ message: "Availability updated successfully", user })
+    } catch (error) {
+      console.error("Update availability error:", error)
+      res.status(500).json({ message: "Server error" })
+    }
+  },
+)
 
-// Update performer profile
-router.put("/profile", authenticateToken, async (req, res) => {
+// Update performer profile (https image links only, bio up to 500 characters, ...)
+router.put("/profile", authenticateToken, validate({ body: profileBody }), async (req, res) => {
   try {
     const user = await User.findById(req.user.id)
     if (!user) {

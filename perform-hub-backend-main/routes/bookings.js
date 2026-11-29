@@ -10,11 +10,19 @@ import {
   hoursUntilEvent,
   sendRuleError,
 } from "../utils/bookingRules.js"
+import { validate } from "../middleware/validate.js"
+import {
+  bookingStatusBody,
+  cancelBookingBody,
+  createBookingBody,
+  idParams,
+  slotAvailabilityQuery,
+} from "../validation/schemas.js"
 
 const router = express.Router()
 
-// Create a new booking (requires an account)
-router.post("/", authenticateToken, async (req, res) => {
+// Create a new booking (requires an account; input checked by createBookingBody)
+router.post("/", authenticateToken, validate({ body: createBookingBody }), async (req, res) => {
   try {
     const {
       performerId,
@@ -137,7 +145,7 @@ router.get("/client", authenticateToken, async (req, res) => {
 })
 
 // Check if a time slot is available
-router.get("/availability", async (req, res) => {
+router.get("/availability", validate({ query: slotAvailabilityQuery }), async (req, res) => {
   try {
     const { performerId, date, startTime, endTime } = req.query
 
@@ -161,7 +169,7 @@ router.get("/availability", async (req, res) => {
 })
 
 // Confirm or reject a pending booking (performer only)
-router.put("/:id/status", authenticateToken, async (req, res) => {
+router.put("/:id/status", authenticateToken, validate({ params: idParams, body: bookingStatusBody }), async (req, res) => {
   try {
     const { status } = req.body
 
@@ -201,7 +209,7 @@ router.put("/:id/status", authenticateToken, async (req, res) => {
 // Cancel a booking.
 // - The client who made it can cancel until 48 hours before the event.
 // - The performer can cancel a confirmed booking at any time, with a reason.
-router.put("/:id/cancel", authenticateToken, async (req, res) => {
+router.put("/:id/cancel", authenticateToken, validate({ params: idParams, body: cancelBookingBody }), async (req, res) => {
   try {
     const booking = await Booking.findById(req.params.id)
     if (!booking) {

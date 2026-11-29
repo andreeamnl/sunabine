@@ -102,7 +102,7 @@ describe("Creating a booking", () => {
     expect([400, 404]).toContain(res.status)
   })
 
-  it("rejects a date in the past [piece 4]", async () => {
+  it("rejects a date in the past", async () => {
     const performer = await createPerformer()
     // Old availability can exist in the database even after validation is added
     await User.updateOne(
@@ -116,7 +116,7 @@ describe("Creating a booking", () => {
     expect(res.status).toBe(400)
   })
 
-  it("rejects a booking with missing details [piece 4]", async () => {
+  it("rejects a booking with missing details", async () => {
     const performer = await createPerformer()
     const res = await api()
       .post("/api/bookings")
@@ -125,7 +125,7 @@ describe("Creating a booking", () => {
     expect(res.status).toBe(400)
   })
 
-  it("rejects an invalid contact email [piece 4]", async () => {
+  it("rejects an invalid contact email", async () => {
     const performer = await createPerformer()
     const res = await api()
       .post("/api/bookings")
@@ -134,7 +134,7 @@ describe("Creating a booking", () => {
     expect(res.status).toBe(400)
   })
 
-  it("handles a malformed performer ID without crashing [piece 4]", async () => {
+  it("handles a malformed performer ID without crashing", async () => {
     const res = await api()
       .post("/api/bookings")
       .set(auth(await createClient()))

@@ -9,6 +9,7 @@ import CloudinaryUpload from "../components/CloudinaryUpload"
 import TimeSlotSelector from "../components/TimeSlotSelector"
 import BookingsList from "../components/BookingsList"
 import PerformerImage from "../components/PerformerImage"
+import { todayString } from "../utils/availability"
 
 const Dashboard = () => {
   const navigate = useNavigate()
@@ -32,6 +33,9 @@ const Dashboard = () => {
   const [activeTab, setActiveTab] = useState("bookings") // Default to bookings tab
   const [mediaFiles, setMediaFiles] = useState([])
   const [successMessage, setSuccessMessage] = useState("")
+  // Shown when saving the profile or availability fails (e.g. an invalid
+  // link); stays until closed, unlike the success message
+  const [errorMessage, setErrorMessage] = useState("")
   const [showSuccessAnimation, setShowSuccessAnimation] = useState(false)
   const [animateIn, setAnimateIn] = useState(false)
   const [isPerformer, setIsPerformer] = useState(false)
@@ -130,10 +134,16 @@ const Dashboard = () => {
   }
 
   const handleSaveAvailability = async () => {
-    console.log("Saving availability:", availabilityData)
-    const success = await updateAvailability(availabilityData)
+    setErrorMessage("")
+    // Past dates are no use to clients and the server rejects them, so only
+    // upcoming dates are saved
+    const upcoming = availabilityData.filter((item) => item.date >= todayString())
+    const success = await updateAvailability(upcoming)
     if (success) {
+      setAvailabilityData(upcoming)
       showSuccessMessage("Availability updated successfully!")
+    } else {
+      setErrorMessage(usePerformerStore.getState().error || "Couldn't save your availability")
     }
   }
 
@@ -178,10 +188,13 @@ const Dashboard = () => {
       media: [...profileData.media, ...mediaFiles],
     }
 
+    setErrorMessage("")
     const success = await updateProfile(updatedProfileData)
     if (success) {
       setMediaFiles([])
       showSuccessMessage("Profile updated successfully!")
+    } else {
+      setErrorMessage(usePerformerStore.getState().error || "Couldn't save your profile")
     }
   }
 
@@ -285,6 +298,24 @@ const Dashboard = () => {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
             <span className="font-medium">{successMessage}</span>
+          </div>
+        )}
+
+        {/* Error message */}
+        {errorMessage && (
+          <div
+            role="alert"
+            className="fixed top-6 right-6 z-50 max-w-sm p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 flex items-start gap-3 shadow-lg"
+          >
+            <span className="font-medium">{errorMessage}</span>
+            <button
+              type="button"
+              onClick={() => setErrorMessage("")}
+              className="ml-auto text-red-500 hover:text-red-700"
+              aria-label="Închide"
+            >
+              ✕
+            </button>
           </div>
         )}
 
@@ -784,6 +815,7 @@ const Dashboard = () => {
                               id="bio"
                               name="bio"
                               rows={4}
+                              maxLength={500}
                               value={profileData.bio}
                               onChange={handleProfileChange}
                               className="input min-h-[120px]"

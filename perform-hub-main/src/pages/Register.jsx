@@ -64,7 +64,8 @@ const Register = () => {
     else if (!/\S+@\S+\.\S+/.test(formData.email)) errors.email = "Email is invalid"
 
     if (!formData.password) errors.password = "Password is required"
-    else if (formData.password.length < 6) errors.password = "Password must be at least 6 characters"
+    // Same minimum as the server (perform-hub-backend-main/validation/schemas.js)
+    else if (formData.password.length < 8) errors.password = "Password must be at least 8 characters"
 
     if (!formData.confirmPassword) errors.confirmPassword = "Please confirm your password"
     else if (formData.password !== formData.confirmPassword) errors.confirmPassword = "Passwords do not match"
@@ -660,6 +661,7 @@ const Register = () => {
                         name="bio"
                         rows={4}
                         required={formData.role === "performer"}
+                        maxLength={500}
                         value={formData.bio}
                         onChange={handleChange}
                         className={`input min-h-[120px] ${formErrors.bio && formTouched.bio ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""}`}

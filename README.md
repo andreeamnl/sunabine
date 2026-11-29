@@ -153,6 +153,17 @@ All routes are prefixed with `/api`. 🔒 = requires login.
 
 Log in by sending the token as `Authorization: Bearer <token>` or via the `token` cookie. Tokens in the URL are not accepted.
 
+### Input rules
+
+Every route checks its input (see `perform-hub-backend-main/validation/schemas.js`). Invalid input gets a `400` that names each problem:
+
+```json
+{ "code": "VALIDATION_ERROR", "message": "Please enter a valid email address",
+  "errors": [{ "field": "email", "message": "Please enter a valid email address" }] }
+```
+
+Main rules: valid email (stored lowercase), password of at least 8 characters, bio up to 500 characters, image and media links must be `https://`, dates as `YYYY-MM-DD` and not in the past, times as `HH:MM` with the end after the start. Unknown fields are ignored. Malformed JSON gets `400 INVALID_JSON`, and request bodies over 100 KB get `413 PAYLOAD_TOO_LARGE`.
+
 ### Booking rules
 
 - Bookings start as `pending`. Only the booked performer can move them to `confirmed` or `rejected`; nothing moves back to `pending`.

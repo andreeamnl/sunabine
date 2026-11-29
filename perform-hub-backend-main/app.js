@@ -20,7 +20,7 @@ export function createApp() {
   const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173"
 
   // Middleware
-  app.use(express.json())
+  app.use(express.json({ limit: "100kb" }))
   app.use(cookieParser())
   app.use(
     cors({
@@ -42,8 +42,16 @@ export function createApp() {
     res.send("API is running")
   })
 
-  // Error handling middleware
+  // Error handling middleware. Bad requests get a clear 4xx; anything else is
+  // logged and answered with a generic 500 (never a stack trace).
+  // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
+    if (err.type === "entity.parse.failed") {
+      return res.status(400).json({ code: "INVALID_JSON", message: "The request body isn't valid JSON" })
+    }
+    if (err.type === "entity.too.large") {
+      return res.status(413).json({ code: "PAYLOAD_TOO_LARGE", message: "The request is too large" })
+    }
     console.error(err.stack)
     res.status(500).json({ message: "Something went wrong!" })
   })

@@ -42,6 +42,10 @@ export function eventStartsAt(date, time = "00:00", timeZone = TIME_ZONE) {
   return new Date(naiveUtc - timeZoneOffsetMs(naiveUtc, timeZone))
 }
 
+// Today's date in Moldova as "YYYY-MM-DD" (the en-CA locale formats dates that way)
+export const todayInMoldova = (now = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now)
+
 export function hoursUntilEvent(booking, now = new Date()) {
   return (eventStartsAt(booking.date, booking.timeSlot?.start) - now) / 36e5
 }
