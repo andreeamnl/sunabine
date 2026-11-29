@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { usePerformerStore } from "../store/performerStore"
 import PerformerCard from "../components/PerformerCard"
+import DateInput from "../components/DateInput"
 import { countUpcomingDates, todayString } from "../utils/availability"
 import { cityOptions, genreOptions, isFreeOn } from "../utils/performers"
 import { countLabel, normalizeText } from "../utils/text"
@@ -82,7 +83,7 @@ const BrowsePerformers = () => {
         id="filters"
         role="search"
         onSubmit={(e) => e.preventDefault()}
-        className={`${showFiltersOnMobile ? "grid" : "hidden"} mb-8 gap-4 rounded-[var(--radius)] border bg-[hsl(var(--muted))] p-4 md:grid md:grid-cols-4`}
+        className={`${showFiltersOnMobile ? "grid" : "hidden"} mb-8 grid-cols-1 gap-4 rounded-[var(--radius)] border bg-[hsl(var(--muted))] p-4 md:grid md:grid-cols-4`}
       >
         <div>
           <label htmlFor="filter-q" className={fieldLabel}>
@@ -127,13 +128,12 @@ const BrowsePerformers = () => {
           <label htmlFor="filter-data" className={fieldLabel}>
             Liber pe data
           </label>
-          <input
+          <DateInput
             id="filter-data"
-            type="date"
             min={todayString()}
             value={filters.data}
             onChange={(e) => setFilter("data", e.target.value)}
-            className="input bg-white"
+            className="bg-white"
           />
         </div>
       </form>

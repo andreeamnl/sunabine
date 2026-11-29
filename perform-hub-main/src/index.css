@@ -58,7 +58,20 @@ body {
   * {
     @apply border-[hsl(var(--border))];
   }
-}
+
+  /* Date fields on iPhone/iPad: Safari draws them its own way, ignores the
+     width they're given (they stuck out of the search form) and centers the
+     date. These make them behave like the other fields. */
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+  }
+  input[type="date"]::-webkit-date-and-time-value {
+    margin: 0;
+    text-align: left;
+  }}
 
 @layer components {
   .btn-primary {
@@ -77,8 +90,9 @@ body {
     @apply bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] rounded-[var(--radius)] border shadow-sm hover:shadow-md transition-shadow duration-300;
   }
 
+  /* 16px text on phones: iPhones zoom the page in when tapping a smaller field */
   .input {
-    @apply flex h-11 w-full rounded-md border border-[hsl(var(--input))] bg-transparent px-3 py-2 text-sm placeholder:text-[hsl(var(--muted-foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))] focus:border-[hsl(var(--primary))] focus:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply flex h-11 w-full rounded-md border border-[hsl(var(--input))] bg-transparent px-3 py-2 text-base sm:text-sm placeholder:text-[hsl(var(--muted-foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))] focus:border-[hsl(var(--primary))] focus:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .badge {

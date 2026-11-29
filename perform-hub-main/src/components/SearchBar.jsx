@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { todayString } from "../utils/availability"
 import { genreLabel } from "../utils/labels"
+import DateInput from "./DateInput"
 
 // Hero search: genre, city and date. Opens the browse page with those filters
 // in the URL (/browse?gen=Rock&oras=chisinau&data=2026-12-31), so a search
@@ -27,7 +28,7 @@ const SearchBar = ({ genres = [], cities = [] }) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid gap-3 rounded-2xl bg-white p-3 shadow-xl sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:gap-2 sm:p-2"
+      className="grid grid-cols-1 gap-3 rounded-2xl bg-white p-3 shadow-xl sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:gap-2 sm:p-2"
       aria-label="Caută artiști"
     >
       <div className="sm:px-3 sm:py-2">
@@ -62,14 +63,7 @@ const SearchBar = ({ genres = [], cities = [] }) => {
         <label htmlFor="search-date" className={fieldLabel}>
           Data evenimentului
         </label>
-        <input
-          id="search-date"
-          type="date"
-          min={todayString()}
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          className="input"
-        />
+        <DateInput id="search-date" min={todayString()} value={date} onChange={(e) => setDate(e.target.value)} />
       </div>
 
       <button type="submit" className="btn-primary btn-lg sm:m-2">
