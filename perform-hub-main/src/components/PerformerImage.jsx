@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react"
+import { IMAGE_WIDTHS, optimizedImage } from "../utils/images"
+
+const WIDTH_FOR_VARIANT = { avatar: IMAGE_WIDTHS.avatar, cover: IMAGE_WIDTHS.card, banner: IMAGE_WIDTHS.banner }
 
 // Brand-friendly gradients. Each performer always gets the same one, picked
 // from their name, so the fallbacks look intentional rather than random.
@@ -35,7 +38,16 @@ const PerformerImage = ({ src, name = "", alt, variant = "cover", imgClassName =
   useEffect(() => setFailed(false), [src])
 
   if (src && !failed) {
-    return <img src={src} alt={alt ?? name} className={imgClassName} onError={() => setFailed(true)} />
+    return (
+      <img
+        src={optimizedImage(src, WIDTH_FOR_VARIANT[variant] ?? IMAGE_WIDTHS.card)}
+        alt={alt ?? name}
+        className={imgClassName}
+        loading={variant === "banner" ? "eager" : "lazy"}
+        decoding="async"
+        onError={() => setFailed(true)}
+      />
+    )
   }
 
   return (

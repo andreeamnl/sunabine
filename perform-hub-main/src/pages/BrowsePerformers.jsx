@@ -4,7 +4,9 @@ import { useEffect, useState, useRef } from "react"
 import { Link } from "react-router-dom"
 import { usePerformerStore } from "../store/performerStore"
 import PerformerImage from "../components/PerformerImage"
-import { countUpcomingDates, formatFreeDates } from "../utils/availability"
+import { countUpcomingDates } from "../utils/availability"
+import FreeDatesBadge from "../components/FreeDatesBadge"
+import { countLabel, formatLocation, normalizeText } from "../utils/text"
 
 // Stretches a card's profile link over the whole card, so clicking anywhere on
 // the card opens the profile while there is still just one link per card
@@ -54,14 +56,14 @@ const BrowsePerformers = () => {
     setSortOrder(sortOrder === "asc" ? "desc" : "asc")
   }
 
+  // Comparisons ignore letter case and diacritics, so "chisinau" matches "Chișinău"
+  const search = normalizeText(filters.search)
   const filteredPerformers = performers
     .filter((performer) => {
       const matchesGenre = !filters.genre || performer.genre === filters.genre
-      const matchesLocation = !filters.location || performer.location.includes(filters.location)
+      const matchesLocation = !filters.location || normalizeText(performer.location) === filters.location
       const matchesSearch =
-        !filters.search ||
-        performer.name.toLowerCase().includes(filters.search.toLowerCase()) ||
-        performer.bio.toLowerCase().includes(filters.search.toLowerCase())
+        !search || normalizeText(performer.name).includes(search) || normalizeText(performer.bio).includes(search)
 
       return matchesGenre && matchesLocation && matchesSearch
     })
@@ -71,9 +73,9 @@ const BrowsePerformers = () => {
       if (sortBy === "name") {
         comparison = a.name.localeCompare(b.name)
       } else if (sortBy === "location") {
-        comparison = a.location.localeCompare(b.location)
+        comparison = formatLocation(a.location).localeCompare(formatLocation(b.location), "ro")
       } else if (sortBy === "genre") {
-        comparison = a.genre.localeCompare(b.genre)
+        comparison = (a.genre || "").localeCompare(b.genre || "")
       }
 
       return sortOrder === "asc" ? comparison : -comparison
@@ -82,8 +84,17 @@ const BrowsePerformers = () => {
   // Get unique genres for filter
   const genres = [...new Set(performers.map((p) => p.genre).filter(Boolean))]
 
-  // Get unique locations for filter
-  const locations = [...new Set(performers.map((p) => p.location).filter(Boolean))]
+  // One filter option per city, however its spelling varies in the data
+  // ("Chisinau", "chisinau" and "Chișinău" are one option)
+  const locations = [
+    ...new Map(
+      performers
+        .filter((p) => normalizeText(p.location))
+        .map((p) => [normalizeText(p.location), formatLocation(p.location)]),
+    ),
+  ]
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label, "ro"))
 
   return (
     <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8 relative">
@@ -102,12 +113,12 @@ const BrowsePerformers = () => {
         </div>
 
         <div className="flex items-center space-x-2 mt-4 md:mt-0">
-          <div className="badge badge-primary py-1 px-3">{filteredPerformers.length} performers found</div>
+          <div className="badge badge-primary py-1 px-3">{countLabel(filteredPerformers.length, "artist", "artiști")}</div>
 
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className="btn-outline p-2 md:hidden"
-            aria-label="Toggle filters"
+            className="btn-outline h-11 w-11 p-0 md:hidden"
+            aria-label="Arată filtrele"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
@@ -150,20 +161,20 @@ const BrowsePerformers = () => {
       {/* Filters */}
       <div
         ref={filtersRef}
-        className={`card p-6 mb-10 transition-all duration-300 ${showFilters ? "opacity-100 scale-100" : "md:opacity-100 md:scale-100 opacity-0 scale-95 md:h-auto h-0 overflow-hidden md:overflow-visible"}`}
+        className={`card p-6 mb-10 ${showFilters ? "block" : "hidden md:block"}`}
       >
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-lg font-semibold">Filtre</h2>
           <div className="flex items-center space-x-2">
             <button
               onClick={clearFilters}
-              className="text-sm text-[hsl(var(--primary))] hover:text-[hsl(var(--primary-dark))]"
+              className="inline-flex items-center min-h-[44px] px-2 text-sm text-[hsl(var(--primary))] hover:text-[hsl(var(--primary-dark))]"
             >
               Șterge tot
             </button>
             <button
               onClick={() => setShowFilters(false)}
-              className="md:hidden p-1 rounded-full hover:bg-[hsl(var(--muted))]"
+              className="md:hidden h-11 w-11 inline-flex items-center justify-center rounded-full hover:bg-[hsl(var(--muted))]" aria-label="Ascunde filtrele"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
@@ -232,8 +243,8 @@ const BrowsePerformers = () => {
             >
               <option value="">Toate locațiile</option>
               {locations.map((location) => (
-                <option key={location} value={location}>
-                  {location}
+                <option key={location.value} value={location.value}>
+                  {location.label}
                 </option>
               ))}
             </select>
@@ -323,9 +334,9 @@ const BrowsePerformers = () => {
       ) : activeView === "grid" ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredPerformers.map((performer, index) => (
-            <div key={performer._id} className="relative group" style={{ animationDelay: `${index * 100}ms` }}>
+            <div key={performer._id} className="relative group h-full" style={{ animationDelay: `${index * 100}ms` }}>
               {/* Card with perspective effect */}
-              <div className="relative overflow-hidden rounded-xl transform transition-all duration-500 group-hover:scale-[1.02] shadow-lg group-hover:shadow-xl">
+              <div className="relative h-full flex flex-col overflow-hidden rounded-xl transform transition-all duration-500 group-hover:scale-[1.02] shadow-lg group-hover:shadow-xl">
                 {/* Top section with image and gradient overlay */}
                 <div className="relative h-64 overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent z-10"></div>
@@ -362,35 +373,25 @@ const BrowsePerformers = () => {
                           d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                         />
                       </svg>
-                      <span className="text-sm">{performer.location || "Local"}</span>
+                      <span className="text-sm">{formatLocation(performer.location) || "Moldova"}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Bottom section with content */}
-                <div className="bg-white dark:bg-[hsl(var(--card))] p-5">
+                <div className="bg-white dark:bg-[hsl(var(--card))] p-5 flex-1 flex flex-col">
                   {/* Bio with line clamp */}
-                  <div>
+                  <div className="flex flex-1 flex-col">
                     <p className="text-[hsl(var(--foreground))] line-clamp-3 mb-4">
-                      {performer.bio || "Professional performer available for bookings."}
+                      {performer.bio || "Artist disponibil pentru evenimente."}
                     </p>
 
                     {/* Action buttons */}
-                    <div className="flex items-center justify-between mt-4">
+                    <div className="flex items-center justify-between mt-auto pt-2">
                       <Link to={`/performer/${performer._id}`} className={`py-2 font-medium ${STRETCHED_LINK}`}>
                         Vezi profilul
                       </Link>
-                      <div className="flex items-center text-[hsl(var(--muted-foreground))]">
-                        <svg className="w-5 h-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                          />
-                        </svg>
-                        <span>{formatFreeDates(countUpcomingDates(performer.availability))}</span>
-                      </div>
+                      <FreeDatesBadge availability={performer.availability} className="text-[hsl(var(--muted-foreground))]" iconClassName="w-5 h-5 mr-1" />
                     </div>
                   </div>
                 </div>
@@ -426,7 +427,7 @@ const BrowsePerformers = () => {
                       <span className="px-2 py-0.5 bg-[hsl(var(--primary))] text-white text-xs font-semibold rounded-full">
                         {performer.genre || "Music"}
                       </span>
-                      <span className="ml-2 text-sm">{performer.location || "Local"}</span>
+                      <span className="ml-2 text-sm">{formatLocation(performer.location) || "Moldova"}</span>
                     </div>
                   </div>
 
@@ -468,25 +469,24 @@ const BrowsePerformers = () => {
                           d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                         />
                       </svg>
-                      <span className="text-sm">{performer.location || "Local"}</span>
+                      <span className="text-sm">{formatLocation(performer.location) || "Moldova"}</span>
 
-                      <span className="mx-2">•</span>
-
-                      <svg className="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                      </svg>
-                      <span className="text-sm">{formatFreeDates(countUpcomingDates(performer.availability))}</span>
+                      {countUpcomingDates(performer.availability) > 0 && (
+                        <>
+                          <span className="mx-2">•</span>
+                          <FreeDatesBadge
+                            availability={performer.availability}
+                            iconClassName="w-4 h-4 mr-1"
+                            textClassName="text-sm"
+                          />
+                        </>
+                      )}
                     </div>
                   </div>
 
                   {/* Bio */}
                   <p className="mt-4 md:mt-0 text-[hsl(var(--foreground))] line-clamp-3">
-                    {performer.bio || "Professional performer available for bookings."}
+                    {performer.bio || "Artist disponibil pentru evenimente."}
                   </p>
 
                   {/* Action buttons */}
@@ -499,17 +499,7 @@ const BrowsePerformers = () => {
                     </Link>
 
                     {/* Mobile view availability */}
-                    <div className="flex items-center text-[hsl(var(--muted-foreground))] md:hidden">
-                      <svg className="w-5 h-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                      </svg>
-                      <span>{formatFreeDates(countUpcomingDates(performer.availability))}</span>
-                    </div>
+                    <FreeDatesBadge availability={performer.availability} className="text-[hsl(var(--muted-foreground))] md:hidden" iconClassName="w-5 h-5 mr-1" />
                   </div>
                 </div>
               </div>

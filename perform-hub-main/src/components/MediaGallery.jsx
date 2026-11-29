@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { IMAGE_WIDTHS, optimizedImage } from "../utils/images"
 
 const MediaGallery = ({ media = [] }) => {
   const [activeIndex, setActiveIndex] = useState(0)
@@ -92,7 +93,7 @@ const MediaGallery = ({ media = [] }) => {
         <div className="aspect-w-16 aspect-h-9 bg-[hsl(var(--muted))] overflow-hidden">
           {activeMedia.type === "image" ? (
             <img
-              src={activeMedia.url || "/placeholder.svg"}
+              src={optimizedImage(activeMedia.url, IMAGE_WIDTHS.full)}
               alt="Media"
               className={`w-full h-full object-cover transition-all duration-500 ${isTransitioning ? "opacity-50 scale-105" : "opacity-100 scale-100"}`}
             />
@@ -163,7 +164,7 @@ const MediaGallery = ({ media = [] }) => {
             >
               {item.type === "image" ? (
                 <img
-                  src={item.url || "/placeholder.svg"}
+                  src={optimizedImage(item.url, IMAGE_WIDTHS.thumbnail)}
                   alt={`Thumbnail ${index}`}
                   className="w-full h-full object-cover"
                 />

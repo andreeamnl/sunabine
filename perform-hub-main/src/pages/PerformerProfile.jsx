@@ -9,6 +9,7 @@ import MediaGallery from "../components/MediaGallery"
 import BookingForm from "../components/BookingForm"
 import PerformerImage from "../components/PerformerImage"
 import { countUpcomingDates, formatFreeDates } from "../utils/availability"
+import { formatLocation } from "../utils/text"
 
 const PerformerProfile = () => {
   const { id } = useParams()
@@ -212,7 +213,7 @@ const PerformerProfile = () => {
                 <h1 className="text-3xl font-bold">{currentPerformer.name}</h1>
                 <div className="flex items-center mt-2">
                   <span className="badge badge-primary mr-2">{currentPerformer.genre}</span>
-                  <span className="text-sm text-white/80">{currentPerformer.location}</span>
+                  <span className="text-sm text-white/80">{formatLocation(currentPerformer.location)}</span>
                 </div>
               </div>
             </div>
@@ -240,17 +241,21 @@ const PerformerProfile = () => {
                 <dt className="text-[hsl(var(--muted-foreground))]">Gen</dt>
                 <dd className="font-medium">{currentPerformer.genre}</dd>
                 <dt className="text-[hsl(var(--muted-foreground))]">Locație</dt>
-                <dd className="font-medium">{currentPerformer.location}</dd>
+                <dd className="font-medium">{formatLocation(currentPerformer.location)}</dd>
                 <dt className="text-[hsl(var(--muted-foreground))]">Tip spectacol</dt>
                 <dd className="font-medium">
                   {!currentPerformer.performanceType || currentPerformer.performanceType === "Live Music"
                     ? "Muzică live"
                     : currentPerformer.performanceType}
                 </dd>
-                <dt className="text-[hsl(var(--muted-foreground))]">Membri</dt>
-                <dd className="font-medium">
-                  {(currentPerformer.groupSize || 1) === 1 ? "Artist solo" : `${currentPerformer.groupSize} membri`}
-                </dd>
+                {/* Shown only when set above the default of 1: nobody can edit it
+                    yet, so every band showed up as "Artist solo" */}
+                {currentPerformer.groupSize > 1 && (
+                  <>
+                    <dt className="text-[hsl(var(--muted-foreground))]">Membri</dt>
+                    <dd className="font-medium">{currentPerformer.groupSize} membri</dd>
+                  </>
+                )}
               </dl>
             </div>
 
@@ -512,13 +517,13 @@ const PerformerProfile = () => {
                     d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                   />
                 </svg>
-                <p className="text-lg font-medium mb-2">No Availability Set</p>
-                <p className="text-[hsl(var(--muted-foreground))] mb-2">
-                  This performer hasn't set their availability yet.
-                </p>
+                <p className="text-lg font-medium mb-2">Nicio dată liberă momentan</p>
                 <p className="text-[hsl(var(--muted-foreground))]">
-                  Check back later or contact them directly for booking information.
+                  {currentPerformer.name} nu are încă date publicate. Revino în curând sau descoperă alți artiști.
                 </p>
+                <Link to="/browse" className="btn-outline mt-4">
+                  Vezi alți artiști
+                </Link>
               </div>
             )}
           </div>

@@ -12,7 +12,7 @@ const Login = () => {
     password: "",
   })
   const [showPassword, setShowPassword] = useState(false)
-  const [animateForm, setAnimateForm] = useState(false)
+  const [animateForm, setAnimateForm] = useState(true) // form visible immediately, no fade-in delay
 
   useEffect(() => {
     // Trigger animation after component mounts

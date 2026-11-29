@@ -192,7 +192,7 @@ const Navbar = () => {
             )}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[hsl(var(--primary))]"
+              className="h-11 w-11 inline-flex items-center justify-center rounded-md focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[hsl(var(--primary))]"
               aria-expanded={mobileMenuOpen}
               aria-label="Toggle menu"
             >

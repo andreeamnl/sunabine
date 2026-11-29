@@ -23,7 +23,7 @@ const Register = () => {
   const [passwordError, setPasswordError] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [animateIn, setAnimateIn] = useState(false)
+  const [animateIn, setAnimateIn] = useState(true) // content visible immediately, no fade-in delay
   const [formErrors, setFormErrors] = useState({})
   const [formTouched, setFormTouched] = useState({})
 

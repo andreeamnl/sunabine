@@ -10,6 +10,7 @@ import TimeSlotSelector from "../components/TimeSlotSelector"
 import BookingsList from "../components/BookingsList"
 import PerformerImage from "../components/PerformerImage"
 import { todayString } from "../utils/availability"
+import { IMAGE_WIDTHS, optimizedImage } from "../utils/images"
 
 const Dashboard = () => {
   const navigate = useNavigate()
@@ -37,7 +38,7 @@ const Dashboard = () => {
   // link); stays until closed, unlike the success message
   const [errorMessage, setErrorMessage] = useState("")
   const [showSuccessAnimation, setShowSuccessAnimation] = useState(false)
-  const [animateIn, setAnimateIn] = useState(false)
+  const [animateIn, setAnimateIn] = useState(true) // content visible immediately, no fade-in delay
   const [isPerformer, setIsPerformer] = useState(false)
 
   const tabsRef = useRef(null)
@@ -248,7 +249,6 @@ const Dashboard = () => {
       {/* Background decorative elements */}
       <div className="absolute top-0 right-0 w-1/3 h-1/2 bg-[hsl(var(--primary))] opacity-5 rounded-full blur-3xl -z-10"></div>
       <div className="absolute bottom-0 left-0 w-1/4 h-1/3 bg-[hsl(var(--secondary))] opacity-5 rounded-full blur-3xl -z-10"></div>
-      <div className="absolute inset-0 bg-[url('/abstract-dots.png')] bg-repeat opacity-5 -z-10"></div>
 
       <div className="max-w-7xl mx-auto">
         {/* Header section with user info */}
@@ -257,7 +257,6 @@ const Dashboard = () => {
         >
           <div className="h-48 bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] relative">
             {/* Pattern overlay */}
-            <div className="absolute inset-0 bg-[url('/texture-overlay.png')] bg-repeat opacity-10"></div>
 
             {/* User info */}
             <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end">
@@ -1120,7 +1119,7 @@ const Dashboard = () => {
                           <div className="h-40 rounded-md overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--muted))]">
                             {file.type === "image" ? (
                               <img
-                                src={file.url || "/placeholder.svg"}
+                                src={optimizedImage(file.url, IMAGE_WIDTHS.thumbnail)}
                                 alt={`Media ${index}`}
                                 className="w-full h-full object-cover"
                               />
@@ -1179,7 +1178,7 @@ const Dashboard = () => {
                           <div className="h-40 rounded-md overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--muted))]">
                             {media.type === "image" ? (
                               <img
-                                src={media.url || "/placeholder.svg"}
+                                src={optimizedImage(media.url, IMAGE_WIDTHS.thumbnail)}
                                 alt={`Media ${index}`}
                                 className="w-full h-full object-cover"
                               />
