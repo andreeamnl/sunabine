@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useParams } from "react-router-dom"
+import { Link, useParams } from "react-router-dom"
 import { usePerformerStore } from "../store/performerStore"
 import { useAuthStore } from "../store/authStore"
 import useBookingStore from "../store/bookingStore"
@@ -18,7 +18,7 @@ const PerformerProfile = () => {
   const [selectedTimeSlot, setSelectedTimeSlot] = useState(null)
   const [showBookingForm, setShowBookingForm] = useState(false)
   const [showOnlyUpcoming, setShowOnlyUpcoming] = useState(true)
-  const [showContactInfo, setShowContactInfo] = useState(false)
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false)
   const [
     /* Remove the `checkingAvailability` state and related code: */
   ] = useState({})
@@ -33,7 +33,7 @@ const PerformerProfile = () => {
     setSelectedDate(date)
     setSelectedTimeSlot(null)
     setShowBookingForm(false)
-    setShowContactInfo(false)
+    setShowLoginPrompt(false)
   }
 
   const handleTimeSlotSelect = async (timeSlot) => {
@@ -41,13 +41,14 @@ const PerformerProfile = () => {
     // We'll check availability when submitting the booking
     setSelectedTimeSlot(timeSlot)
     setShowBookingForm(false)
-    setShowContactInfo(false)
+    setShowLoginPrompt(false)
   }
 
   const handleBookClick = () => {
     if (!isAuthenticated) {
-      // If not authenticated, show contact info instead of booking form
-      setShowContactInfo(true)
+      // Booking requires an account; contact details are only shared after a
+      // booking is confirmed
+      setShowLoginPrompt(true)
     } else {
       setShowBookingForm(true)
     }
@@ -449,7 +450,7 @@ const PerformerProfile = () => {
                         )
                       })()}
 
-                      {!showBookingForm && !showContactInfo ? (
+                      {!showBookingForm && !showLoginPrompt ? (
                         <div className="mt-6">
                           <p className="text-[hsl(var(--muted-foreground))] mb-4">
                             {currentPerformer.name} is available on this date
@@ -462,25 +463,25 @@ const PerformerProfile = () => {
                             {selectedTimeSlot ? "Book Now" : "Select a Time Slot"}
                           </button>
                         </div>
-                      ) : showContactInfo ? (
+                      ) : showLoginPrompt ? (
                         <div className="mt-6 p-4 bg-[hsl(var(--muted))] rounded-lg">
-                          <h4 className="font-medium mb-3">Contact {currentPerformer.name} directly:</h4>
-                          <div className="space-y-2">
-                            <div className="flex items-center">
-                              <span className="text-[hsl(var(--muted-foreground))] w-20">Phone:</span>
-                              <span className="font-medium">{currentPerformer.phone || "03044168480"}</span>
-                            </div>
-                            <div className="flex items-center">
-                              <span className="text-[hsl(var(--muted-foreground))] w-20">Email:</span>
-                              <span className="font-medium">{currentPerformer.email || "m.hassnain32@gmail.com"}</span>
-                            </div>
-                          </div>
-                          <div className="mt-4">
+                          <h4 className="font-medium mb-2">Autentifică-te pentru a rezerva</h4>
+                          <p className="text-sm text-[hsl(var(--muted-foreground))] mb-4">
+                            Ai nevoie de un cont pentru a trimite o cerere de rezervare. Datele de contact ale
+                            artistului îți vor fi afișate după ce rezervarea este confirmată.
+                          </p>
+                          <div className="flex flex-wrap items-center gap-3">
+                            <Link to="/login" className="btn-primary">
+                              Autentificare
+                            </Link>
+                            <Link to="/register" className="text-sm text-[hsl(var(--primary))]">
+                              Creează un cont
+                            </Link>
                             <button
-                              onClick={() => setShowContactInfo(false)}
-                              className="text-sm text-[hsl(var(--primary))]"
+                              onClick={() => setShowLoginPrompt(false)}
+                              className="text-sm text-[hsl(var(--muted-foreground))]"
                             >
-                              Go back
+                              Înapoi
                             </button>
                           </div>
                         </div>

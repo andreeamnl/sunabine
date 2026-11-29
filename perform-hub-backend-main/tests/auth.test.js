@@ -110,7 +110,7 @@ describe("Current user (/api/auth/me)", () => {
     expect([401, 403]).toContain(res.status)
   })
 
-  it("does not accept the token in the URL [piece 3]", async () => {
+  it("does not accept the token in the URL", async () => {
     const client = await createClient()
     const res = await api().get(`/api/auth/me?token=${client.token}`)
     expect(res.status).toBe(401)

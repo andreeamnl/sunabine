@@ -65,21 +65,35 @@ const BookingsList = () => {
     }
   }
 
+  // Message shown in the confirmation dialog when the server refuses an action
+  // (e.g. cancelling less than 48 hours before the event)
+  const [actionError, setActionError] = useState(null)
+
+  const openConfirm = (action) => {
+    setActionError(null)
+    setConfirmAction(action)
+  }
+
+  const closeConfirm = () => {
+    setActionError(null)
+    setConfirmAction(null)
+  }
+
   const handleStatusUpdate = async (bookingId, status) => {
     try {
       await updateBookingStatus(bookingId, status)
-      setConfirmAction(null)
+      closeConfirm()
     } catch (error) {
-      console.error("Failed to update booking status:", error)
+      setActionError(error.message)
     }
   }
 
   const handleCancelBooking = async (bookingId) => {
     try {
       await cancelBooking(bookingId)
-      setConfirmAction(null)
+      closeConfirm()
     } catch (error) {
-      console.error("Failed to cancel booking:", error)
+      setActionError(error.message)
     }
   }
 
@@ -413,13 +427,13 @@ const BookingsList = () => {
                     {user?.role === "performer" && booking.status === "pending" && (
                       <div className="flex space-x-3">
                         <button
-                          onClick={() => setConfirmAction({ type: "confirm", id: booking._id })}
+                          onClick={() => openConfirm({ type: "confirm", id: booking._id })}
                           className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                         >
                           Confirm
                         </button>
                         <button
-                          onClick={() => setConfirmAction({ type: "reject", id: booking._id })}
+                          onClick={() => openConfirm({ type: "reject", id: booking._id })}
                           className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[hsl(var(--primary))]"
                         >
                           Reject
@@ -429,7 +443,7 @@ const BookingsList = () => {
 
                     {user?.role === "client" && booking.status === "pending" && (
                       <button
-                        onClick={() => setConfirmAction({ type: "cancel", id: booking._id })}
+                        onClick={() => openConfirm({ type: "cancel", id: booking._id })}
                         className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[hsl(var(--primary))]"
                       >
                         Cancel Request
@@ -450,7 +464,7 @@ const BookingsList = () => {
                         </div>
                         <div className="mt-2">
                           <button
-                            onClick={() => setConfirmAction({ type: "cancel", id: booking._id })}
+                            onClick={() => openConfirm({ type: "cancel", id: booking._id })}
                             className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[hsl(var(--primary))]"
                           >
                             Cancel Booking
@@ -484,9 +498,14 @@ const BookingsList = () => {
                   ? "Are you sure you want to reject this booking? This will notify the client that their booking has been declined."
                   : "Are you sure you want to cancel this booking? This action cannot be undone."}
             </p>
+            {actionError && (
+              <div role="alert" className="mb-6 p-3 rounded-md bg-red-50 border border-red-200 text-sm text-red-700">
+                {actionError}
+              </div>
+            )}
             <div className="flex justify-end space-x-3">
               <button
-                onClick={() => setConfirmAction(null)}
+                onClick={closeConfirm}
                 className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
               >
                 No, Go Back

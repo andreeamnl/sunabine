@@ -27,7 +27,7 @@ describe("Creating a booking", () => {
     expect(res.body.booking.client).toBe(client.user._id)
   })
 
-  it("requires a login [piece 3]", async () => {
+  it("requires a login", async () => {
     const performer = await createPerformer()
     const res = await api().post("/api/bookings").send(bookingPayload(performer))
     expect(res.status).toBe(401)
@@ -84,6 +84,12 @@ describe("Creating a booking", () => {
       endTime: "20:00",
     })
     expect(res.body.available).toBe(false)
+  })
+
+  it("doesn't let a performer book themselves", async () => {
+    const performer = await createPerformer()
+    const res = await api().post("/api/bookings").set(auth(performer)).send(bookingPayload(performer))
+    expect(res.status).toBe(400)
   })
 
   it("can only book performers, not client accounts", async () => {
@@ -161,7 +167,7 @@ describe("Viewing bookings", () => {
     expect(res.status).toBe(403)
   })
 
-  it("hides the performer's email and phone while a booking is pending [piece 3]", async () => {
+  it("hides the performer's email and phone while a booking is pending", async () => {
     const performer = await createPerformer()
     const client = await createClient()
     await book(performer, client)
@@ -170,7 +176,7 @@ describe("Viewing bookings", () => {
     expect(res.body[0].performer.phone).toBeUndefined()
   })
 
-  it("shows the performer's email and phone once the booking is confirmed [piece 3]", async () => {
+  it("shows the performer's email and phone once the booking is confirmed", async () => {
     const performer = await createPerformer()
     const client = await createClient()
     const booking = await book(performer, client)
@@ -212,7 +218,7 @@ describe("Confirming and rejecting", () => {
     expect(res.status).toBe(403)
   })
 
-  it("doesn't allow a confirmed booking to go back to pending [piece 3]", async () => {
+  it("doesn't allow a confirmed booking to go back to pending", async () => {
     const performer = await createPerformer()
     const booking = await book(performer, await createClient())
     await setStatus(performer, booking._id, "confirmed")
@@ -220,7 +226,7 @@ describe("Confirming and rejecting", () => {
     expect(CONFLICT).toContain(res.status)
   })
 
-  it("doesn't allow confirming a booking the client canceled [piece 3]", async () => {
+  it("doesn't allow confirming a booking the client canceled", async () => {
     const performer = await createPerformer()
     const client = await createClient()
     const booking = await book(performer, client)
@@ -229,7 +235,7 @@ describe("Confirming and rejecting", () => {
     expect(CONFLICT).toContain(res.status)
   })
 
-  it("doesn't allow confirming a rejected booking [piece 3]", async () => {
+  it("doesn't allow confirming a rejected booking", async () => {
     const performer = await createPerformer()
     const booking = await book(performer, await createClient())
     await setStatus(performer, booking._id, "rejected")
@@ -237,7 +243,7 @@ describe("Confirming and rejecting", () => {
     expect(CONFLICT).toContain(res.status)
   })
 
-  it("doesn't allow canceling through the status route, which skips the reason [piece 3]", async () => {
+  it("doesn't allow canceling through the status route, which skips the reason", async () => {
     const performer = await createPerformer()
     const booking = await book(performer, await createClient())
     await setStatus(performer, booking._id, "confirmed")
@@ -265,7 +271,7 @@ describe("Cancelling", () => {
     expect(res.status).toBe(200)
   })
 
-  it("doesn't let a client cancel less than 48 hours before the event [piece 3]", async () => {
+  it("doesn't let a client cancel less than 48 hours before the event", async () => {
     const performer = await createPerformer() // also available tomorrow
     const client = await createClient()
     const booking = await book(performer, client, { date: dateFromToday(1) })
@@ -280,14 +286,14 @@ describe("Cancelling", () => {
     expect(res.status).toBe(403)
   })
 
-  it("doesn't let a random user cancel an old guest booking [piece 3]", async () => {
+  it("doesn't let a random user cancel an old guest booking", async () => {
     const performer = await createPerformer()
     const guestBooking = await insertGuestBooking(performer)
     const res = await cancel(await createClient(), guestBooking._id)
     expect(res.status).toBe(403)
   })
 
-  it("lets the performer cancel a confirmed booking with a reason [piece 3]", async () => {
+  it("lets the performer cancel a confirmed booking with a reason", async () => {
     const performer = await createPerformer()
     const booking = await book(performer, await createClient())
     await setStatus(performer, booking._id, "confirmed")
@@ -297,7 +303,23 @@ describe("Cancelling", () => {
     expect(res.body.booking.cancellationReason).toBe("Illness in the band")
   })
 
-  it("requires the performer to give a reason [piece 3]", async () => {
+  it("makes the performer reject a pending booking rather than cancel it", async () => {
+    const performer = await createPerformer()
+    const booking = await book(performer, await createClient())
+    const res = await cancel(performer, booking._id, { reason: "Busy" })
+    expect(CONFLICT).toContain(res.status)
+  })
+
+  it("records who canceled and when", async () => {
+    const performer = await createPerformer()
+    const client = await createClient()
+    const booking = await book(performer, client)
+    const res = await cancel(client, booking._id)
+    expect(res.body.booking.canceledBy).toBe("client")
+    expect(new Date(res.body.booking.canceledAt).getTime()).toBeGreaterThan(Date.now() - 60_000)
+  })
+
+  it("requires the performer to give a reason", async () => {
     const performer = await createPerformer()
     const booking = await book(performer, await createClient())
     await setStatus(performer, booking._id, "confirmed")
@@ -305,7 +327,7 @@ describe("Cancelling", () => {
     expect(res.status).toBe(400)
   })
 
-  it("doesn't cancel a booking that is already canceled or rejected [piece 3]", async () => {
+  it("doesn't cancel a booking that is already canceled or rejected", async () => {
     const performer = await createPerformer()
     const client = await createClient()
     const booking = await book(performer, client)

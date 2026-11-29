@@ -1,12 +1,20 @@
 import express from "express"
 import Booking from "../models/Booking.js"
 import User from "../models/User.js"
-import { authenticateToken } from "../middleware/auth.js"
+import { authenticateToken, requireRole } from "../middleware/auth.js"
+import {
+  ACTIVE_STATUSES,
+  BookingRuleError,
+  CLIENT_CANCEL_NOTICE_HOURS,
+  PERFORMER_STATUS_TRANSITIONS,
+  hoursUntilEvent,
+  sendRuleError,
+} from "../utils/bookingRules.js"
 
 const router = express.Router()
 
-// Create a new booking
-router.post("/", async (req, res) => {
+// Create a new booking (requires an account)
+router.post("/", authenticateToken, async (req, res) => {
   try {
     const {
       performerId,
@@ -21,8 +29,12 @@ router.post("/", async (req, res) => {
       message,
     } = req.body
 
-    // Check if performer exists
-    const performer = await User.findById(performerId)
+    if (performerId === req.user.id) {
+      return res.status(400).json({ message: "You can't book yourself" })
+    }
+
+    // Only performer accounts can be booked
+    const performer = await User.findOne({ _id: performerId, role: "performer" })
     if (!performer) {
       return res.status(404).json({ message: "Performer not found" })
     }
@@ -40,12 +52,7 @@ router.post("/", async (req, res) => {
     }
 
     // If there are specific time slots, check if the selected time slot is available
-    const availabilityItem = performer.availability.find((item) => {
-      if (typeof item === "object" && item.date === date) {
-        return item
-      }
-      return null
-    })
+    const availabilityItem = performer.availability.find((item) => typeof item === "object" && item.date === date)
 
     if (availabilityItem && availabilityItem.timeSlots && availabilityItem.timeSlots.length > 0) {
       const isTimeSlotAvailable = availabilityItem.timeSlots.some(
@@ -63,32 +70,16 @@ router.post("/", async (req, res) => {
       date,
       "timeSlot.start": timeSlot.start,
       "timeSlot.end": timeSlot.end,
-      status: { $in: ["pending", "confirmed"] },
+      status: { $in: ACTIVE_STATUSES },
     })
 
     if (existingBooking) {
-      return res.status(400).json({ message: "This time slot is already booked" })
+      return res.status(409).json({ code: "SLOT_TAKEN", message: "This time slot is already booked" })
     }
 
-    // Extract token from request
-    const token = req.cookies.token || req.headers.authorization?.split(" ")[1] || req.query.token
-    let clientId = null
-
-    // If token exists, decode it to get user ID
-    if (token) {
-      try {
-        const jwt = await import("jsonwebtoken")
-        const decoded = jwt.default.verify(token, process.env.JWT_SECRET || "your-secret-key")
-        clientId = decoded.id
-        console.log("Decoded client ID from token:", clientId)
-      } catch (error) {
-        console.error("Error decoding token:", error)
-      }
-    }
-
-    // Create new booking
     const booking = new Booking({
       performer: performerId,
+      client: req.user.id,
       clientName,
       clientEmail,
       clientPhone,
@@ -101,14 +92,7 @@ router.post("/", async (req, res) => {
       status: "pending",
     })
 
-    // If client ID was extracted from token, associate the booking with their account
-    if (clientId) {
-      booking.client = clientId
-      console.log("Setting client ID on booking:", clientId)
-    }
-
     await booking.save()
-    console.log("Booking saved with client ID:", booking.client)
 
     res.status(201).json({ message: "Booking request submitted successfully", booking })
   } catch (error) {
@@ -118,14 +102,8 @@ router.post("/", async (req, res) => {
 })
 
 // Get all bookings for a performer
-router.get("/performer", authenticateToken, async (req, res) => {
+router.get("/performer", authenticateToken, requireRole("performer"), async (req, res) => {
   try {
-    // Check if the user is a performer
-    const user = await User.findById(req.user.id)
-    if (!user || user.role !== "performer") {
-      return res.status(403).json({ message: "Access denied. Only performers can access this endpoint." })
-    }
-
     const bookings = await Booking.find({ performer: req.user.id }).sort({ createdAt: -1 })
     res.json(bookings)
   } catch (error) {
@@ -134,20 +112,24 @@ router.get("/performer", authenticateToken, async (req, res) => {
   }
 })
 
-// Get all bookings made by a client
+// Get all bookings made by a client. The performer's email and phone are only
+// included once the booking is confirmed.
 router.get("/client", authenticateToken, async (req, res) => {
   try {
-    // Get the user ID from the token
-    const userId = req.user.id
-    console.log("Fetching bookings for client ID:", userId)
-
-    // Find bookings where the client field matches the user ID
-    const bookings = await Booking.find({ client: userId })
-      .populate("performer", "name email genre location profileImage")
+    const bookings = await Booking.find({ client: req.user.id })
+      .populate("performer", "name email phone genre location profileImage")
       .sort({ createdAt: -1 })
 
-    console.log(`Found ${bookings.length} bookings for client ${userId}`)
-    res.json(bookings)
+    const result = bookings.map((booking) => {
+      const data = booking.toJSON()
+      if (data.performer && booking.status !== "confirmed") {
+        delete data.performer.email
+        delete data.performer.phone
+      }
+      return data
+    })
+
+    res.json(result)
   } catch (error) {
     console.error("Get client bookings error:", error)
     res.status(500).json({ message: "Server error" })
@@ -163,13 +145,12 @@ router.get("/availability", async (req, res) => {
       return res.status(400).json({ message: "Missing required parameters" })
     }
 
-    // Check if there's already a booking for this date and time slot
     const existingBooking = await Booking.findOne({
       performer: performerId,
       date,
       "timeSlot.start": startTime,
       "timeSlot.end": endTime,
-      status: { $in: ["pending", "confirmed"] },
+      status: { $in: ACTIVE_STATUSES },
     })
 
     res.json({ available: !existingBooking })
@@ -179,25 +160,32 @@ router.get("/availability", async (req, res) => {
   }
 })
 
-// Update booking status (confirm/reject)
+// Confirm or reject a pending booking (performer only)
 router.put("/:id/status", authenticateToken, async (req, res) => {
   try {
     const { status } = req.body
 
-    if (!["pending", "confirmed", "rejected", "canceled"].includes(status)) {
-      return res.status(400).json({ message: "Invalid status" })
+    if (!["confirmed", "rejected"].includes(status)) {
+      return res.status(400).json({
+        code: "INVALID_STATUS",
+        message: "Status must be 'confirmed' or 'rejected'. Use the cancel route to cancel a booking.",
+      })
     }
 
     const booking = await Booking.findById(req.params.id)
-
     if (!booking) {
       return res.status(404).json({ message: "Booking not found" })
     }
 
-    // Check if the user is a performer and is the one who received the booking
-    const user = await User.findById(req.user.id)
-    if (!user || user.role !== "performer" || booking.performer.toString() !== req.user.id) {
+    if (booking.performer.toString() !== req.user.id) {
       return res.status(403).json({ message: "Not authorized to update this booking" })
+    }
+
+    if (!PERFORMER_STATUS_TRANSITIONS[booking.status]?.includes(status)) {
+      return res.status(409).json({
+        code: "INVALID_TRANSITION",
+        message: `A ${booking.status} booking can't be ${status}`,
+      })
     }
 
     booking.status = status
@@ -210,26 +198,54 @@ router.put("/:id/status", authenticateToken, async (req, res) => {
   }
 })
 
-// Cancel a booking (by client)
+// Cancel a booking.
+// - The client who made it can cancel until 48 hours before the event.
+// - The performer can cancel a confirmed booking at any time, with a reason.
 router.put("/:id/cancel", authenticateToken, async (req, res) => {
   try {
     const booking = await Booking.findById(req.params.id)
-
     if (!booking) {
       return res.status(404).json({ message: "Booking not found" })
     }
 
-    // Check if the user is a client and is the one who made the booking
-    const user = await User.findById(req.user.id)
-    if (!user || (booking.client && booking.client.toString() !== req.user.id)) {
+    const isClient = booking.client?.toString() === req.user.id
+    const isPerformer = booking.performer.toString() === req.user.id
+    if (!isClient && !isPerformer) {
       return res.status(403).json({ message: "Not authorized to cancel this booking" })
     }
 
+    if (!ACTIVE_STATUSES.includes(booking.status)) {
+      throw new BookingRuleError(409, "NOT_CANCELABLE", `This booking is already ${booking.status}`)
+    }
+
+    if (isClient) {
+      if (hoursUntilEvent(booking) < CLIENT_CANCEL_NOTICE_HOURS) {
+        throw new BookingRuleError(
+          409,
+          "CANCELLATION_WINDOW_CLOSED",
+          `Bookings can only be canceled more than ${CLIENT_CANCEL_NOTICE_HOURS} hours before the event. Please contact the performer.`,
+        )
+      }
+      booking.canceledBy = "client"
+    } else {
+      if (booking.status === "pending") {
+        throw new BookingRuleError(409, "REJECT_INSTEAD", "Reject a pending booking instead of canceling it")
+      }
+      const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : ""
+      if (!reason) {
+        throw new BookingRuleError(400, "REASON_REQUIRED", "Please give a reason for canceling")
+      }
+      booking.canceledBy = "performer"
+      booking.cancellationReason = reason
+    }
+
     booking.status = "canceled"
+    booking.canceledAt = new Date()
     await booking.save()
 
     res.json({ message: "Booking canceled successfully", booking })
   } catch (error) {
+    if (error instanceof BookingRuleError) return sendRuleError(res, error)
     console.error("Cancel booking error:", error)
     res.status(500).json({ message: "Server error" })
   }

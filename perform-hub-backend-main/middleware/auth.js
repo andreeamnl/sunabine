@@ -1,18 +1,19 @@
 import jwt from "jsonwebtoken"
+import User from "../models/User.js"
 
+// Reads the login token from the httpOnly cookie or the Authorization header.
+// Tokens in the URL are deliberately not accepted: URLs end up in server logs,
+// browser history and Referer headers.
 export const authenticateToken = (req, res, next) => {
   try {
-    // Get token from cookie, authorization header, or query parameter
-    let token = req.cookies.token || req.query.token
+    let token = req.cookies.token
 
-    // Check for Authorization header and extract token
     const authHeader = req.headers.authorization
     if (authHeader && authHeader.startsWith("Bearer ")) {
       token = authHeader.split(" ")[1]
     }
 
     if (!token) {
-      console.log("No token found in request")
       return res.status(401).json({ message: "Authentication required" })
     }
 
@@ -21,11 +22,29 @@ export const authenticateToken = (req, res, next) => {
       req.user = decoded
       next()
     } catch (error) {
-      console.error("Token verification failed:", error.message)
       return res.status(403).json({ message: "Invalid or expired token" })
     }
   } catch (error) {
     console.error("Authentication middleware error:", error)
     return res.status(500).json({ message: "Server error during authentication" })
+  }
+}
+
+// Use after authenticateToken. Loads the logged-in user into req.currentUser
+// and rejects the request unless they have the given role.
+export const requireRole = (role) => async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.id)
+    if (!user) {
+      return res.status(401).json({ message: "Authentication required" })
+    }
+    if (user.role !== role) {
+      return res.status(403).json({ message: `Only ${role}s can do this` })
+    }
+    req.currentUser = user
+    next()
+  } catch (error) {
+    console.error("Role check error:", error)
+    return res.status(500).json({ message: "Server error" })
   }
 }

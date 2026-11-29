@@ -58,6 +58,18 @@ const bookingSchema = new mongoose.Schema(
     message: {
       type: String,
     },
+    // Set when a booking is canceled
+    canceledBy: {
+      type: String,
+      enum: ["client", "performer"],
+    },
+    cancellationReason: {
+      type: String,
+      trim: true,
+    },
+    canceledAt: {
+      type: Date,
+    },
   },
   { timestamps: true },
 )

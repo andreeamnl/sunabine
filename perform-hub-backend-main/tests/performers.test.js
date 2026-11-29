@@ -16,7 +16,7 @@ describe("Listing performers", () => {
     expect(res.body[0].password).toBeUndefined()
   })
 
-  it("hides performers' email and phone from the public list [piece 3]", async () => {
+  it("hides performers' email and phone from the public list", async () => {
     await createPerformer()
     const res = await api().get("/api/performers")
     expect(res.body[0].email).toBeUndefined()
@@ -33,14 +33,14 @@ describe("Performer profile", () => {
     expect(res.body.availability).toHaveLength(2)
   })
 
-  it("hides the performer's email and phone from the public profile [piece 3]", async () => {
+  it("hides the performer's email and phone from the public profile", async () => {
     const performer = await createPerformer()
     const res = await api().get(`/api/performers/${performer.user._id}`)
     expect(res.body.email).toBeUndefined()
     expect(res.body.phone).toBeUndefined()
   })
 
-  it("does not return client accounts [piece 3]", async () => {
+  it("does not return client accounts", async () => {
     const client = await createClient()
     const res = await api().get(`/api/performers/${client.user._id}`)
     expect(res.status).toBe(404)
@@ -132,7 +132,7 @@ describe("Setting availability", () => {
     expect(res.status).toBe(401)
   })
 
-  it("is only allowed for performers [piece 3]", async () => {
+  it("is only allowed for performers", async () => {
     const client = await createClient()
     const res = await api()
       .post("/api/performers/availability")

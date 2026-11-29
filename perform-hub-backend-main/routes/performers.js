@@ -1,14 +1,17 @@
 import express from "express"
 import User from "../models/User.js"
-import { authenticateToken } from "../middleware/auth.js"
+import { authenticateToken, requireRole } from "../middleware/auth.js"
 
 const router = express.Router()
+
+// Fields never shown on public performer pages. Contact details are only
+// shared with a client once their booking is confirmed (see bookings routes).
+const PRIVATE_FIELDS = "-password -email -phone"
 
 // Get all performers
 router.get("/", async (req, res) => {
   try {
-    // Only fetch users with role "performer"
-    const performers = await User.find({ role: "performer" }).select("-password")
+    const performers = await User.find({ role: "performer" }).select(PRIVATE_FIELDS)
     res.json(performers)
   } catch (error) {
     console.error("Error fetching performers:", error)
@@ -19,13 +22,10 @@ router.get("/", async (req, res) => {
 // Get performer by ID
 router.get("/:id", async (req, res) => {
   try {
-    const performer = await User.findById(req.params.id).select("-password")
+    const performer = await User.findOne({ _id: req.params.id, role: "performer" }).select(PRIVATE_FIELDS)
     if (!performer) {
       return res.status(404).json({ message: "Performer not found" })
     }
-
-    // Log the availability data for debugging
-    console.log("Performer availability data:", performer.availability)
 
     res.json(performer)
   } catch (error) {
@@ -35,20 +35,14 @@ router.get("/:id", async (req, res) => {
 })
 
 // Update performer availability
-router.post("/availability", authenticateToken, async (req, res) => {
+router.post("/availability", authenticateToken, requireRole("performer"), async (req, res) => {
   try {
     const { dates } = req.body
-    console.log("Updating availability with data:", dates)
-
-    const user = await User.findById(req.user.id)
-    if (!user) {
-      return res.status(404).json({ message: "User not found" })
-    }
+    const user = req.currentUser
 
     user.availability = dates
     await user.save()
 
-    console.log("Updated availability:", user.availability)
     res.json({ message: "Availability updated successfully", user })
   } catch (error) {
     console.error("Update availability error:", error)

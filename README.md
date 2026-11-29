@@ -140,18 +140,26 @@ All routes are prefixed with `/api`. 🔒 = requires login.
 | POST | `/auth/login` | Log in, returns a JWT (also set as a cookie) |
 | POST | `/auth/logout` | Clear the auth cookie |
 | GET | `/auth/me` 🔒 | Current user |
-| GET | `/performers` | List all performers |
-| GET | `/performers/:id` | Performer profile |
+| GET | `/performers` | List all performers (without email or phone) |
+| GET | `/performers/:id` | Performer profile (without email or phone) |
 | PUT | `/performers/profile` 🔒 | Update own profile and media |
-| POST | `/performers/availability` 🔒 | Set own available dates and time slots |
-| POST | `/bookings` | Create a booking request |
+| POST | `/performers/availability` 🔒 | Performers only: set own available dates and time slots |
+| POST | `/bookings` 🔒 | Create a booking request |
 | GET | `/bookings/availability` | Check whether a time slot is still free (`performerId`, `date`, `startTime`, `endTime`) |
-| GET | `/bookings/performer` 🔒 | Bookings received by the logged-in performer |
-| GET | `/bookings/client` 🔒 | Bookings made by the logged-in client |
-| PUT | `/bookings/:id/status` 🔒 | Performer confirms or rejects a booking |
-| PUT | `/bookings/:id/cancel` 🔒 | Cancel a booking |
+| GET | `/bookings/performer` 🔒 | Performers only: bookings received |
+| GET | `/bookings/client` 🔒 | Bookings made by the logged-in client. The performer's email and phone are included only for confirmed bookings |
+| PUT | `/bookings/:id/status` 🔒 | Performer confirms or rejects a pending booking (`{ "status": "confirmed" \| "rejected" }`) |
+| PUT | `/bookings/:id/cancel` 🔒 | Cancel a booking (see rules below) |
 
-Booking statuses: `pending`, `confirmed`, `rejected`, `canceled`.
+Log in by sending the token as `Authorization: Bearer <token>` or via the `token` cookie. Tokens in the URL are not accepted.
+
+### Booking rules
+
+- Bookings start as `pending`. Only the booked performer can move them to `confirmed` or `rejected`; nothing moves back to `pending`.
+- The **client** can cancel a pending or confirmed booking until **48 hours** before it starts (Moldovan time). After that they need to contact the performer.
+- The **performer** can cancel a confirmed booking at any time but must send a `reason`. Pending bookings are rejected, not canceled.
+- Canceled and rejected bookings are final, and their time slot becomes free again. Cancellations record `canceledBy`, `canceledAt` and, for performers, `cancellationReason`.
+- Errors from these rules include a `code` (e.g. `CANCELLATION_WINDOW_CLOSED`, `INVALID_TRANSITION`, `REASON_REQUIRED`, `SLOT_TAKEN`) so the frontend can show its own message.
 
 ## Deployment (Render)
 
