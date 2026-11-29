@@ -56,10 +56,10 @@ const Login = () => {
       <div className="sm:mx-auto sm:w-full sm:max-w-md z-10">
         <div className="text-center">
           <h2 className="text-3xl font-bold bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] bg-clip-text text-transparent">
-            Welcome Back
+            Bine ai revenit
           </h2>
           <p className="mt-2 text-[hsl(var(--muted-foreground))]">
-            Conectează-te la contul tău pentru a-ți gestiona profilul de performer
+            Intră în cont ca să-ți vezi rezervările sau profilul de artist.
           </p>
         </div>
       </div>
@@ -114,7 +114,7 @@ const Login = () => {
                   value={formData.email}
                   onChange={handleChange}
                   className="input pl-10"
-                  placeholder="you@example.com"
+                  placeholder="nume@exemplu.md"
                 />
               </div>
             </div>
@@ -236,7 +236,7 @@ const Login = () => {
                     Se conectează...
                   </div>
                 ) : (
-                  "Sign in"
+                  "Intră în cont"
                 )}
               </button>
             </div>
@@ -259,7 +259,7 @@ const Login = () => {
                 to="/register"
                 className="w-full inline-flex justify-center py-3 px-4 border border-[hsl(var(--border))] rounded-md shadow-sm bg-[hsl(var(--card))] text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] hover-lift"
               >
-                Crează un cont
+                Creează un cont
               </Link>
             </div>
           </div>

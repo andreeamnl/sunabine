@@ -2,6 +2,7 @@ import { Link } from "react-router-dom"
 import PerformerImage from "./PerformerImage"
 import FreeDatesBadge from "./FreeDatesBadge"
 import { formatLocation } from "../utils/text"
+import { genreLabel } from "../utils/labels"
 
 // One performer in a grid (home page and browse page share it, so they look
 // the same). The name link is stretched over the whole card, so clicking
@@ -16,7 +17,7 @@ const PerformerCard = ({ performer }) => (
       />
       {performer.genre && (
         <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-[hsl(var(--foreground))] shadow-sm">
-          {performer.genre}
+          {genreLabel(performer.genre)}
         </span>
       )}
     </div>

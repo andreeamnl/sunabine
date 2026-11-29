@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuthStore } from "../store/authStore"
+import { GENRES } from "../utils/labels"
 
 const Register = () => {
   const navigate = useNavigate()
@@ -42,9 +43,9 @@ const Register = () => {
     // Validate password match
     if (name === "confirmPassword" || name === "password") {
       if (name === "confirmPassword" && value !== formData.password) {
-        setPasswordError("Passwords do not match")
+        setPasswordError("Parolele nu coincid")
       } else if (name === "password" && formData.confirmPassword && value !== formData.confirmPassword) {
-        setPasswordError("Passwords do not match")
+        setPasswordError("Parolele nu coincid")
       } else {
         setPasswordError("")
       }
@@ -59,18 +60,18 @@ const Register = () => {
   const validateStep1 = () => {
     const errors = {}
 
-    if (!formData.name) errors.name = "Name is required"
-    if (!formData.email) errors.email = "Email is required"
-    else if (!/\S+@\S+\.\S+/.test(formData.email)) errors.email = "Email is invalid"
+    if (!formData.name) errors.name = "Numele este obligatoriu"
+    if (!formData.email) errors.email = "Emailul este obligatoriu"
+    else if (!/\S+@\S+\.\S+/.test(formData.email)) errors.email = "Introdu o adresă de email validă"
 
-    if (!formData.password) errors.password = "Password is required"
+    if (!formData.password) errors.password = "Parola este obligatorie"
     // Same minimum as the server (perform-hub-backend-main/validation/schemas.js)
-    else if (formData.password.length < 8) errors.password = "Password must be at least 8 characters"
+    else if (formData.password.length < 8) errors.password = "Parola trebuie să aibă cel puțin 8 caractere"
 
-    if (!formData.confirmPassword) errors.confirmPassword = "Please confirm your password"
-    else if (formData.password !== formData.confirmPassword) errors.confirmPassword = "Passwords do not match"
+    if (!formData.confirmPassword) errors.confirmPassword = "Repetă parola"
+    else if (formData.password !== formData.confirmPassword) errors.confirmPassword = "Parolele nu coincid"
 
-    if (!formData.role) errors.role = "Please select a role"
+    if (!formData.role) errors.role = "Alege tipul de cont"
 
     setFormErrors(errors)
     return Object.keys(errors).length === 0
@@ -81,12 +82,12 @@ const Register = () => {
 
     // Only require genre and bio for performers
     if (formData.role === "performer") {
-      if (!formData.genre) errors.genre = "Genre is required for performers"
-      if (!formData.bio) errors.bio = "Bio is required for performers"
+      if (!formData.genre) errors.genre = "Alege genul muzical"
+      if (!formData.bio) errors.bio = "Scrie câteva cuvinte despre tine"
     }
 
-    if (!formData.location) errors.location = "Location is required"
-    if (!formData.phone) errors.phone = "Phone number is required"
+    if (!formData.location) errors.location = "Orașul este obligatoriu"
+    if (!formData.phone) errors.phone = "Telefonul este obligatoriu"
 
     setFormErrors(errors)
     return Object.keys(errors).length === 0
@@ -188,10 +189,10 @@ const Register = () => {
           <div className="mb-8">
             <div className="flex items-center justify-between mb-2">
               <div className="text-sm font-medium">
-                Step {step} of 2: {step === 1 ? "Account Details" : "Profile Information"}
+                Pasul {step} din 2: {step === 1 ? "Cont" : "Profil"}
               </div>
               <div className="text-sm text-[hsl(var(--muted-foreground))]">
-                {getStepCompletionPercentage()}% complete
+                {getStepCompletionPercentage()}%
               </div>
             </div>
             <div className="h-2 w-full bg-[hsl(var(--muted))] rounded-full overflow-hidden">
@@ -211,7 +212,7 @@ const Register = () => {
                 >
                   1
                 </div>
-                <span className="text-xs mt-1 text-[hsl(var(--muted-foreground))]">Account</span>
+                <span className="text-xs mt-1 text-[hsl(var(--muted-foreground))]">Cont</span>
               </div>
               <div className="flex-1 h-1 mx-2 bg-[hsl(var(--muted))]">
                 <div
@@ -228,7 +229,7 @@ const Register = () => {
                 >
                   2
                 </div>
-                <span className="text-xs mt-1 text-[hsl(var(--muted-foreground))]">Profile</span>
+                <span className="text-xs mt-1 text-[hsl(var(--muted-foreground))]">Profil</span>
               </div>
             </div>
           </div>
@@ -238,7 +239,7 @@ const Register = () => {
               <div className={`space-y-6 transition-all duration-500 ${step === 1 ? "opacity-100" : "opacity-0"}`}>
                 <div className="space-y-2">
                   <label htmlFor="name" className="block text-sm font-medium text-[hsl(var(--foreground))]">
-                    Full Name
+                    Nume
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -264,7 +265,7 @@ const Register = () => {
                       value={formData.name}
                       onChange={handleChange}
                       className={`input pl-10 ${formErrors.name && formTouched.name ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""}`}
-                      placeholder="Your name or band name"
+                      placeholder="Numele tău sau al trupei"
                     />
                   </div>
                   {formErrors.name && formTouched.name && (
@@ -274,7 +275,7 @@ const Register = () => {
 
                 <div className="space-y-2">
                   <label htmlFor="email" className="block text-sm font-medium text-[hsl(var(--foreground))]">
-                    Email address
+                    Email
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -301,7 +302,7 @@ const Register = () => {
                       value={formData.email}
                       onChange={handleChange}
                       className={`input pl-10 ${formErrors.email && formTouched.email ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""}`}
-                      placeholder="you@example.com"
+                      placeholder="nume@exemplu.md"
                     />
                   </div>
                   {formErrors.email && formTouched.email && (
@@ -311,7 +312,7 @@ const Register = () => {
 
                 <div className="space-y-2">
                   <label htmlFor="password" className="block text-sm font-medium text-[hsl(var(--foreground))]">
-                    Password
+                    Parolă
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -380,7 +381,7 @@ const Register = () => {
 
                 <div className="space-y-2">
                   <label htmlFor="confirmPassword" className="block text-sm font-medium text-[hsl(var(--foreground))]">
-                    Confirm Password
+                    Repetă parola
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -449,7 +450,7 @@ const Register = () => {
 
                 <div className="space-y-2">
                   <label htmlFor="role" className="block text-sm font-medium text-[hsl(var(--foreground))]">
-                    I want to register as
+                    Îmi fac cont ca
                   </label>
                   <div className="grid grid-cols-2 gap-4">
                     <div
@@ -474,7 +475,7 @@ const Register = () => {
                         </div>
                         <div>
                           <p className="font-medium">Client</p>
-                          <p className="text-xs text-[hsl(var(--muted-foreground))]">Book performers</p>
+                          <p className="text-xs text-[hsl(var(--muted-foreground))]">Rezerv artiști</p>
                         </div>
                       </div>
                     </div>
@@ -500,8 +501,8 @@ const Register = () => {
                           )}
                         </div>
                         <div>
-                          <p className="font-medium">Performer</p>
-                          <p className="text-xs text-[hsl(var(--muted-foreground))]">Get booked for events</p>
+                          <p className="font-medium">Artist</p>
+                          <p className="text-xs text-[hsl(var(--muted-foreground))]">Primesc rezervări</p>
                         </div>
                       </div>
                     </div>
@@ -514,7 +515,7 @@ const Register = () => {
                 <div>
                   <button type="button" onClick={handleNextStep} className="btn-primary w-full py-3 hover-glow">
                     <div className="flex items-center justify-center">
-                    Continue
+                    Continuă
                       <svg className="ml-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                       </svg>
@@ -527,7 +528,7 @@ const Register = () => {
                 {formData.role === "performer" && (
                   <div className="space-y-2">
                     <label htmlFor="genre" className="block text-sm font-medium text-[hsl(var(--foreground))]">
-                      Genre
+                      Gen muzical
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -553,17 +554,13 @@ const Register = () => {
                         onChange={handleChange}
                         className={`input pl-10 ${formErrors.genre && formTouched.genre ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""}`}
                       >
-                        <option value="">Select a genre</option>
-                        <option value="Rock">Rock</option>
-                        <option value="Pop">Pop</option>
-                        <option value="Jazz">Jazz</option>
-                        <option value="Classical">Classical</option>
-                        <option value="Electronic">Electronic</option>
-                        <option value="Hip Hop">Hip Hop</option>
-                        <option value="R&B">R&B</option>
-                        <option value="Country">Country</option>
-                        <option value="Folk">Folk</option>
-                        <option value="Other">Other</option>
+                        <option value="">Alege genul</option>
+                        {/* Stored values stay in English, as in existing profiles */}
+                        {Object.entries(GENRES).map(([value, label]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ))}
                       </select>
                     </div>
                     {formErrors.genre && formTouched.genre && (
@@ -574,7 +571,7 @@ const Register = () => {
 
                 <div className="space-y-2">
                   <label htmlFor="location" className="block text-sm font-medium text-[hsl(var(--foreground))]">
-                    Location
+                    Oraș
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -606,7 +603,7 @@ const Register = () => {
                       value={formData.location}
                       onChange={handleChange}
                       className={`input pl-10 ${formErrors.location && formTouched.location ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""}`}
-                      placeholder="City, State"
+                      placeholder="De exemplu: Chișinău"
                     />
                   </div>
                   {formErrors.location && formTouched.location && (
@@ -616,7 +613,7 @@ const Register = () => {
 
                 <div className="space-y-2">
                   <label htmlFor="phone" className="block text-sm font-medium text-[hsl(var(--foreground))]">
-                    Phone Number
+                    Telefon
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -642,7 +639,7 @@ const Register = () => {
                       value={formData.phone}
                       onChange={handleChange}
                       className={`input pl-10 ${formErrors.phone && formTouched.phone ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""}`}
-                      placeholder="(123) 456-7890"
+                      placeholder="069 123 456"
                     />
                   </div>
                   {formErrors.phone && formTouched.phone && (
@@ -653,7 +650,7 @@ const Register = () => {
                 {formData.role === "performer" && (
                   <div className="space-y-2">
                     <label htmlFor="bio" className="block text-sm font-medium text-[hsl(var(--foreground))]">
-                      Bio
+                      Despre tine
                     </label>
                     <div className="relative">
                       <textarea
@@ -665,7 +662,7 @@ const Register = () => {
                         value={formData.bio}
                         onChange={handleChange}
                         className={`input min-h-[120px] ${formErrors.bio && formTouched.bio ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""}`}
-                        placeholder="Tell us about yourself or your band..."
+                        placeholder="Ce cântați, la ce evenimente, de cât timp…"
                       />
                       <div className="absolute bottom-2 right-2 text-xs text-[hsl(var(--muted-foreground))]">
                         {formData.bio.length}/500
@@ -681,7 +678,7 @@ const Register = () => {
                       <svg className="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                       </svg>
-                      Back
+                      Înapoi
                     </div>
                   </button>
                   <button type="submit" disabled={isLoading} className="btn-primary flex-1 py-3 hover-glow">
@@ -707,11 +704,11 @@ const Register = () => {
                             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                           ></path>
                         </svg>
-                        Registering...
+                        Se creează contul…
                       </div>
                     ) : (
                       <div className="flex items-center justify-center">
-                        Complete Registration
+                        Creează contul
                         <svg className="ml-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
@@ -740,7 +737,7 @@ const Register = () => {
                 to="/login"
                 className="w-full inline-flex justify-center py-3 px-4 border border-[hsl(var(--border))] rounded-md shadow-sm bg-[hsl(var(--card))] text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] hover-lift"
               >
-                Sign in
+                Intră în cont
               </Link>
             </div>
           </div>

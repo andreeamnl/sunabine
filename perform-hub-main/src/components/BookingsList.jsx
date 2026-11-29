@@ -1,9 +1,13 @@
-"use client"
-
 import { useEffect, useState } from "react"
 import { useAuthStore } from "../store/authStore"
 import useBookingStore from "../store/bookingStore"
-import { format } from "date-fns"
+import { eventTypeLabel, statusLabel } from "../utils/labels"
+
+// Clients can cancel online until this many hours before the event (same rule as the API)
+const CLIENT_CANCEL_NOTICE_HOURS = 48
+
+const hoursUntil = (booking) =>
+  (new Date(`${booking.date}T${booking.timeSlot?.start || "00:00"}:00`) - new Date()) / 36e5
 
 const BookingsList = () => {
   const { user } = useAuthStore()
@@ -23,7 +27,6 @@ const BookingsList = () => {
   const [expandedBookingId, setExpandedBookingId] = useState(null)
 
   useEffect(() => {
-    console.log("BookingsList component mounted, user:", user)
     if (user) {
       loadBookings()
     }
@@ -42,35 +45,27 @@ const BookingsList = () => {
     if (!user) return
 
     try {
-      console.log("Loading bookings for user:", user)
-      console.log("User role:", user.role)
-      console.log("Token exists:", !!localStorage.getItem("token"))
 
       if (user.role === "performer") {
-        console.log("Fetching performer bookings")
         await fetchPerformerBookings()
       } else {
-        console.log("Fetching client bookings")
         await fetchClientBookings()
       }
-      console.log("Bookings loaded:", bookings)
     } catch (error) {
+      // The store keeps the (Romanian) message, shown above the list
       console.error("Error loading bookings:", error)
-      // If authentication error, you might want to redirect to login
-      if (error.message === "Authentication required") {
-        // Handle authentication error
-        alert("Your session has expired. Please log in again.")
-        // You could redirect to login page here if needed
-      }
     }
   }
 
   // Message shown in the confirmation dialog when the server refuses an action
   // (e.g. cancelling less than 48 hours before the event)
   const [actionError, setActionError] = useState(null)
+  // Reason a performer gives when canceling a confirmed booking
+  const [cancelReason, setCancelReason] = useState("")
 
   const openConfirm = (action) => {
     setActionError(null)
+    setCancelReason("")
     setConfirmAction(action)
   }
 
@@ -88,9 +83,9 @@ const BookingsList = () => {
     }
   }
 
-  const handleCancelBooking = async (bookingId) => {
+  const handleCancelBooking = async (bookingId, reason) => {
     try {
-      await cancelBooking(bookingId)
+      await cancelBooking(bookingId, reason)
       closeConfirm()
     } catch (error) {
       setActionError(error.message)
@@ -101,22 +96,15 @@ const BookingsList = () => {
     setExpandedBookingId(expandedBookingId === bookingId ? null : bookingId)
   }
 
+  // "2026-12-06" → "dum., 6 dec. 2026"
   const formatDate = (dateString) => {
     try {
-      return format(new Date(dateString), "EEE, MMM d, yyyy")
-    } catch (error) {
+      return new Intl.DateTimeFormat("ro-RO", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(
+        new Date(`${dateString}T12:00:00`),
+      )
+    } catch {
       return dateString
     }
-  }
-
-  const formatTime = (timeString) => {
-    if (!timeString) return ""
-
-    const [hours, minutes] = timeString.split(":")
-    const hour = Number.parseInt(hours, 10)
-    const ampm = hour >= 12 ? "PM" : "AM"
-    const hour12 = hour % 12 || 12
-    return `${hour12}:${minutes} ${ampm}`
   }
 
   const getStatusBadgeClass = (status) => {
@@ -177,7 +165,7 @@ const BookingsList = () => {
     <div className="w-full">
       <div className="mb-6">
         <h2 className="text-2xl font-semibold mb-2 bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] bg-clip-text text-transparent">
-          {user?.role === "performer" ? "Rezervările tale" : "Rezervările tale"}
+          Rezervările tale
         </h2>
         <p className="text-[hsl(var(--muted-foreground))]">
           {user?.role === "performer"
@@ -225,7 +213,7 @@ const BookingsList = () => {
             <option value="all">Toate statusurile</option>
             <option value="pending">În așteptare</option>
             <option value="confirmed">Confirmate</option>
-            <option value="rejected">Respinse</option>
+            <option value="rejected">Refuzate</option>
             <option value="canceled">Anulate</option>
 
           </select>
@@ -271,14 +259,14 @@ const BookingsList = () => {
                           booking.status,
                         )}`}
                       >
-                        {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                        {statusLabel(booking.status)}
                       </span>
                       <span className="mx-2 text-gray-300">•</span>
-                      <span className="text-sm text-gray-500">Booking ID: {booking._id.substring(0, 8)}</span>
+                      <span className="text-sm text-gray-500">Nr. {booking._id.substring(0, 8)}</span>
                     </div>
 
                     <h3 className="text-lg font-medium text-gray-900 mb-1">
-                      {user?.role === "performer" ? booking.clientName : booking.performer?.name || "Performer"}
+                      {user?.role === "performer" ? booking.clientName : booking.performer?.name || "Artist"}
                     </h3>
 
                     <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
@@ -313,8 +301,8 @@ const BookingsList = () => {
                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                           />
                         </svg>
-                        <span>
-                          {formatTime(booking.timeSlot.start)} - {formatTime(booking.timeSlot.end)}
+                        <span className="tabular-nums">
+                          {booking.timeSlot.start}–{booking.timeSlot.end}
                         </span>
                       </div>
 
@@ -355,7 +343,7 @@ const BookingsList = () => {
                             d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
                           />
                         </svg>
-                        <span>{booking.eventType}</span>
+                        <span>{eventTypeLabel(booking.eventType)}</span>
                       </div>
                     </div>
 
@@ -363,27 +351,40 @@ const BookingsList = () => {
                       className="mt-3 text-[hsl(var(--primary))] hover:text-[hsl(var(--primary-dark))] transition-colors"
                       onClick={() => toggleExpand(booking._id)}
                     >
-                      {expandedBookingId === booking._id ? "Hide Details" : "View Details"}
+                      {expandedBookingId === booking._id ? "Ascunde detaliile" : "Vezi detaliile"}
                     </button>
 
                     {expandedBookingId === booking._id && (
                       <div className="mt-4 pt-4 border-t border-gray-200">
                         {booking.eventDetails && (
                           <div className="mb-3">
-                            <h4 className="text-sm font-medium text-gray-900">Event Details:</h4>
+                            <h4 className="text-sm font-medium text-gray-900">Detalii eveniment</h4>
                             <p className="mt-1 text-sm text-gray-600">{booking.eventDetails}</p>
                           </div>
                         )}
 
                         {booking.message && (
                           <div className="mb-3">
-                            <h4 className="text-sm font-medium text-gray-900">Message:</h4>
+                            <h4 className="text-sm font-medium text-gray-900">Mesaj</h4>
                             <p className="mt-1 text-sm text-gray-600">{booking.message}</p>
                           </div>
                         )}
 
+                        {booking.status === "canceled" && booking.cancellationReason && (
+                          <div className="mb-3">
+                            <h4 className="text-sm font-medium text-gray-900">Motivul anulării</h4>
+                            <p className="mt-1 text-sm text-gray-600">{booking.cancellationReason}</p>
+                          </div>
+                        )}
+
+                        {/* Clients see the performer's contact details only once the booking is confirmed */}
+                        {user?.role !== "performer" && !booking.performer?.email ? (
+                          <p className="text-sm text-gray-600">
+                            Datele de contact ale artistului apar aici după ce confirmă rezervarea.
+                          </p>
+                        ) : (
                         <div>
-                          <h4 className="text-sm font-medium text-gray-900">Contact Information:</h4>
+                          <h4 className="text-sm font-medium text-gray-900">Date de contact</h4>
                           <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
                             <div className="flex items-center">
                               <svg
@@ -400,7 +401,7 @@ const BookingsList = () => {
                                 />
                               </svg>
                               <span>
-                                {user?.role === "performer" ? booking.clientEmail : booking.performer?.email || "N/A"}
+                                {user?.role === "performer" ? booking.clientEmail : booking.performer.email}
                               </span>
                             </div>
                             <div className="flex items-center">
@@ -417,10 +418,11 @@ const BookingsList = () => {
                                   d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
                                 />
                               </svg>
-                              <span>{user?.role === "performer" ? booking.clientPhone : "Contact via email"}</span>
+                              <span>{user?.role === "performer" ? booking.clientPhone : booking.performer.phone || "—"}</span>
                             </div>
                           </div>
                         </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -432,23 +434,41 @@ const BookingsList = () => {
                           onClick={() => openConfirm({ type: "confirm", id: booking._id })}
                           className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                         >
-                          Confirm
+                          Confirmă
                         </button>
                         <button
                           onClick={() => openConfirm({ type: "reject", id: booking._id })}
                           className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[hsl(var(--primary))]"
                         >
-                          Reject
+                          Refuză
                         </button>
                       </div>
                     )}
 
-                    {user?.role === "client" && booking.status === "pending" && (
+                    {user?.role === "performer" && booking.status === "confirmed" && (
+                      <button
+                        onClick={() => openConfirm({ type: "performerCancel", id: booking._id })}
+                        className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50"
+                      >
+                        Anulează
+                      </button>
+                    )}
+
+                    {/* Inside 48 hours of the event clients can't cancel online (same rule as the API) */}
+                    {user?.role === "client" &&
+                      ["pending", "confirmed"].includes(booking.status) &&
+                      hoursUntil(booking) < CLIENT_CANCEL_NOTICE_HOURS && (
+                        <p className="max-w-xs text-sm text-gray-600 sm:text-right">
+                          Evenimentul e în mai puțin de 48 de ore. Pentru anulare, contactează artistul.
+                        </p>
+                      )}
+
+                    {user?.role === "client" && booking.status === "pending" && hoursUntil(booking) >= CLIENT_CANCEL_NOTICE_HOURS && (
                       <button
                         onClick={() => openConfirm({ type: "cancel", id: booking._id })}
                         className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[hsl(var(--primary))]"
                       >
-                        Cancel Request
+                        Anulează cererea
                       </button>
                     )}
 
@@ -462,16 +482,18 @@ const BookingsList = () => {
                               clipRule="evenodd"
                             />
                           </svg>
-                          <span className="text-sm font-medium">Booking Confirmed</span>
+                          <span className="text-sm font-medium">Rezervare confirmată</span>
                         </div>
+                        {hoursUntil(booking) >= CLIENT_CANCEL_NOTICE_HOURS && (
                         <div className="mt-2">
                           <button
                             onClick={() => openConfirm({ type: "cancel", id: booking._id })}
                             className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[hsl(var(--primary))]"
                           >
-                            Cancel Booking
+                            Anulează rezervarea
                           </button>
                         </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -488,18 +510,36 @@ const BookingsList = () => {
           <div className="bg-white rounded-lg p-6 max-w-md w-full">
             <h3 className="text-lg font-medium text-gray-900 mb-4">
               {confirmAction.type === "confirm"
-                ? "Confirm Booking"
+                ? "Confirmi rezervarea?"
                 : confirmAction.type === "reject"
-                  ? "Reject Booking"
-                  : "Cancel Booking"}
+                  ? "Refuzi cererea?"
+                  : "Anulezi rezervarea?"}
             </h3>
             <p className="text-gray-600 mb-6">
               {confirmAction.type === "confirm"
-                ? "Are you sure you want to confirm this booking? This will notify the client that their booking has been accepted."
+                ? "Clientul va vedea rezervarea ca fiind confirmată, împreună cu datele tale de contact."
                 : confirmAction.type === "reject"
-                  ? "Are you sure you want to reject this booking? This will notify the client that their booking has been declined."
-                  : "Are you sure you want to cancel this booking? This action cannot be undone."}
+                  ? "Clientul va vedea cererea ca fiind refuzată, iar intervalul devine din nou liber."
+                  : confirmAction.type === "performerCancel"
+                    ? "Clientul va vedea rezervarea ca fiind anulată, împreună cu motivul tău."
+                    : "Anularea nu poate fi revocată."}
             </p>
+            {confirmAction.type === "performerCancel" && (
+              <div className="mb-6">
+                <label htmlFor="cancel-reason" className="mb-1 block text-sm font-medium">
+                  Motivul anulării
+                </label>
+                <textarea
+                  id="cancel-reason"
+                  rows={3}
+                  maxLength={500}
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  className="input h-auto"
+                  placeholder="De exemplu: un membru al trupei este bolnav"
+                />
+              </div>
+            )}
             {actionError && (
               <div role="alert" className="mb-6 p-3 rounded-md bg-red-50 border border-red-200 text-sm text-red-700">
                 {actionError}
@@ -510,7 +550,7 @@ const BookingsList = () => {
                 onClick={closeConfirm}
                 className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
               >
-                No, Go Back
+                Înapoi
               </button>
               <button
                 onClick={() => {
@@ -520,14 +560,15 @@ const BookingsList = () => {
                     handleStatusUpdate(confirmAction.id, "rejected")
                   } else if (confirmAction.type === "cancel") {
                     handleCancelBooking(confirmAction.id)
+                  } else if (confirmAction.type === "performerCancel") {
+                    handleCancelBooking(confirmAction.id, cancelReason.trim())
                   }
                 }}
                 className={`px-4 py-2 rounded-md text-white ${
                   confirmAction.type === "confirm" ? "bg-green-600 hover:bg-green-700" : "bg-red-600 hover:bg-red-700"
                 }`}
               >
-                Yes,{" "}
-                {confirmAction.type === "confirm" ? "Confirm" : confirmAction.type === "reject" ? "Reject" : "Cancel"}
+                {confirmAction.type === "confirm" ? "Da, confirmă" : confirmAction.type === "reject" ? "Da, refuză" : "Da, anulează"}
               </button>
             </div>
           </div>

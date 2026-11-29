@@ -9,7 +9,9 @@ import CloudinaryUpload from "../components/CloudinaryUpload"
 import TimeSlotSelector from "../components/TimeSlotSelector"
 import BookingsList from "../components/BookingsList"
 import PerformerImage from "../components/PerformerImage"
-import { todayString } from "../utils/availability"
+import { todayString, upcomingDates } from "../utils/availability"
+import { GENRES, genreLabel } from "../utils/labels"
+import { formatLocation } from "../utils/text"
 import { IMAGE_WIDTHS, optimizedImage } from "../utils/images"
 
 const Dashboard = () => {
@@ -84,23 +86,19 @@ const Dashboard = () => {
 
   // Debug log to check availability data
   useEffect(() => {
-    console.log("Current availability data:", availabilityData)
   }, [availabilityData])
 
   const handleDateClick = (dateString) => {
-    console.log("Date clicked:", dateString)
 
     // Check if this date is already selected
     const existingDateIndex = availabilityData.findIndex((item) => item.date === dateString)
 
     if (existingDateIndex >= 0) {
       // Date exists, select it for editing
-      console.log("Selecting existing date for editing:", dateString)
       setSelectedDate(dateString)
       setSelectedTimeSlots(availabilityData[existingDateIndex].timeSlots || [])
     } else {
       // Date doesn't exist, add it with empty time slots
-      console.log("Adding new date:", dateString)
       setAvailabilityData((prevData) => [...prevData, { date: dateString, timeSlots: [] }])
       setSelectedDate(dateString)
       setSelectedTimeSlots([])
@@ -108,7 +106,6 @@ const Dashboard = () => {
   }
 
   const handleTimeSlotChange = (timeSlots) => {
-    console.log("Time slots changed:", timeSlots)
     setSelectedTimeSlots(timeSlots)
 
     // Update the availability data with the new time slots
@@ -125,7 +122,6 @@ const Dashboard = () => {
   }
 
   const handleRemoveDate = (dateToRemove) => {
-    console.log("Removing date:", dateToRemove)
     setAvailabilityData((prevData) => prevData.filter((item) => item.date !== dateToRemove))
 
     if (selectedDate === dateToRemove) {
@@ -142,9 +138,9 @@ const Dashboard = () => {
     const success = await updateAvailability(upcoming)
     if (success) {
       setAvailabilityData(upcoming)
-      showSuccessMessage("Availability updated successfully!")
+      showSuccessMessage("Disponibilitatea a fost salvată.")
     } else {
-      setErrorMessage(usePerformerStore.getState().error || "Couldn't save your availability")
+      setErrorMessage(usePerformerStore.getState().error || "Nu am putut salva disponibilitatea.")
     }
   }
 
@@ -193,9 +189,9 @@ const Dashboard = () => {
     const success = await updateProfile(updatedProfileData)
     if (success) {
       setMediaFiles([])
-      showSuccessMessage("Profile updated successfully!")
+      showSuccessMessage("Profilul a fost salvat.")
     } else {
-      setErrorMessage(usePerformerStore.getState().error || "Couldn't save your profile")
+      setErrorMessage(usePerformerStore.getState().error || "Nu am putut salva profilul.")
     }
   }
 
@@ -212,7 +208,8 @@ const Dashboard = () => {
     if (!dateString) return ""
 
     try {
-      return new Date(dateString).toLocaleDateString("en-US", {
+      // "2026-12-06" → "dum., 6 dec."
+      return new Date(`${dateString}T12:00:00`).toLocaleDateString("ro-RO", {
         weekday: "short",
         month: "short",
         day: "numeric",
@@ -270,12 +267,12 @@ const Dashboard = () => {
                 <div className="flex items-center mt-2">
                   {isPerformer ? (
                     <span className="badge bg-white/20 text-white backdrop-blur-sm mr-2">
-                      {profileData.genre || "No genre set"}
+                      {profileData.genre ? genreLabel(profileData.genre) : "Fără gen"}
                     </span>
                   ) : (
                     <span className="badge bg-white/20 text-white backdrop-blur-sm mr-2">Client</span>
                   )}
-                  <span className="text-sm text-white/80">{profileData.location || "No location set"}</span>
+                  <span className="text-sm text-white/80">{formatLocation(profileData.location) || "Fără oraș"}</span>
                 </div>
               </div>
             </div>
@@ -336,8 +333,8 @@ const Dashboard = () => {
                   </svg>
                 </div>
                 <div className="ml-4">
-                  <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Available Dates</h3>
-                  <p className="text-2xl font-bold">{availabilityData.length}</p>
+                  <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Date libere</h3>
+                  <p className="text-2xl font-bold">{upcomingDates(availabilityData).length}</p>
                 </div>
               </div>
               <button
@@ -347,7 +344,7 @@ const Dashboard = () => {
                 }}
                 className="mt-4 text-sm text-[hsl(var(--primary))] hover:text-[hsl(var(--primary-dark))] flex items-center"
               >
-                Manage availability
+                Gestionează disponibilitatea
                 <svg className="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
@@ -368,7 +365,7 @@ const Dashboard = () => {
                 </svg>
               </div>
               <div className="ml-4">
-                <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Profile Completion</h3>
+                <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Profil completat</h3>
                 <p className="text-2xl font-bold">
                   {(() => {
                     // Calculate profile completion percentage
@@ -397,7 +394,7 @@ const Dashboard = () => {
               }}
               className="mt-4 text-sm text-[hsl(var(--secondary))] hover:text-[hsl(var(--secondary-dark))] flex items-center"
             >
-              Complete your profile
+              Completează profilul
               <svg className="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
@@ -418,7 +415,7 @@ const Dashboard = () => {
                   </svg>
                 </div>
                 <div className="ml-4">
-                  <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Media Items</h3>
+                  <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Foto și video</h3>
                   <p className="text-2xl font-bold">{(profileData.media?.length || 0) + mediaFiles.length}</p>
                 </div>
               </div>
@@ -429,7 +426,7 @@ const Dashboard = () => {
                 }}
                 className="mt-4 text-sm text-[hsl(var(--accent))] hover:text-[hsl(var(--accent-dark))] flex items-center"
               >
-                Manage media
+                Gestionează foto și video
                 <svg className="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
@@ -450,8 +447,8 @@ const Dashboard = () => {
                 </svg>
               </div>
               <div className="ml-4">
-                <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Bookings</h3>
-                <p className="text-2xl font-bold">Manage</p>
+                <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Rezervări</h3>
+                <p className="text-2xl font-bold">Vezi</p>
               </div>
             </div>
             <button
@@ -461,7 +458,7 @@ const Dashboard = () => {
               }}
               className="mt-4 text-sm text-green-600 hover:text-green-700 flex items-center"
             >
-              View bookings
+              Vezi rezervările
               <svg className="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
@@ -486,7 +483,7 @@ const Dashboard = () => {
                       : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                   }`}
                 >
-                  Availability
+                  Disponibilitate
                   {activeTab === "availability" && (
                     <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[hsl(var(--primary))]"></div>
                   )}
@@ -500,7 +497,7 @@ const Dashboard = () => {
                     : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                 }`}
               >
-                Profile
+                Profil
                 {activeTab === "profile" && (
                   <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[hsl(var(--primary))]"></div>
                 )}
@@ -528,7 +525,7 @@ const Dashboard = () => {
                     : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                 }`}
               >
-                Bookings
+                Rezervări
                 {activeTab === "bookings" && (
                   <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[hsl(var(--primary))]"></div>
                 )}
@@ -576,7 +573,7 @@ const Dashboard = () => {
                               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                             ></path>
                           </svg>
-                          Saving...
+                          Se salvează…
                         </div>
                       ) : (
                         <div className="flex items-center">
@@ -601,7 +598,7 @@ const Dashboard = () => {
                       <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[hsl(var(--primary))] text-white text-xs mr-2">
                         1
                       </span>
-                      Select Dates
+                      Alege zilele
                     </h3>
                     <Calendar
                       availableDates={availabilityData}
@@ -616,13 +613,13 @@ const Dashboard = () => {
                       <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[hsl(var(--primary))] text-white text-xs mr-2">
                         2
                       </span>
-                      Set Time Slots
+                      Stabilește orele
                     </h3>
                     {selectedDate ? (
                       <div className="card p-6 hover-lift">
                         <div className="mb-4 flex items-center">
                           <div className="w-3 h-3 rounded-full bg-[hsl(var(--primary))] mr-2"></div>
-                          <span className="font-medium">Selected Date: </span>
+                          <span className="font-medium">Ziua aleasă:</span>
                           <span className="ml-2 text-[hsl(var(--muted-foreground))]">
                             {formatDateForDisplay(selectedDate)}
                           </span>
@@ -648,7 +645,7 @@ const Dashboard = () => {
                           </svg>
                         </div>
                         <p className="text-[hsl(var(--muted-foreground))]">
-                          Select a date from the calendar to add time slots
+                          Alege o zi din calendar ca să adaugi ore.
                         </p>
                       </div>
                     )}
@@ -660,7 +657,7 @@ const Dashboard = () => {
                     <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[hsl(var(--primary))] text-white text-xs mr-2">
                       3
                     </span>
-                    Your Available Dates
+                    Zilele tale libere
                   </h3>
                   {availabilityData.length > 0 ? (
                     <div className="card divide-y">
@@ -688,21 +685,21 @@ const Dashboard = () => {
                             </div>
                             {item.timeSlots && item.timeSlots.length > 0 ? (
                               <div className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
-                                <span className="font-medium text-[hsl(var(--foreground))]">Time Slots: </span>
+                                <span className="font-medium text-[hsl(var(--foreground))]">Intervale:</span>
                                 <div className="flex flex-wrap gap-2 mt-1">
                                   {item.timeSlots.map((slot, index) => (
                                     <span
                                       key={index}
                                       className="badge bg-[hsl(var(--secondary))] bg-opacity-20 text-[#ffffff]"
                                     >
-                                      {slot.start.replace(/:00$/, "")} - {slot.end.replace(/:00$/, "")}
+                                      {slot.start}–{slot.end}
                                     </span>
                                   ))}
                                 </div>
                               </div>
                             ) : (
                               <div className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
-                                No time slots specified (available all day)
+                                Fără intervale (liber toată ziua)
                               </div>
                             )}
                           </div>
@@ -713,7 +710,7 @@ const Dashboard = () => {
                             }}
                             className="mt-3 sm:mt-0 text-sm text-[hsl(var(--primary))] hover:text-[hsl(var(--primary-dark))] transition-colors"
                           >
-                            Edit Time Slots
+                            Modifică orele
                           </button>
                         </div>
                       ))}
@@ -737,7 +734,7 @@ const Dashboard = () => {
                         </svg>
                       </div>
                       <p className="text-[hsl(var(--muted-foreground))] mb-4">
-                        No dates selected. Click on dates in the calendar to mark yourself as available.
+                        Nicio zi aleasă. Apasă în calendar pe zilele în care ești disponibil.
                       </p>
                     </div>
                   )}
@@ -780,7 +777,7 @@ const Dashboard = () => {
                               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                             ></path>
                           </svg>
-                          Saving...
+                          Se salvează…
                         </div>
                       ) : (
                         <div className="flex items-center">
@@ -807,7 +804,7 @@ const Dashboard = () => {
                       {isPerformer && (
                         <div>
                           <label htmlFor="bio" className="block text-sm font-medium mb-2">
-                            Bio
+                            Despre tine
                           </label>
                           <div className="relative">
                             <textarea
@@ -818,7 +815,7 @@ const Dashboard = () => {
                               value={profileData.bio}
                               onChange={handleProfileChange}
                               className="input min-h-[120px]"
-                              placeholder="Tell clients about yourself or your band..."
+                              placeholder="Ce cântați, la ce evenimente, de cât timp…"
                             />
                             <div className="absolute bottom-2 right-2 text-xs text-[hsl(var(--muted-foreground))]">
                               {profileData.bio.length}/500
@@ -830,7 +827,7 @@ const Dashboard = () => {
                       {isPerformer && (
                         <div>
                           <label htmlFor="genre" className="block text-sm font-medium mb-2">
-                            Genre
+                            Gen muzical
                           </label>
                           <div className="relative">
                             <select
@@ -840,17 +837,12 @@ const Dashboard = () => {
                               onChange={handleProfileChange}
                               className="input pl-10"
                             >
-                              <option value="">Select a genre</option>
-                              <option value="Rock">Rock</option>
-                              <option value="Pop">Pop</option>
-                              <option value="Jazz">Jazz</option>
-                              <option value="Classical">Classical</option>
-                              <option value="Electronic">Electronic</option>
-                              <option value="Hip Hop">Hip Hop</option>
-                              <option value="R&B">R&B</option>
-                              <option value="Country">Country</option>
-                              <option value="Folk">Folk</option>
-                              <option value="Other">Other</option>
+                              <option value="">Alege genul</option>
+                              {Object.entries(GENRES).map(([value, label]) => (
+                                <option key={value} value={value}>
+                                  {label}
+                                </option>
+                              ))}
                             </select>
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                               <svg
@@ -873,7 +865,7 @@ const Dashboard = () => {
 
                       <div>
                         <label htmlFor="location" className="block text-sm font-medium mb-2">
-                          Location
+                          Oraș
                         </label>
                         <div className="relative">
                           <input
@@ -883,7 +875,7 @@ const Dashboard = () => {
                             value={profileData.location}
                             onChange={handleProfileChange}
                             className="input pl-10"
-                            placeholder="City, State"
+                            placeholder="De exemplu: Chișinău"
                           />
                           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <svg
@@ -911,7 +903,7 @@ const Dashboard = () => {
 
                       <div>
                         <label htmlFor="phone" className="block text-sm font-medium mb-2">
-                          Phone Number
+                          Telefon
                         </label>
                         <div className="relative">
                           <input
@@ -921,7 +913,7 @@ const Dashboard = () => {
                             value={profileData.phone}
                             onChange={handleProfileChange}
                             className="input pl-10"
-                            placeholder="(123) 456-7890"
+                            placeholder="069 123 456"
                           />
                           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <svg
@@ -944,7 +936,7 @@ const Dashboard = () => {
                   </div>
 
                   <div className="card p-6 hover-lift">
-                    <h3 className="text-lg font-medium mb-4">Profile Images</h3>
+                    <h3 className="text-lg font-medium mb-4">Imagini de profil</h3>
 
                     <div className="space-y-6">
                       <div>
@@ -957,7 +949,7 @@ const Dashboard = () => {
                               <PerformerImage
                                 src={profileData.profileImage}
                                 name={user?.name}
-                                alt="Profile preview"
+                                alt="Previzualizare poză de profil"
                                 variant="avatar"
                               />
                             ) : (
@@ -983,7 +975,7 @@ const Dashboard = () => {
                       {isPerformer && (
                         <div>
                           <label htmlFor="bannerImage" className="block text-sm font-medium mb-3">
-                          Poză Banner
+                          Poză banner
                           </label>
                           <div className="flex flex-col space-y-4">
                             <div className="relative w-full h-32 rounded-md overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--muted))]">
@@ -991,7 +983,7 @@ const Dashboard = () => {
                                 <PerformerImage
                                   src={profileData.bannerImage}
                                   name={user?.name}
-                                  alt="Banner preview"
+                                  alt="Previzualizare banner"
                                   variant="banner"
                                 />
                               ) : (
@@ -1060,7 +1052,7 @@ const Dashboard = () => {
                               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                             ></path>
                           </svg>
-                          Saving...
+                          Se salvează…
                         </div>
                       ) : (
                         <div className="flex items-center">
@@ -1082,7 +1074,7 @@ const Dashboard = () => {
                 <div className="card p-6 mb-8 hover-lift">
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between">
                     <div>
-                      <h3 className="text-lg font-medium mb-2">încarcă fișiere</h3>
+                      <h3 className="text-lg font-medium mb-2">Încarcă fișiere</h3>
                       <p className="text-sm text-[hsl(var(--muted-foreground))] mb-4 md:mb-0">
                       Adaugă poze și videoclipuri cu spectacolele tale pentru a-ți arăta talentul.
                       </p>
@@ -1112,7 +1104,7 @@ const Dashboard = () => {
 
                 {mediaFiles.length > 0 && (
                   <div className="mb-8">
-                    <h3 className="text-lg font-medium mb-4">New Media</h3>
+                    <h3 className="text-lg font-medium mb-4">Fișiere noi</h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                       {mediaFiles.map((file, index) => (
                         <div key={index} className="relative group hover-lift">
@@ -1171,7 +1163,7 @@ const Dashboard = () => {
 
                 {profileData.media && profileData.media.length > 0 && (
                   <div className="mb-8">
-                    <h3 className="text-lg font-medium mb-4">Existing Media</h3>
+                    <h3 className="text-lg font-medium mb-4">Fișiere publicate</h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                       {profileData.media.map((media, index) => (
                         <div key={index} className="relative group hover-lift">
@@ -1209,7 +1201,7 @@ const Dashboard = () => {
                             )}
                           </div>
                           <div className="absolute bottom-2 right-2 bg-black/50 text-white text-xs px-2 py-1 rounded-full backdrop-blur-sm">
-                            {media.type === "image" ? "Image" : "Video"}
+                            {media.type === "image" ? "Imagine" : "Video"}
                           </div>
                         </div>
                       ))}
@@ -1235,7 +1227,7 @@ const Dashboard = () => {
                         />
                       </svg>
                     </div>
-                    <h3 className="text-lg font-medium mb-2">No Media Yet</h3>
+                    <h3 className="text-lg font-medium mb-2">Nicio poză sau video încă</h3>
                     <p className="text-[hsl(var(--muted-foreground))] mb-6">
                     Încarcă poze și videoclipuri pentru a-ți arăta prestațiile
                     </p>

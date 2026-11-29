@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import axios from "axios"
+import { apiErrorMessage } from "../utils/errors"
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -30,7 +31,7 @@ export const useAuthStore = create((set) => ({
       set({ user: response.data.user, isAuthenticated: true, isLoading: false })
       return true
     } catch (error) {
-      set({ error: error.response?.data?.message || "Login failed", isLoading: false })
+      set({ error: apiErrorMessage(error, "Autentificarea a eșuat."), isLoading: false })
       return false
     }
   },
@@ -42,7 +43,7 @@ export const useAuthStore = create((set) => ({
       set({ isLoading: false })
       return true
     } catch (error) {
-      set({ error: error.response?.data?.message || "Registration failed", isLoading: false })
+      set({ error: apiErrorMessage(error, "Înregistrarea a eșuat."), isLoading: false })
       return false
     }
   },
@@ -65,7 +66,7 @@ export const useAuthStore = create((set) => ({
 
       set({ user: null, isAuthenticated: false, isLoading: false })
     } catch (error) {
-      set({ error: error.response?.data?.message || "Logout failed", isLoading: false })
+      set({ error: apiErrorMessage(error, "Ieșirea din cont a eșuat."), isLoading: false })
     }
   },
 

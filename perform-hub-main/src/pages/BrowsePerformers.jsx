@@ -5,6 +5,7 @@ import PerformerCard from "../components/PerformerCard"
 import { countUpcomingDates, todayString } from "../utils/availability"
 import { cityOptions, genreOptions, isFreeOn } from "../utils/performers"
 import { countLabel, normalizeText } from "../utils/text"
+import { genreLabel } from "../utils/labels"
 
 // Filters live in the URL (?q=&gen=&oras=&data=), so the homepage search can
 // link here and any search can be bookmarked or shared
@@ -104,7 +105,7 @@ const BrowsePerformers = () => {
             <option value="">Orice gen</option>
             {genreOptions(performers).map((genre) => (
               <option key={genre} value={genre}>
-                {genre}
+                {genreLabel(genre)}
               </option>
             ))}
           </select>

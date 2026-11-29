@@ -76,7 +76,7 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-1">
             <NavLink to="/" isActive={isActive("/")}>
-              Acasa
+              Acasă
             </NavLink>
             <NavLink to="/browse" isActive={isActive("/browse")}>
             Vezi artiștii
@@ -89,7 +89,7 @@ const Navbar = () => {
                 <button
                   onClick={handleLogout}
                   className="ml-2 relative px-5 py-2 rounded-full overflow-hidden group"
-                  aria-label="Logout"
+                  aria-label="Ieșire"
                 >
                   <span className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-[hsl(var(--primary))] via-[hsl(var(--secondary))] to-[hsl(var(--primary))] opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full bg-[length:200%_100%] animate-gradient-x"></span>
                   <span className="relative z-10 text-[hsl(var(--foreground))] group-hover:text-white transition-colors duration-300 flex items-center">
@@ -138,7 +138,7 @@ const Navbar = () => {
                 <Link
                   to="/register"
                   className="ml-2 relative px-5 py-2 rounded-full overflow-hidden group"
-                  aria-label="Register"
+                  aria-label="Înregistrare"
                 >
                   <span className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-[hsl(var(--primary))] via-[hsl(var(--secondary))] to-[hsl(var(--primary))] transition-transform duration-500 rounded-full bg-[length:200%_100%] animate-gradient-x"></span>
                   <span className="relative z-10 text-white font-medium flex items-center">
@@ -194,9 +194,9 @@ const Navbar = () => {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="h-11 w-11 inline-flex items-center justify-center rounded-md focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[hsl(var(--primary))]"
               aria-expanded={mobileMenuOpen}
-              aria-label="Toggle menu"
+              aria-label="Meniu"
             >
-              <span className="sr-only">Open main menu</span>
+              <span className="sr-only">Deschide meniul</span>
               <div className="relative w-6 h-5">
                 <span
                   className={`absolute block h-0.5 w-6 bg-current transform transition duration-500 ease-in-out ${
@@ -243,7 +243,7 @@ const Navbar = () => {
                 strokeLinejoin="round"
               />
             </svg>
-            Home
+            Acasă
           </MobileNavLink>
           <MobileNavLink to="/browse" isActive={isActive("/browse")}>
             <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -255,7 +255,7 @@ const Navbar = () => {
                 strokeLinejoin="round"
               />
             </svg>
-            Browse Performers
+            Vezi artiștii
           </MobileNavLink>
           {isAuthenticated ? (
             <>
@@ -266,7 +266,7 @@ const Navbar = () => {
                     fill="currentColor"
                   />
                 </svg>
-                Dashboard
+                Panou principal
               </MobileNavLink>
               <button
                 onClick={handleLogout}
@@ -295,7 +295,7 @@ const Navbar = () => {
                     strokeLinejoin="round"
                   />
                 </svg>
-                Logout
+                Ieșire
               </button>
             </>
           ) : (
@@ -324,7 +324,7 @@ const Navbar = () => {
                     strokeLinejoin="round"
                   />
                 </svg>
-                Login
+                Autentificare
               </MobileNavLink>
               <div className="pt-2 px-4">
                 <Link
@@ -361,7 +361,7 @@ const Navbar = () => {
                       strokeLinejoin="round"
                     />
                   </svg>
-                  Register
+                  Înregistrare
                 </Link>
               </div>
             </>

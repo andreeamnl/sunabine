@@ -1,6 +1,5 @@
-"use client"
-
 import { useState } from "react"
+import { todayString } from "../utils/availability"
 
 const Calendar = ({ availableDates = [], onDateClick, selectedDate, selectionMode = "view" }) => {
   const [currentMonth, setCurrentMonth] = useState(new Date())
@@ -14,8 +13,8 @@ const Calendar = ({ availableDates = [], onDateClick, selectedDate, selectionMod
     // Last day of the month
     const lastDay = new Date(year, month + 1, 0)
 
-    // Day of the week for the first day (0 = Sunday, 6 = Saturday)
-    const firstDayOfWeek = firstDay.getDay()
+    // Weeks start on Monday, as in Moldova: Monday = 0 … Sunday = 6
+    const firstDayOfWeek = (firstDay.getDay() + 6) % 7
 
     // Total days in the month
     const daysInMonth = lastDay.getDate()
@@ -85,10 +84,13 @@ const Calendar = ({ availableDates = [], onDateClick, selectedDate, selectionMod
 
     const dateString = formatDateString(date)
 
-    if (selectionMode === "edit" || (selectionMode === "view" && isDateAvailable(date))) {
+    if ((selectionMode === "edit" && !isPast(date)) || (selectionMode === "view" && isDateAvailable(date))) {
       onDateClick(dateString)
     }
   }
+
+  // Past days can't be offered (the server rejects them)
+  const isPast = (date) => formatDateString(date) < todayString()
 
   const handlePrevMonth = () => {
     setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1))
@@ -99,19 +101,20 @@ const Calendar = ({ availableDates = [], onDateClick, selectedDate, selectionMod
   }
 
   const days = getMonthData(currentMonth)
-  const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+  const weekdays = ["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"]
+  const monthTitle = currentMonth.toLocaleDateString("ro-RO", { month: "long", year: "numeric" })
 
   return (
     <div className="calendar bg-[hsl(var(--card))] rounded-[var(--radius)] p-4 shadow-sm">
       <div className="flex justify-between items-center mb-6">
         <h3 className="text-lg font-medium bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] bg-clip-text text-transparent">
-          {currentMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+          {monthTitle.charAt(0).toLocaleUpperCase("ro") + monthTitle.slice(1)}
         </h3>
         <div className="flex space-x-2">
           <button
             onClick={handlePrevMonth}
             className="p-2 rounded-full hover:bg-[hsl(var(--muted))] transition-colors"
-            aria-label="Previous month"
+            aria-label="Luna anterioară"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -120,7 +123,7 @@ const Calendar = ({ availableDates = [], onDateClick, selectedDate, selectionMod
           <button
             onClick={handleNextMonth}
             className="p-2 rounded-full hover:bg-[hsl(var(--muted))] transition-colors"
-            aria-label="Next month"
+            aria-label="Luna următoare"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -148,11 +151,13 @@ const Calendar = ({ availableDates = [], onDateClick, selectedDate, selectionMod
                     ? "bg-[hsl(var(--primary))] text-white shadow-md scale-105"
                     : isDateAvailable(day)
                       ? "bg-[hsl(var(--secondary))] bg-opacity-20 text-[#ffffff] hover:bg-opacity-30 cursor-pointer"
-                      : selectionMode === "edit"
+                      : selectionMode === "edit" && isPast(day)
+                        ? "text-[hsl(var(--muted-foreground))] opacity-40 cursor-not-allowed"
+                        : selectionMode === "edit"
                         ? "text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] cursor-pointer"
                         : "text-[hsl(var(--muted-foreground))] bg-[hsl(var(--muted))] bg-opacity-30"
                 }`}
-                disabled={selectionMode === "view" && !isDateAvailable(day)}
+                disabled={(selectionMode === "view" && !isDateAvailable(day)) || (selectionMode === "edit" && isPast(day))}
               >
                 {day.getDate()}
               </button>
@@ -166,18 +171,18 @@ const Calendar = ({ availableDates = [], onDateClick, selectedDate, selectionMod
           <>
             <div className="flex items-center">
               <span className="inline-block w-4 h-4 rounded-full bg-[hsl(var(--secondary))] bg-opacity-20 mr-2"></span>
-              <span className="text-xs text-[hsl(var(--muted-foreground))]">Available</span>
+              <span className="text-xs text-[hsl(var(--muted-foreground))]">Liberă</span>
             </div>
 
             <div className="flex items-center">
               <span className="inline-block w-4 h-4 rounded-full bg-[hsl(var(--primary))] mr-2"></span>
-              <span className="text-xs text-[hsl(var(--muted-foreground))]">Selected</span>
+              <span className="text-xs text-[hsl(var(--muted-foreground))]">Aleasă</span>
             </div>
           </>
         ) : (
           <div className="flex items-center">
             <span className="inline-block w-4 h-4 rounded-full bg-[hsl(var(--primary))] mr-2"></span>
-            <span className="text-xs text-[hsl(var(--muted-foreground))]">Selected Availability</span>
+            <span className="text-xs text-[hsl(var(--muted-foreground))]">Zile în care ești liber</span>
           </div>
         )}
       </div>

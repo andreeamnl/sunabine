@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { todayString } from "../utils/availability"
+import { genreLabel } from "../utils/labels"
 
 // Hero search: genre, city and date. Opens the browse page with those filters
 // in the URL (/browse?gen=Rock&oras=chisinau&data=2026-12-31), so a search
@@ -37,7 +38,7 @@ const SearchBar = ({ genres = [], cities = [] }) => {
           <option value="">Orice gen</option>
           {genres.map((g) => (
             <option key={g} value={g}>
-              {g}
+              {genreLabel(g)}
             </option>
           ))}
         </select>

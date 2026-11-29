@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import axios from "axios"
+import { apiErrorMessage } from "../utils/errors"
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -29,7 +30,7 @@ const useBookingStore = create((set, get) => ({
 
       return response.data.booking
     } catch (error) {
-      const errorMessage = error.response?.data?.message || "Failed to create booking"
+      const errorMessage = apiErrorMessage(error, "Nu am putut trimite cererea.")
       set({ error: errorMessage, isLoading: false })
       throw new Error(errorMessage)
     }
@@ -41,7 +42,7 @@ const useBookingStore = create((set, get) => ({
     try {
       const token = localStorage.getItem("token")
       if (!token) {
-        throw new Error("Authentication required")
+        throw new Error("Autentifică-te pentru a continua.")
       }
 
       console.log("Fetching client bookings with token:", token ? "Token exists" : "No token")
@@ -55,7 +56,7 @@ const useBookingStore = create((set, get) => ({
       return response.data
     } catch (error) {
       console.error("Error fetching client bookings:", error)
-      const errorMessage = error.response?.data?.message || "Failed to fetch bookings"
+      const errorMessage = apiErrorMessage(error, "Nu am putut încărca rezervările.")
       set({ error: errorMessage, isLoading: false })
       return []
     }
@@ -67,7 +68,7 @@ const useBookingStore = create((set, get) => ({
     try {
       const token = localStorage.getItem("token")
       if (!token) {
-        throw new Error("Authentication required")
+        throw new Error("Autentifică-te pentru a continua.")
       }
 
       const response = await axios.get(`${API_URL}/api/bookings/performer`, {
@@ -80,7 +81,7 @@ const useBookingStore = create((set, get) => ({
       return response.data
     } catch (error) {
       console.error("Error fetching performer bookings:", error)
-      const errorMessage = error.response?.data?.message || "Failed to fetch bookings"
+      const errorMessage = apiErrorMessage(error, "Nu am putut încărca rezervările.")
       set({ error: errorMessage, isLoading: false })
       return []
     }
@@ -92,7 +93,7 @@ const useBookingStore = create((set, get) => ({
     try {
       const token = localStorage.getItem("token")
       if (!token) {
-        throw new Error("Authentication required")
+        throw new Error("Autentifică-te pentru a continua.")
       }
 
       const response = await axios.put(
@@ -114,7 +115,7 @@ const useBookingStore = create((set, get) => ({
 
       return response.data
     } catch (error) {
-      const errorMessage = error.response?.data?.message || "Failed to update booking status"
+      const errorMessage = apiErrorMessage(error, "Nu am putut actualiza rezervarea.")
       // Not stored as the list-level `error`: the caller shows it in its
       // confirmation dialog, and storing it too made it appear twice
       set({ isLoading: false })
@@ -123,17 +124,18 @@ const useBookingStore = create((set, get) => ({
   },
 
   // Cancel a booking
-  cancelBooking: async (bookingId) => {
+  // reason: required when a performer cancels a confirmed booking
+  cancelBooking: async (bookingId, reason) => {
     set({ isLoading: true, error: null })
     try {
       const token = localStorage.getItem("token")
       if (!token) {
-        throw new Error("Authentication required")
+        throw new Error("Autentifică-te pentru a continua.")
       }
 
       const response = await axios.put(
         `${API_URL}/api/bookings/${bookingId}/cancel`,
-        {},
+        reason ? { reason } : {},
         {
           withCredentials: true,
           headers: { Authorization: `Bearer ${token}` },
@@ -150,7 +152,7 @@ const useBookingStore = create((set, get) => ({
 
       return response.data
     } catch (error) {
-      const errorMessage = error.response?.data?.message || "Failed to cancel booking"
+      const errorMessage = apiErrorMessage(error, "Nu am putut anula rezervarea.")
       // Shown in the confirmation dialog only (see updateBookingStatus)
       set({ isLoading: false })
       throw new Error(errorMessage)
@@ -168,7 +170,7 @@ const useBookingStore = create((set, get) => ({
       set({ isLoading: false })
       return response.data.available
     } catch (error) {
-      const errorMessage = error.response?.data?.message || "Failed to check availability"
+      const errorMessage = apiErrorMessage(error, "Nu am putut verifica disponibilitatea.")
       set({ error: errorMessage, isLoading: false })
       return false
     }

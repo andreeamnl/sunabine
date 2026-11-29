@@ -7,6 +7,7 @@ import BookingForm from "../components/BookingForm"
 import PerformerImage from "../components/PerformerImage"
 import { formatFreeDates, todayString } from "../utils/availability"
 import { formatLocation } from "../utils/text"
+import { genreLabel } from "../utils/labels"
 
 // "18:00" → "18:00"; times are shown in 24-hour format, as usual in Moldova
 const formatSlot = (slot) => `${slot.start}–${slot.end}`
@@ -114,7 +115,7 @@ const PerformerProfile = () => {
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[hsl(var(--muted-foreground))]">
             {performer.genre && (
               <span className="rounded-full bg-[hsl(var(--muted))] px-2.5 py-1 font-medium text-[hsl(var(--foreground))]">
-                {performer.genre}
+                {genreLabel(performer.genre)}
               </span>
             )}
             {performer.location && <span>{formatLocation(performer.location)}</span>}
@@ -148,7 +149,7 @@ const PerformerProfile = () => {
               {performer.genre && (
                 <>
                   <dt className="text-[hsl(var(--muted-foreground))]">Gen</dt>
-                  <dd className="font-medium">{performer.genre}</dd>
+                  <dd className="font-medium">{genreLabel(performer.genre)}</dd>
                 </>
               )}
               {performer.location && (
