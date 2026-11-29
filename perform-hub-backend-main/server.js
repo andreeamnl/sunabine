@@ -1,9 +1,22 @@
 import mongoose from "mongoose"
 import dotenv from "dotenv"
 import { createApp } from "./app.js"
+import { checkJwtSecret, MIN_JWT_SECRET_LENGTH } from "./utils/secrets.js"
 
 // Load env variables before building the app (it reads CLIENT_URL)
 dotenv.config()
+
+// Refuse to start without a key for signing logins (there is no default)
+const secretProblem = checkJwtSecret()
+if (secretProblem === "missing") {
+  console.error("JWT_SECRET is not set. Add it to .env (locally) or the service's environment (Render).")
+  process.exit(1)
+}
+if (secretProblem === "short") {
+  console.warn(
+    `JWT_SECRET is shorter than ${MIN_JWT_SECRET_LENGTH} characters. Use a long random value, e.g. from: openssl rand -hex 32`,
+  )
+}
 
 const app = createApp()
 const PORT = process.env.PORT || 5000

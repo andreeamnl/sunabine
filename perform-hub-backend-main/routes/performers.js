@@ -3,6 +3,7 @@ import User from "../models/User.js"
 import { authenticateToken, requireRole } from "../middleware/auth.js"
 import { validate } from "../middleware/validate.js"
 import { availabilityBody, idParams, profileBody } from "../validation/schemas.js"
+import { logError } from "../utils/log.js"
 
 const router = express.Router()
 
@@ -16,7 +17,7 @@ router.get("/", async (req, res) => {
     const performers = await User.find({ role: "performer" }).select(PRIVATE_FIELDS)
     res.json(performers)
   } catch (error) {
-    console.error("Error fetching performers:", error)
+    logError("Error fetching performers", error)
     res.status(500).json({ message: "Server error" })
   }
 })
@@ -31,7 +32,7 @@ router.get("/:id", validate({ params: idParams }), async (req, res) => {
 
     res.json(performer)
   } catch (error) {
-    console.error("Get performer error:", error)
+    logError("Get performer error", error)
     res.status(500).json({ message: "Server error" })
   }
 })
@@ -52,7 +53,7 @@ router.post(
 
       res.json({ message: "Availability updated successfully", user })
     } catch (error) {
-      console.error("Update availability error:", error)
+      logError("Update availability error", error)
       res.status(500).json({ message: "Server error" })
     }
   },
@@ -86,7 +87,7 @@ router.put("/profile", authenticateToken, validate({ body: profileBody }), async
 
     res.json({ message: "Profile updated successfully", user })
   } catch (error) {
-    console.error("Update profile error:", error)
+    logError("Update profile error", error)
     res.status(500).json({ message: "Server error" })
   }
 })

@@ -2,7 +2,9 @@ import request from "supertest"
 import { createApp } from "../app.js"
 import Booking from "../models/Booking.js"
 
-export const app = createApp()
+// Limits on repeated requests are off here so tests can create many accounts
+// quickly; security.test.js tests the limits with an app that has them on
+export const app = createApp({ rateLimit: false })
 export const api = () => request(app)
 
 export const PASSWORD = "Test-Password-123"

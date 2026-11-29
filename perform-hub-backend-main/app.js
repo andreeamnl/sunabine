@@ -1,8 +1,12 @@
 import express from "express"
 import cors from "cors"
 import cookieParser from "cookie-parser"
+import helmet from "helmet"
 import path from "path"
 import { fileURLToPath } from "url"
+import { authenticateToken } from "./middleware/auth.js"
+import { createRateLimiters } from "./middleware/rateLimits.js"
+import { logError } from "./utils/log.js"
 
 // Routes
 import authRoutes from "./routes/auth.js"
@@ -15,9 +19,17 @@ const __dirname = path.dirname(__filename)
 // Builds the Express app without connecting to a database or listening on a
 // port, so tests can use it directly. server.js does both for the real server.
 // Call it after environment variables are loaded: it reads CLIENT_URL.
-export function createApp() {
+//
+// rateLimit: false turns the limits on repeated requests off. Only the test
+// suite does that, so ordinary tests can create many accounts quickly; the
+// limits themselves are tested with rateLimit on.
+export function createApp({ rateLimit = true } = {}) {
   const app = express()
   const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173"
+
+  // Standard security headers (nosniff, frame protection, …) and no
+  // "X-Powered-By: Express" advertising the server technology
+  app.use(helmet())
 
   // Middleware
   app.use(express.json({ limit: "100kb" }))
@@ -28,6 +40,16 @@ export function createApp() {
       credentials: true,
     }),
   )
+
+  // Limits on repeated requests (see middleware/rateLimits.js). They run before
+  // the routes, after the body is read (the login limit counts per email).
+  if (rateLimit) {
+    const limits = createRateLimiters()
+    app.use("/api", limits.api)
+    app.post("/api/auth/login", limits.loginPerIp, limits.loginPerAccount)
+    app.post("/api/auth/register", limits.register)
+    app.post("/api/bookings", authenticateToken, limits.booking)
+  }
 
   // Static files
   app.use("/uploads", express.static(path.join(__dirname, "uploads")))
@@ -52,7 +74,7 @@ export function createApp() {
     if (err.type === "entity.too.large") {
       return res.status(413).json({ code: "PAYLOAD_TOO_LARGE", message: "The request is too large" })
     }
-    console.error(err.stack)
+    logError("Unhandled error", err)
     res.status(500).json({ message: "Something went wrong!" })
   })
 

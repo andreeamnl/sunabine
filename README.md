@@ -70,7 +70,7 @@ Copy `perform-hub-backend-main/.env.example` to `perform-hub-backend-main/.env` 
 |---|---|---|
 | `PORT` | Port the API listens on | `8000` |
 | `MONGODB_URI` | MongoDB connection string. **Use a development database, never production** | `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/sunabine_dev` |
-| `JWT_SECRET` | Secret used to sign login tokens — use a long random string | |
+| `JWT_SECRET` | **Required.** Signs login tokens. Use a random value of at least 32 characters, e.g. from `openssl rand -hex 32`. The server won't start without it | |
 | `CLIENT_URL` | Frontend URL, allowed by CORS | `http://localhost:5173` |
 | `NODE_ENV` | Set to `production` in production (enables secure cookies) | |
 
@@ -128,7 +128,7 @@ npm test
 
 Tests run against a temporary MongoDB started in memory, so they never touch Atlas and need no `.env`. The first run downloads a MongoDB binary, which is cached afterwards. Use `npm run test:watch` to re-run tests as you edit.
 
-Tests describing known problems that haven't been fixed yet are tagged with the step that fixes them, for example `[piece 3]`. They fail until that fix lands.
+When adding a test for a known problem that isn't fixed yet, tag its title with the change that will fix it (for example `[piece 6]`), so the failure is expected; remove the tag once it passes.
 
 ## API
 
@@ -172,6 +172,19 @@ Main rules: valid email (stored lowercase), password of at least 8 characters, b
 - Canceled and rejected bookings are final, and their time slot becomes free again. Cancellations record `canceledBy`, `canceledAt` and, for performers, `cancellationReason`.
 - Errors from these rules include a `code` (e.g. `CANCELLATION_WINDOW_CLOSED`, `INVALID_TRANSITION`, `REASON_REQUIRED`, `SLOT_TAKEN`) so the frontend can show its own message.
 
+## Security
+
+- **Security headers** via [helmet](https://helmetjs.github.io/); the server doesn't advertise that it runs Express.
+- **Limits on repeated requests** (`perform-hub-backend-main/middleware/rateLimits.js`), answered with `429 TOO_MANY_REQUESTS` and a `Retry-After` header:
+  - 10 wrong passwords per account in 15 minutes (successful logins don't count), and 50 per IP;
+  - 10 sign-ups per IP per hour;
+  - 20 booking requests per user per hour;
+  - 300 API requests per IP per minute overall.
+  
+  Visitors are told apart by the `CF-Connecting-IP` header that Cloudflare (in front of Render) sets, or by the connection's address when there's no Cloudflare.
+- **No default login secret:** `JWT_SECRET` must be set, and the server warns when it's shorter than 32 characters.
+- **Logs without personal data:** errors are logged through `utils/log.js`, which masks email addresses and phone numbers.
+
 ## Deployment (Render)
 
 The app runs as two Render services from this repository, both auto-deploying from `main`.
@@ -180,7 +193,7 @@ The app runs as two Render services from this repository, both auto-deploying fr
 - Root directory: `perform-hub-backend-main`
 - Build command: `npm install`
 - Start command: `npm start`
-- Environment: `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL` (the frontend's URL, e.g. `https://sunabine.onrender.com`), `NODE_ENV=production`
+- Environment: `MONGODB_URI`, `JWT_SECRET` (required, 32+ random characters), `CLIENT_URL` (the frontend's URL, e.g. `https://sunabine.onrender.com`), `NODE_ENV=production`
 
 **Frontend — Static Site**
 - Root directory: `perform-hub-main`

@@ -1,5 +1,7 @@
 import jwt from "jsonwebtoken"
 import User from "../models/User.js"
+import { logError } from "../utils/log.js"
+import { jwtSecret } from "../utils/secrets.js"
 
 // Reads the login token from the httpOnly cookie or the Authorization header.
 // Tokens in the URL are deliberately not accepted: URLs end up in server logs,
@@ -18,14 +20,14 @@ export const authenticateToken = (req, res, next) => {
     }
 
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || "your-secret-key")
+      const decoded = jwt.verify(token, jwtSecret())
       req.user = decoded
       next()
     } catch (error) {
       return res.status(403).json({ message: "Invalid or expired token" })
     }
   } catch (error) {
-    console.error("Authentication middleware error:", error)
+    logError("Authentication middleware error", error)
     return res.status(500).json({ message: "Server error during authentication" })
   }
 }
@@ -44,7 +46,7 @@ export const requireRole = (role) => async (req, res, next) => {
     req.currentUser = user
     next()
   } catch (error) {
-    console.error("Role check error:", error)
+    logError("Role check error", error)
     return res.status(500).json({ message: "Server error" })
   }
 }

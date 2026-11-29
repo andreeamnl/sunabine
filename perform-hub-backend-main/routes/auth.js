@@ -4,6 +4,8 @@ import User from "../models/User.js"
 import { authenticateToken } from "../middleware/auth.js"
 import { validate } from "../middleware/validate.js"
 import { loginBody, registerBody } from "../validation/schemas.js"
+import { logError } from "../utils/log.js"
+import { jwtSecret } from "../utils/secrets.js"
 
 const router = express.Router()
 
@@ -28,7 +30,7 @@ router.post("/register", validate({ body: registerBody }), async (req, res) => {
     if (error.code === 11000) {
       return res.status(400).json({ code: "EMAIL_TAKEN", message: "User already exists with this email" })
     }
-    console.error("Registration error:", error)
+    logError("Registration error", error)
     res.status(500).json({ message: "Server error" })
   }
 })
@@ -51,7 +53,7 @@ router.post("/login", validate({ body: loginBody }), async (req, res) => {
     }
 
     // Generate JWT
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET || "your-secret-key", { expiresIn: "7d" })
+    const token = jwt.sign({ id: user._id }, jwtSecret(), { expiresIn: "7d" })
 
     // Set cookie
     res.cookie("token", token, {
@@ -63,7 +65,7 @@ router.post("/login", validate({ body: loginBody }), async (req, res) => {
 
     res.json({ user, token })
   } catch (error) {
-    console.error("Login error:", error)
+    logError("Login error", error)
     res.status(500).json({ message: "Server error" })
   }
 })
@@ -84,7 +86,7 @@ router.get("/me", authenticateToken, async (req, res) => {
 
     res.json({ user })
   } catch (error) {
-    console.error("Get user error:", error)
+    logError("Get user error", error)
     res.status(500).json({ message: "Server error" })
   }
 })

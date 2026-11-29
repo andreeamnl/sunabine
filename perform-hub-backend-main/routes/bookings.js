@@ -18,6 +18,7 @@ import {
   idParams,
   slotAvailabilityQuery,
 } from "../validation/schemas.js"
+import { logError } from "../utils/log.js"
 
 const router = express.Router()
 
@@ -104,7 +105,7 @@ router.post("/", authenticateToken, validate({ body: createBookingBody }), async
 
     res.status(201).json({ message: "Booking request submitted successfully", booking })
   } catch (error) {
-    console.error("Booking creation error:", error)
+    logError("Booking creation error", error)
     res.status(500).json({ message: "Server error" })
   }
 })
@@ -115,7 +116,7 @@ router.get("/performer", authenticateToken, requireRole("performer"), async (req
     const bookings = await Booking.find({ performer: req.user.id }).sort({ createdAt: -1 })
     res.json(bookings)
   } catch (error) {
-    console.error("Get performer bookings error:", error)
+    logError("Get performer bookings error", error)
     res.status(500).json({ message: "Server error" })
   }
 })
@@ -139,7 +140,7 @@ router.get("/client", authenticateToken, async (req, res) => {
 
     res.json(result)
   } catch (error) {
-    console.error("Get client bookings error:", error)
+    logError("Get client bookings error", error)
     res.status(500).json({ message: "Server error" })
   }
 })
@@ -163,7 +164,7 @@ router.get("/availability", validate({ query: slotAvailabilityQuery }), async (r
 
     res.json({ available: !existingBooking })
   } catch (error) {
-    console.error("Check availability error:", error)
+    logError("Check availability error", error)
     res.status(500).json({ message: "Server error" })
   }
 })
@@ -201,7 +202,7 @@ router.put("/:id/status", authenticateToken, validate({ params: idParams, body: 
 
     res.json({ message: "Booking status updated successfully", booking })
   } catch (error) {
-    console.error("Update booking status error:", error)
+    logError("Update booking status error", error)
     res.status(500).json({ message: "Server error" })
   }
 })
@@ -254,7 +255,7 @@ router.put("/:id/cancel", authenticateToken, validate({ params: idParams, body: 
     res.json({ message: "Booking canceled successfully", booking })
   } catch (error) {
     if (error instanceof BookingRuleError) return sendRuleError(res, error)
-    console.error("Cancel booking error:", error)
+    logError("Cancel booking error", error)
     res.status(500).json({ message: "Server error" })
   }
 })

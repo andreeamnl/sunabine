@@ -15,6 +15,7 @@ const BY_CODE = {
   EMAIL_TAKEN: "Există deja un cont cu acest email.",
   INVALID_JSON: "Datele trimise nu sunt valide. Reîncarcă pagina și încearcă din nou.",
   PAYLOAD_TOO_LARGE: "Datele trimise sunt prea mari.",
+  TOO_MANY_REQUESTS: "Prea multe încercări. Așteaptă câteva minute și încearcă din nou.",
 }
 
 const BY_MESSAGE = {
