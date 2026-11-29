@@ -27,7 +27,23 @@ const HomePage = () => {
       <div className="relative overflow-hidden min-h-[90vh] flex items-center">
         {/* Background elements */}
         <div className="absolute inset-0 overflow-hidden">
-          <img src="/wide1.png" alt="Musicians performing" className="w-full h-full object-cover" />
+          {/* Sized WebP versions (23–87 KB) instead of a 2.2 MB PNG; the
+              browser picks the width that fits the screen */}
+          <picture>
+            <source
+              type="image/webp"
+              srcSet="/hero-768.webp 768w, /hero-1280.webp 1280w, /hero-1920.webp 1920w"
+              sizes="100vw"
+            />
+            <img
+              src="/hero-1280.jpg"
+              alt="Musicians performing"
+              className="w-full h-full object-cover"
+              width="1920"
+              height="1436"
+              fetchpriority="high"
+            />
+          </picture>
           <div className="absolute inset-0 bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] opacity-70 mix-blend-multiply"></div>
         </div>
 
