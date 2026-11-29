@@ -10,17 +10,19 @@
   --secondary-dark: 340 70% 40%;
   --accent: 15 80% 50%;
   --accent-dark: 15 80% 40%;
-  --background: 340 100% 98%;
-  --foreground: 0 10% 5%;
+  /* Neutral white/slate base with the brand red as the single accent
+     (the background used to be tinted pink everywhere) */
+  --background: 0 0% 100%;
+  --foreground: 222 30% 12%;
   --card: 0 0% 100%;
-  --card-foreground: 0 10% 5%;
+  --card-foreground: 222 30% 12%;
   --popover: 0 0% 100%;
-  --popover-foreground: 0 10% 5%;
-  --muted: 0 10% 96%;
-  --muted-foreground: 0 10% 40%;
-  --muted-hover: 0 10% 90%;
-  --border: 0 10% 90%;
-  --input: 0 10% 90%;
+  --popover-foreground: 222 30% 12%;
+  --muted: 220 20% 97%;
+  --muted-foreground: 220 9% 42%;
+  --muted-hover: 220 16% 92%;
+  --border: 220 13% 90%;
+  --input: 220 13% 86%;
   --ring: 354 85% 50%;
   --radius: 0.75rem;
 }
@@ -94,6 +96,37 @@ body {
   .badge-outline {
     @apply border border-[hsl(var(--border))] text-[hsl(var(--foreground))] hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))] transition-colors;
   }
+
+  /* ---- Page layout: one spacing scale for the whole site ---- */
+
+  /* Horizontal frame for page content */
+  .page-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Vertical space around every section: 64px on phones, 80px on larger
+     screens. Sections never add extra margins of their own. */
+  .section {
+    @apply py-16 sm:py-20;
+  }
+
+  /* Section heading + optional subtitle, then 32–40px to the content */
+  .section-header {
+    @apply mb-8 sm:mb-10;
+  }
+
+  .section-title {
+    @apply text-2xl sm:text-3xl font-bold tracking-tight text-[hsl(var(--foreground))];
+  }
+
+  .section-subtitle {
+    @apply mt-2 text-base text-[hsl(var(--muted-foreground))];
+  }
+
+  /* Larger button size for main actions */
+  .btn-lg {
+    @apply h-12 px-6 text-base;
+  }
 }
 
 /* Calendar styles */
@@ -141,7 +174,9 @@ button {
   @apply transition-colors duration-200;
 }
 
-a:not(.btn-primary):not(.btn-secondary):not(.btn-outline) {
+/* Links are brand red by default. Links that set their own color (card
+   titles, buttons) add the "link-plain" class to opt out. */
+a:not(.btn-primary):not(.btn-secondary):not(.btn-outline):not(.link-plain) {
   @apply text-[hsl(var(--primary))] hover:text-[hsl(var(--primary-dark))] underline-offset-4;
 }
 
