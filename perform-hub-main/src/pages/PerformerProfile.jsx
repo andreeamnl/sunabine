@@ -8,6 +8,7 @@ import useBookingStore from "../store/bookingStore"
 import MediaGallery from "../components/MediaGallery"
 import BookingForm from "../components/BookingForm"
 import PerformerImage from "../components/PerformerImage"
+import { countUpcomingDates, formatFreeDates } from "../utils/availability"
 
 const PerformerProfile = () => {
   const { id } = useParams()
@@ -288,9 +289,10 @@ const PerformerProfile = () => {
                 Availability
               </h2>
               <div className="flex items-center">
-                {availabilityData.length > 0 && (
+                {/* Counts upcoming dates only, so it matches the list below */}
+                {countUpcomingDates(currentPerformer.availability) > 0 && (
                   <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                    {availabilityData.length} {availabilityData.length === 1 ? "date" : "dates"} available
+                    {formatFreeDates(countUpcomingDates(currentPerformer.availability))}
                   </span>
                 )}
               </div>

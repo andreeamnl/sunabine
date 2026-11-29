@@ -4,6 +4,7 @@ import { Link } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { usePerformerStore } from "../store/performerStore"
 import PerformerImage from "../components/PerformerImage"
+import { countUpcomingDates, formatFreeDates } from "../utils/availability"
 
 const HomePage = () => {
   const { performers, fetchPerformers, isLoading } = usePerformerStore()
@@ -150,11 +151,12 @@ const HomePage = () => {
 
                   {/* Action buttons */}
                   <div className="flex items-center justify-between">
+                    {/* The link is stretched over the whole card, so clicking anywhere opens the profile */}
                     <Link
                       to={`/performer/${performer._id}`}
-                      className="px-4 py-2 bg-white text-[hsl(var(--primary))] font-medium rounded-lg  hover:text-white transition-colors duration-300"
+                      className="px-4 py-2 bg-white font-medium rounded-lg transition-colors duration-300 after:absolute after:inset-0 after:z-30 after:content-['']"
                     >
-                      Vezi Profilul
+                      Vezi profilul
                     </Link>
                     <div className="flex items-center text-white/90">
                       <svg className="w-5 h-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -165,13 +167,13 @@ const HomePage = () => {
                           d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                         />
                       </svg>
-                      <span>{performer.availability?.length || 0} dates</span>
+                      <span>{formatFreeDates(countUpcomingDates(performer.availability))}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Decorative elements */}
-                <div className="absolute top-4 right-4 w-12 h-12 rounded-full bg-white/10 backdrop-blur-md z-20 flex items-center justify-center group-hover:bg-[hsl(var(--accent))] transition-colors duration-300">
+                <div className="absolute top-4 right-4 w-12 h-12 rounded-full bg-white/10 backdrop-blur-md z-20 flex items-center justify-center group-hover:bg-[hsl(var(--accent))] transition-colors duration-300 pointer-events-none">
                   <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path
                       strokeLinecap="round"

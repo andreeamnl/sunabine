@@ -159,7 +159,9 @@ const BookingsList = () => {
     return true
   })
 
-  if (isLoading) {
+  // Spinner only for the first load. Afterwards (actions, the 30-second
+  // refresh) keep showing the list, so it doesn't blink away and back.
+  if (isLoading && bookings.length === 0) {
     return (
       <div className="flex justify-center items-center p-8">
         <div className="flex space-x-2">

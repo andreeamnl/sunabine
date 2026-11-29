@@ -4,6 +4,11 @@ import { useEffect, useState, useRef } from "react"
 import { Link } from "react-router-dom"
 import { usePerformerStore } from "../store/performerStore"
 import PerformerImage from "../components/PerformerImage"
+import { countUpcomingDates, formatFreeDates } from "../utils/availability"
+
+// Stretches a card's profile link over the whole card, so clicking anywhere on
+// the card opens the profile while there is still just one link per card
+const STRETCHED_LINK = "after:absolute after:inset-0 after:z-30 after:content-['']"
 
 const BrowsePerformers = () => {
   const { performers, fetchPerformers, isLoading } = usePerformerStore()
@@ -363,7 +368,7 @@ const BrowsePerformers = () => {
                 </div>
 
                 {/* Bottom section with content */}
-                <div className="bg-white dark:bg-[hsl(var(--card))] p-5 relative">
+                <div className="bg-white dark:bg-[hsl(var(--card))] p-5">
                   {/* Bio with line clamp */}
                   <div>
                     <p className="text-[hsl(var(--foreground))] line-clamp-3 mb-4">
@@ -372,11 +377,8 @@ const BrowsePerformers = () => {
 
                     {/* Action buttons */}
                     <div className="flex items-center justify-between mt-4">
-                      <Link
-                        to={`/performer/${performer._id}`}
-                        className="px-4 py-2  text-white font-medium rounded-lg  transition-colors"
-                      >
-                        View Profile
+                      <Link to={`/performer/${performer._id}`} className={`py-2 font-medium ${STRETCHED_LINK}`}>
+                        Vezi profilul
                       </Link>
                       <div className="flex items-center text-[hsl(var(--muted-foreground))]">
                         <svg className="w-5 h-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -387,7 +389,7 @@ const BrowsePerformers = () => {
                             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                           />
                         </svg>
-                        <span>{performer.availability?.length || 0} dates</span>
+                        <span>{formatFreeDates(countUpcomingDates(performer.availability))}</span>
                       </div>
                     </div>
                   </div>
@@ -478,7 +480,7 @@ const BrowsePerformers = () => {
                           d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                         />
                       </svg>
-                      <span className="text-sm">{performer.availability?.length || 0} dates available</span>
+                      <span className="text-sm">{formatFreeDates(countUpcomingDates(performer.availability))}</span>
                     </div>
                   </div>
 
@@ -491,9 +493,9 @@ const BrowsePerformers = () => {
                   <div className="mt-6 flex items-center justify-between">
                     <Link
                       to={`/performer/${performer._id}`}
-                      className="px-5 py-2 bg-[hsl(var(--primary))] text-white font-medium rounded-lg hover:bg-[hsl(var(--primary-dark))] transition-colors"
+                      className={`px-5 py-2 bg-[hsl(var(--primary))] text-white font-medium rounded-lg hover:bg-[hsl(var(--primary-dark))] transition-colors ${STRETCHED_LINK}`}
                     >
-                      Vezi profil
+                      Vezi profilul
                     </Link>
 
                     {/* Mobile view availability */}
@@ -506,37 +508,7 @@ const BrowsePerformers = () => {
                           d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                         />
                       </svg>
-                      <span>{performer.availability?.length || 0} date</span>
-                    </div>
-
-                    {/* Quick action buttons */}
-                    <div className="hidden md:flex space-x-2">
-                      <button
-                        className="p-2 rounded-full bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted-foreground))/20] transition-colors"
-                        title="Save for later"
-                      >
-                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                          />
-                        </svg>
-                      </button>
-                      <button
-                        className="p-2 rounded-full bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted-foreground))/20] transition-colors"
-                        title="Share profile"
-                      >
-                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
-                          />
-                        </svg>
-                      </button>
+                      <span>{formatFreeDates(countUpcomingDates(performer.availability))}</span>
                     </div>
                   </div>
                 </div>

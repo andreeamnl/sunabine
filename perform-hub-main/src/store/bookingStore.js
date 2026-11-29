@@ -115,7 +115,9 @@ const useBookingStore = create((set, get) => ({
       return response.data
     } catch (error) {
       const errorMessage = error.response?.data?.message || "Failed to update booking status"
-      set({ error: errorMessage, isLoading: false })
+      // Not stored as the list-level `error`: the caller shows it in its
+      // confirmation dialog, and storing it too made it appear twice
+      set({ isLoading: false })
       throw new Error(errorMessage)
     }
   },
@@ -149,7 +151,8 @@ const useBookingStore = create((set, get) => ({
       return response.data
     } catch (error) {
       const errorMessage = error.response?.data?.message || "Failed to cancel booking"
-      set({ error: errorMessage, isLoading: false })
+      // Shown in the confirmation dialog only (see updateBookingStatus)
+      set({ isLoading: false })
       throw new Error(errorMessage)
     }
   },
