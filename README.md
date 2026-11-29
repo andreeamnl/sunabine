@@ -117,6 +117,19 @@ Other scripts: `npm run build` (production build to `dist/`), `npm run preview` 
 
 > Both `.env` files are git-ignored. Never commit them.
 
+## Tests
+
+The backend has an automated test suite covering accounts, performer profiles, availability, the booking flow and basic security:
+
+```bash
+cd perform-hub-backend-main
+npm test
+```
+
+Tests run against a temporary MongoDB started in memory, so they never touch Atlas and need no `.env`. The first run downloads a MongoDB binary, which is cached afterwards. Use `npm run test:watch` to re-run tests as you edit.
+
+Tests describing known problems that haven't been fixed yet are tagged with the step that fixes them, for example `[piece 3]`. They fail until that fix lands.
+
 ## API
 
 All routes are prefixed with `/api`. 🔒 = requires login.
