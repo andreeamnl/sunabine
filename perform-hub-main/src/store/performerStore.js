@@ -26,14 +26,16 @@ export const usePerformerStore = create((set, get) => ({
   },
 
   fetchPerformerById: async (id) => {
-    set({ isLoading: true, error: null })
+    // Clear the previous performer, so another profile is never shown while
+    // this one loads or if it fails to load
+    set({ isLoading: true, error: null, currentPerformer: null })
     try {
       const response = await axios.get(`${API_URL}/api/performers/${id}`)
-      console.log("Fetched performer data:", response.data)
       set({ currentPerformer: response.data, isLoading: false })
     } catch (error) {
       set({
         error: error.response?.data?.message || "Failed to fetch performer",
+        currentPerformer: null,
         isLoading: false,
       })
       console.error("Error fetching performer by ID:", error)

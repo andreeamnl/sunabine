@@ -44,6 +44,9 @@ const HomePage = () => {
             className="absolute inset-0 -z-10 h-full w-full object-cover"
             width="1920"
             height="1436"
+            // Lowercase on purpose: React 18 passes it to the browser as-is
+            // (load the hero first); the camelCase form only works in React 19
+            // eslint-disable-next-line react/no-unknown-property
             fetchpriority="high"
           />
         </picture>
