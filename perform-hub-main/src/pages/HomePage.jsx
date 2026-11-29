@@ -50,7 +50,10 @@ const HomePage = () => {
             fetchpriority="high"
           />
         </picture>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/60 to-black/30" />
+        {/* Brand-red tint over the photo, plus a light dark fade on the left so the
+            white headline and the search bar stay easy to read */}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] opacity-70 mix-blend-multiply" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/45 via-black/15 to-transparent" />
 
         <div className="page-container py-20 sm:py-28 lg:py-32">
           <div className="max-w-2xl">
