@@ -1,1 +1,156 @@
-# sunabine
+# SunaBine
+
+A booking platform for live performers. Event organisers browse musicians, bands and other artists, check when they're free, and send a booking request for a specific date and time slot. Performers manage their profile, media, availability and incoming bookings from a dashboard.
+
+The interface is in Romanian.
+
+**Live site:** https://sunabine.onrender.com
+
+## Features
+
+**For clients**
+- Browse performers and filter by name, genre and location
+- View performer profiles with bio, photos and videos
+- See a performer's available dates and time slots on a calendar
+- Log in and send a booking request (date, time slot, event type, location, message). Visitors who aren't logged in see the performer's contact details instead
+- See and cancel their bookings from the dashboard
+
+**For performers**
+- Register as a performer with genre, location, bio and contact details
+- Edit profile, profile picture and banner
+- Upload photos and videos to a media gallery (via Cloudinary)
+- Set availability by date and time slot
+- Confirm or reject incoming booking requests
+
+## Tech stack
+
+| Part | Stack |
+|---|---|
+| Frontend | React 18, Vite, Tailwind CSS, Zustand, React Router, Axios, date-fns |
+| Backend | Node.js, Express, Mongoose, JWT auth (cookie or `Authorization` header), bcrypt |
+| Database | MongoDB (MongoDB Atlas in production) |
+| Media | Cloudinary upload widget |
+| Hosting | Render (static site + web service) |
+
+## Project structure
+
+```
+sunabine/
+├── perform-hub-main/            # Frontend (React + Vite)
+│   ├── public/                  # Static images
+│   └── src/
+│       ├── components/          # BookingForm, Calendar, TimeSlotSelector, MediaGallery, …
+│       ├── pages/               # HomePage, BrowsePerformers, PerformerProfile, Login, Register, Dashboard
+│       └── store/               # Zustand stores: auth, performers, bookings
+└── perform-hub-backend-main/    # Backend (Express API)
+    ├── middleware/auth.js       # JWT verification
+    ├── models/                  # User (clients + performers), Booking
+    ├── routes/                  # auth, performers, bookings
+    └── server.js                # App entry point
+```
+
+## Running locally
+
+### Prerequisites
+
+- Node.js 20 or newer
+- A MongoDB database — a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster or a local MongoDB
+- A [Cloudinary](https://cloudinary.com) account with an **unsigned** upload preset (only needed for media uploads)
+
+### 1. Backend
+
+```bash
+cd perform-hub-backend-main
+npm install
+```
+
+Create `perform-hub-backend-main/.env`:
+
+| Variable | Description | Example |
+|---|---|---|
+| `PORT` | Port the API listens on | `8000` |
+| `MONGODB_URI` | MongoDB connection string | `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/<db>` |
+| `JWT_SECRET` | Secret used to sign login tokens — use a long random string | |
+| `CLIENT_URL` | Frontend URL, allowed by CORS | `http://localhost:5173` |
+| `NODE_ENV` | Set to `production` in production (enables secure cookies) | |
+
+Start it with auto-reload:
+
+```bash
+npm run dev
+```
+
+The API runs at `http://localhost:8000` and responds with `API is running` on `/`.
+
+### 2. Frontend
+
+```bash
+cd perform-hub-main
+npm install
+```
+
+Create `perform-hub-main/.env`:
+
+| Variable | Description | Example |
+|---|---|---|
+| `VITE_API_URL` | Backend base URL (no trailing slash) | `http://localhost:8000` |
+| `VITE_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name | |
+| `VITE_CLOUDINARY_UPLOAD_PRESET` | Cloudinary unsigned upload preset | |
+
+Start the dev server:
+
+```bash
+npm run dev
+```
+
+Open http://localhost:5173.
+
+Other scripts: `npm run build` (production build to `dist/`), `npm run preview` (serve the build), `npm run lint`.
+
+> Both `.env` files are git-ignored. Never commit them.
+
+## API
+
+All routes are prefixed with `/api`. 🔒 = requires login.
+
+| Method | Route | Description |
+|---|---|---|
+| POST | `/auth/register` | Create a client or performer account |
+| POST | `/auth/login` | Log in, returns a JWT (also set as a cookie) |
+| POST | `/auth/logout` | Clear the auth cookie |
+| GET | `/auth/me` 🔒 | Current user |
+| GET | `/performers` | List all performers |
+| GET | `/performers/:id` | Performer profile |
+| PUT | `/performers/profile` 🔒 | Update own profile and media |
+| POST | `/performers/availability` 🔒 | Set own available dates and time slots |
+| POST | `/bookings` | Create a booking request |
+| GET | `/bookings/availability` | Check whether a time slot is still free (`performerId`, `date`, `startTime`, `endTime`) |
+| GET | `/bookings/performer` 🔒 | Bookings received by the logged-in performer |
+| GET | `/bookings/client` 🔒 | Bookings made by the logged-in client |
+| PUT | `/bookings/:id/status` 🔒 | Performer confirms or rejects a booking |
+| PUT | `/bookings/:id/cancel` 🔒 | Cancel a booking |
+
+Booking statuses: `pending`, `confirmed`, `rejected`, `canceled`.
+
+## Deployment (Render)
+
+The app runs as two Render services from this repository, both auto-deploying from `main`.
+
+**Backend — Web Service**
+- Root directory: `perform-hub-backend-main`
+- Build command: `npm install`
+- Start command: `npm start`
+- Environment: `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL` (the frontend's URL, e.g. `https://sunabine.onrender.com`), `NODE_ENV=production`
+
+**Frontend — Static Site**
+- Root directory: `perform-hub-main`
+- Build command: `npm install && npm run build`
+- Publish directory: `dist`
+- Environment: `VITE_API_URL` (the backend's URL), `VITE_CLOUDINARY_CLOUD_NAME`, `VITE_CLOUDINARY_UPLOAD_PRESET`
+- **Redirects/Rewrites:** add a rule with source `/*`, destination `/index.html`, action **Rewrite**. Without it, opening or refreshing any page other than the home page shows "Not Found".
+
+`VITE_*` variables are baked in at build time, so redeploy the static site after changing them.
+
+**MongoDB Atlas:** under *Network Access*, allow connections from Render (for example `0.0.0.0/0`, since Render's free instances don't have fixed IPs).
+
+**Free instance note:** Render's free web services sleep after inactivity, so the first request after a while can take up to about a minute. If the database connection fails while the server is starting, the backend keeps retrying every 5 seconds until it connects.
