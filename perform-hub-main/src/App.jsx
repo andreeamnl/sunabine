@@ -4,6 +4,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom"
 import { useEffect } from "react"
 import Navbar from "./components/Navbar"
 import Footer from "./components/Footer"
+import ScrollToTop from "./components/ScrollToTop"
 import HomePage from "./pages/HomePage"
 import BrowsePerformers from "./pages/BrowsePerformers"
 import PerformerProfile from "./pages/PerformerProfile"
@@ -47,6 +48,7 @@ function App() {
 
   return (
     <Router>
+      <ScrollToTop />
       <div className="flex flex-col min-h-screen">
         <Navbar />
         {/* Add padding-top to account for fixed navbar */}
