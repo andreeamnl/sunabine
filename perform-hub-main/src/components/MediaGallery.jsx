@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { IMAGE_WIDTHS, optimizedImage } from "../utils/images"
 
 const MediaGallery = ({ media = [] }) => {
@@ -9,16 +9,21 @@ const MediaGallery = ({ media = [] }) => {
   const [touchStart, setTouchStart] = useState(0)
   const [touchEnd, setTouchEnd] = useState(0)
 
+  const handleNext = useCallback(() => {
+    if (isTransitioning) return
+    setIsTransitioning(true)
+    setActiveIndex((prev) => (prev === media.length - 1 ? 0 : prev + 1))
+    setTimeout(() => setIsTransitioning(false), 500)
+  }, [isTransitioning, media.length])
+
   useEffect(() => {
     // Auto-advance slides every 5 seconds if there are multiple items
     if (media.length <= 1) return
 
-    const interval = setInterval(() => {
-      handleNext()
-    }, 5000)
+    const interval = setInterval(handleNext, 5000)
 
     return () => clearInterval(interval)
-  }, [activeIndex, media.length])
+  }, [activeIndex, media.length, handleNext])
 
   if (!media || media.length === 0) {
     return (
@@ -50,13 +55,6 @@ const MediaGallery = ({ media = [] }) => {
     if (isTransitioning) return
     setIsTransitioning(true)
     setActiveIndex((prev) => (prev === 0 ? media.length - 1 : prev - 1))
-    setTimeout(() => setIsTransitioning(false), 500)
-  }
-
-  const handleNext = () => {
-    if (isTransitioning) return
-    setIsTransitioning(true)
-    setActiveIndex((prev) => (prev === media.length - 1 ? 0 : prev + 1))
     setTimeout(() => setIsTransitioning(false), 500)
   }
 

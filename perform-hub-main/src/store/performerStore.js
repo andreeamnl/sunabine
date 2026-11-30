@@ -47,7 +47,7 @@ export const usePerformerStore = create((set, get) => ({
     set({ isLoading: true, error: null })
     try {
       console.log("Updating availability with data:", dates)
-      const response = await axios.post(
+      await axios.post(
         `${API_URL}/api/performers/availability`,
         { dates },
         { withCredentials: true },

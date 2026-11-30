@@ -39,7 +39,7 @@ export const useAuthStore = create((set) => ({
   register: async (userData) => {
     set({ isLoading: true, error: null })
     try {
-      const response = await axios.post(`${API_URL}/api/auth/register`, userData)
+      await axios.post(`${API_URL}/api/auth/register`, userData)
       set({ isLoading: false })
       return true
     } catch (error) {

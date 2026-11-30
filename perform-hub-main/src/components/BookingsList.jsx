@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useAuthStore } from "../store/authStore"
 import useBookingStore from "../store/bookingStore"
 import { eventTypeLabel, statusLabel } from "../utils/labels"
@@ -26,26 +26,10 @@ const BookingsList = () => {
   const [confirmAction, setConfirmAction] = useState(null)
   const [expandedBookingId, setExpandedBookingId] = useState(null)
 
-  useEffect(() => {
-    if (user) {
-      loadBookings()
-    }
-
-    // Reload bookings every 30 seconds to catch any updates
-    const interval = setInterval(() => {
-      if (user) {
-        loadBookings()
-      }
-    }, 30000)
-
-    return () => clearInterval(interval)
-  }, [user])
-
-  const loadBookings = async () => {
+  const loadBookings = useCallback(async () => {
     if (!user) return
 
     try {
-
       if (user.role === "performer") {
         await fetchPerformerBookings()
       } else {
@@ -55,7 +39,16 @@ const BookingsList = () => {
       // The store keeps the (Romanian) message, shown above the list
       console.error("Error loading bookings:", error)
     }
-  }
+  }, [user, fetchPerformerBookings, fetchClientBookings])
+
+  useEffect(() => {
+    loadBookings()
+
+    // Reload bookings every 30 seconds to catch any updates
+    const interval = setInterval(loadBookings, 30000)
+
+    return () => clearInterval(interval)
+  }, [loadBookings])
 
   // Message shown in the confirmation dialog when the server refuses an action
   // (e.g. cancelling less than 48 hours before the event)

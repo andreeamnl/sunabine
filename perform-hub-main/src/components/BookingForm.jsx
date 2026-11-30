@@ -6,7 +6,7 @@ import useBookingStore from "../store/bookingStore"
 import { EVENT_TYPES } from "../utils/labels"
 
 const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => {
-  const { user, isAuthenticated } = useAuthStore()
+  const { user } = useAuthStore()
   const { createBooking, isLoading, error, clearError } = useBookingStore()
 
   const [formData, setFormData] = useState({

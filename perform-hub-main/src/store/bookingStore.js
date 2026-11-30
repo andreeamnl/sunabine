@@ -4,7 +4,7 @@ import { apiErrorMessage } from "../utils/errors"
 
 const API_URL = import.meta.env.VITE_API_URL
 
-const useBookingStore = create((set, get) => ({
+const useBookingStore = create((set) => ({
   bookings: [],
   isLoading: false,
   error: null,

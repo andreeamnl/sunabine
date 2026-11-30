@@ -15,7 +15,7 @@ import { useAuthStore } from "./store/authStore"
 import axios from "axios"
 
 function App() {
-  const { checkAuth, isAuthenticated, isLoading } = useAuthStore()
+  const { checkAuth } = useAuthStore()
 
   useEffect(() => {
     const token = localStorage.getItem("token")

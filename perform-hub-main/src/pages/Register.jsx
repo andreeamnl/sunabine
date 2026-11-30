@@ -21,7 +21,6 @@ const Register = () => {
   })
 
   const [step, setStep] = useState(1)
-  const [passwordError, setPasswordError] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [animateIn, setAnimateIn] = useState(true) // content visible immediately, no fade-in delay
@@ -39,17 +38,6 @@ const Register = () => {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
     setFormTouched((prev) => ({ ...prev, [name]: true }))
-
-    // Validate password match
-    if (name === "confirmPassword" || name === "password") {
-      if (name === "confirmPassword" && value !== formData.password) {
-        setPasswordError("Parolele nu coincid")
-      } else if (name === "password" && formData.confirmPassword && value !== formData.confirmPassword) {
-        setPasswordError("Parolele nu coincid")
-      } else {
-        setPasswordError("")
-      }
-    }
 
     // Clear specific error when field is changed
     if (formErrors[name]) {
