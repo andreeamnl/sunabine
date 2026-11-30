@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { api, auth, book, createClient, createPerformer, dateFromToday } from "./helpers.js"
 import { DEFAULT_FROM, emailsSettled, outbox, sendEmail } from "../utils/email.js"
-import { escapeHtml } from "../emails/bookingEmails.js"
+import { escapeHtml } from "../emails/layout.js"
 
 const setStatus = (who, bookingId, status) =>
   api().put(`/api/bookings/${bookingId}/status`).set(auth(who)).send({ status })

@@ -3,6 +3,8 @@
 // Run with: npm run emails:preview
 import { mkdir, writeFile } from "node:fs/promises"
 import * as bookingEmails from "../emails/bookingEmails.js"
+import { passwordChangedEmail, passwordResetEmail } from "../emails/accountEmails.js"
+import { escapeHtml, siteUrl } from "../emails/layout.js"
 
 const booking = {
   date: "2026-12-19",
@@ -27,13 +29,23 @@ const templates = [
 
 await mkdir("email-previews", { recursive: true })
 const links = []
-for (const name of templates) {
-  const { subject, html } = bookingEmails[name]({ booking, performer })
+const emails = [
+  ...templates.map((name) => [name, bookingEmails[name]({ booking, performer })]),
+  [
+    "passwordResetEmail",
+    passwordResetEmail({ name: "Ana Popescu", url: siteUrl("/reset-password#token=example"), minutes: 60 }),
+  ],
+  [
+    "passwordChangedEmail",
+    passwordChangedEmail({ name: "Ana Popescu", loginUrl: siteUrl("/login"), resetUrl: siteUrl("/forgot-password") }),
+  ],
+]
+for (const [name, { subject, html }] of emails) {
   await writeFile(`email-previews/${name}.html`, html)
-  links.push(`<li><a href="${name}.html">${bookingEmails.escapeHtml(subject)}</a> <small>(${name})</small></li>`)
+  links.push(`<li><a href="${name}.html">${escapeHtml(subject)}</a> <small>(${name})</small></li>`)
 }
 await writeFile(
   "email-previews/index.html",
   `<!doctype html><meta charset="utf-8"><title>Emails</title><h1>SunăBine emails</h1><ul>${links.join("")}</ul>`,
 )
-console.log(`Wrote ${templates.length} emails to email-previews/ (open email-previews/index.html)`)
+console.log(`Wrote ${emails.length} emails to email-previews/ (open email-previews/index.html)`)

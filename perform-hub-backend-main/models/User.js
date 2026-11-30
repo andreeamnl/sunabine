@@ -38,6 +38,12 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    // Password reset: only a SHA-256 hash of the emailed link's token is
+    // stored, so a database leak can't be used to reset passwords
+    passwordResetTokenHash: { type: String, select: false },
+    passwordResetExpires: { type: Date, select: false },
+    // Logins from before this moment stop working (set when the password changes)
+    passwordChangedAt: { type: Date },
     role: {
       type: String,
       enum: ["client", "performer"],
@@ -115,10 +121,13 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password)
 }
 
-// Method to return user without password
+// What the API returns for a user: never the password or reset details
 userSchema.methods.toJSON = function () {
   const user = this.toObject()
   delete user.password
+  delete user.passwordResetTokenHash
+  delete user.passwordResetExpires
+  delete user.passwordChangedAt
   return user
 }
 

@@ -16,6 +16,7 @@ const BY_CODE = {
   INVALID_JSON: "Datele trimise nu sunt valide. Reîncarcă pagina și încearcă din nou.",
   PAYLOAD_TOO_LARGE: "Datele trimise sunt prea mari.",
   TOO_MANY_REQUESTS: "Prea multe încercări. Așteaptă câteva minute și încearcă din nou.",
+  RESET_LINK_INVALID: "Linkul pentru parolă nouă nu mai este valabil. Cere unul nou.",
 }
 
 const BY_MESSAGE = {
@@ -49,6 +50,7 @@ const BY_MESSAGE = {
   "Each date can only appear once": "Fiecare dată poate apărea o singură dată.",
   "Invalid ID": "Linkul nu este valid.",
   "Role must be client or performer": "Alege dacă ești client sau artist.",
+  "This reset link is invalid or has expired": "Linkul pentru parolă nouă nu mai este valabil. Cere unul nou.",
   "You can add at most 50 photos and videos": "Poți avea cel mult 50 de fotografii și videoclipuri.",
   "Media type must be image or video": "Poți adăuga doar fotografii și videoclipuri.",
 }

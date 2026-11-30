@@ -48,6 +48,8 @@ export function createApp({ rateLimit = true } = {}) {
     app.use("/api", limits.api)
     app.post("/api/auth/login", limits.loginPerIp, limits.loginPerAccount)
     app.post("/api/auth/register", limits.register)
+    app.post("/api/auth/forgot-password", limits.resetEmailPerIp, limits.resetEmailPerAccount)
+    app.post("/api/auth/reset-password", limits.resetPassword)
     app.post("/api/bookings", authenticateToken, limits.booking)
   }
 

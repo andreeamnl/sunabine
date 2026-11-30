@@ -154,6 +154,8 @@ All routes are prefixed with `/api`. 🔒 = requires login.
 | POST | `/auth/login` | Log in, returns a JWT (also set as a cookie) |
 | POST | `/auth/logout` | Clear the auth cookie |
 | GET | `/auth/me` 🔒 | Current user |
+| POST | `/auth/forgot-password` | Email a link to choose a new password (same answer whether or not the account exists) |
+| POST | `/auth/reset-password` | Set a new password with the link's `token` |
 | GET | `/performers` | List all performers (without email or phone) |
 | GET | `/performers/:id` | Performer profile (without email or phone) |
 | PUT | `/performers/profile` 🔒 | Update own profile and media |
@@ -188,7 +190,7 @@ Main rules: valid email (stored lowercase), password of at least 8 characters, b
 
 ### Emails
 
-Booking events send emails (in Romanian) through [Resend](https://resend.com). The texts are in `perform-hub-backend-main/emails/bookingEmails.js`; who gets what is in `emails/notifyBooking.js`.
+Booking and account events send emails (in Romanian) through [Resend](https://resend.com). The texts are in `perform-hub-backend-main/emails/` (`bookingEmails.js`, `accountEmails.js`, sharing `layout.js`); who gets booking emails is in `emails/notifyBooking.js`.
 
 | Event | Email |
 |---|---|
@@ -197,8 +199,10 @@ Booking events send emails (in Romanian) through [Resend](https://resend.com). T
 | The performer declines | the client, with a link to artists free that day |
 | The client cancels | the performer |
 | The performer cancels | the client, with the reason |
+| Someone asks for a password reset | the account owner, with a single-use link valid 60 minutes |
+| A password is changed | the account owner, so they notice if it wasn't them |
 
-Emails go out after the response, so a slow or failed email never blocks a booking (failures are logged). Without `RESEND_API_KEY` nothing is sent; each email is only noted in the console. Until SunăBine has its own domain, the sender is Resend's test address, which **only delivers to the Resend account's own email**; after adding a domain in Resend, set `EMAIL_FROM` (e.g. `SunăBine <rezervari@your-domain.md>`) and emails reach everyone. `npm run emails:preview` writes every email with sample data to `email-previews/` to check how they look.
+Emails go out after the response, so a slow or failed email never blocks a booking (failures are logged). Without `RESEND_API_KEY` nothing is sent: when the website runs on `localhost` the whole email is printed to the backend's console (so you can follow a password reset link while developing); anywhere else it's only noted. Until SunăBine has its own domain, the sender is Resend's test address, which **only delivers to the Resend account's own email**; after adding a domain in Resend, set `EMAIL_FROM` (e.g. `SunăBine <rezervari@your-domain.md>`) and emails reach everyone. `npm run emails:preview` writes every email with sample data to `email-previews/` to check how they look.
 
 ## Security
 
@@ -211,6 +215,8 @@ Emails go out after the response, so a slow or failed email never blocks a booki
   
   Visitors are told apart by the `CF-Connecting-IP` header that Cloudflare (in front of Render) sets, or by the connection's address when there's no Cloudflare.
 - **No default login secret:** `JWT_SECRET` must be set, and the server warns when it's shorter than 32 characters.
+- **Password reset:** links carry 32 random bytes; only their SHA-256 hash is stored, they work once and for 60 minutes, and asking for a new one cancels the old. The token sits after `#` in the link, so it never reaches a server's logs, and the page removes it from the address bar. "Forgot password" answers the same whether or not an account exists, before looking it up. At most 3 reset emails per address and 10 per IP an hour.
+- **Changing the password signs out everywhere:** logins issued before the account's last password change are refused.
 - **Logs without personal data:** errors are logged through `utils/log.js`, which masks email addresses and phone numbers.
 
 ## Deployment (Render)

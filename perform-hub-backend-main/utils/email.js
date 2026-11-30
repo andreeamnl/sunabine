@@ -1,7 +1,8 @@
 // Sends emails through Resend (https://resend.com) over its HTTP API.
 //
 // - RESEND_API_KEY set: emails are sent.
-// - Not set (e.g. local development): each email is only noted in the console.
+// - Not set: on a developer's computer the whole email is printed to the
+//   console (so links can be followed); anywhere else it's only noted.
 // - Tests: emails are collected in `outbox` instead of being sent.
 //
 // EMAIL_FROM is the sender. Until SunăBine has its own domain it defaults to
@@ -16,6 +17,11 @@ import { logError, redact } from "./log.js"
 export const DEFAULT_FROM = "SunăBine <onboarding@resend.dev>"
 const RESEND_URL = "https://api.resend.com/emails"
 const TIMEOUT_MS = 10_000
+
+// Running on a developer's computer (the website is on localhost). Only
+// then are whole emails printed: they contain personal data and links.
+const isLocalSite = () =>
+  process.env.NODE_ENV !== "production" && /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(process.env.CLIENT_URL || "")
 
 // Emails "sent" while testing (NODE_ENV=test and no RESEND_API_KEY)
 export const outbox = []
@@ -50,6 +56,8 @@ async function deliver({ to, subject, html, text, replyTo }) {
 
   if (!key) {
     if (process.env.NODE_ENV === "test") outbox.push({ to, subject, html, text, replyTo })
+    // Local development: show the whole email, so links (e.g. password reset) can be followed
+    else if (isLocalSite()) console.log(`\n--- Email (not sent, no RESEND_API_KEY) to ${to}: ${subject}\n${text}\n---\n`)
     else console.log(`Email not sent (no RESEND_API_KEY): "${subject}" to ${redact(to)}`)
     return
   }

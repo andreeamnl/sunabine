@@ -1,11 +1,15 @@
+import crypto from "node:crypto"
 import express from "express"
 import jwt from "jsonwebtoken"
 import User from "../models/User.js"
 import { authenticateToken } from "../middleware/auth.js"
 import { validate } from "../middleware/validate.js"
-import { loginBody, registerBody } from "../validation/schemas.js"
+import { forgotPasswordBody, loginBody, registerBody, resetPasswordBody } from "../validation/schemas.js"
 import { logError } from "../utils/log.js"
 import { jwtSecret } from "../utils/secrets.js"
+import { runInBackground, sendEmail } from "../utils/email.js"
+import { siteUrl } from "../emails/layout.js"
+import { passwordChangedEmail, passwordResetEmail } from "../emails/accountEmails.js"
 
 const router = express.Router()
 
@@ -74,6 +78,79 @@ router.post("/login", validate({ body: loginBody }), async (req, res) => {
 router.post("/logout", (req, res) => {
   res.clearCookie("token")
   res.json({ message: "Logged out successfully" })
+})
+
+// ---------- Forgotten password ----------
+
+export const RESET_LINK_MINUTES = 60
+const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex")
+
+// Emails a link to choose a new password. The answer is the same whether or
+// not the email has an account, and it's sent before looking the account up,
+// so neither the text nor the timing tells anyone who is registered.
+router.post("/forgot-password", validate({ body: forgotPasswordBody }), (req, res) => {
+  const { email } = req.body
+  res.json({ message: "If an account exists for this email, we've sent a link to reset the password" })
+
+  runInBackground("Password reset email", async () => {
+    const user = await User.findOne({ email }).select("name email")
+    if (!user) return
+
+    // 32 random bytes: impossible to guess. Only its hash is stored; a new
+    // link replaces any earlier one.
+    const token = crypto.randomBytes(32).toString("hex")
+    await User.updateOne(
+      { _id: user._id },
+      {
+        $set: {
+          passwordResetTokenHash: hashToken(token),
+          passwordResetExpires: new Date(Date.now() + RESET_LINK_MINUTES * 60 * 1000),
+        },
+      },
+    )
+    // The token goes after "#": browsers never send that part to a server,
+    // so it can't end up in the website host's logs
+    await sendEmail({
+      to: user.email,
+      ...passwordResetEmail({
+        name: user.name,
+        url: siteUrl(`/reset-password#token=${token}`),
+        minutes: RESET_LINK_MINUTES,
+      }),
+    })
+  })
+})
+
+// Sets a new password with the token from the emailed link. The link works
+// once: the token is removed in the same step that checks it. Every earlier
+// login stops working, and the owner gets an email about the change.
+router.post("/reset-password", validate({ body: resetPasswordBody }), async (req, res) => {
+  try {
+    const { token, password } = req.body
+
+    const user = await User.findOneAndUpdate(
+      { passwordResetTokenHash: hashToken(token), passwordResetExpires: { $gt: new Date() } },
+      { $unset: { passwordResetTokenHash: 1, passwordResetExpires: 1 } },
+    )
+    if (!user) {
+      return res.status(400).json({ code: "RESET_LINK_INVALID", message: "This reset link is invalid or has expired" })
+    }
+
+    user.password = password // hashed by the model before saving
+    // A second earlier, so a login right after this (same second) still works
+    user.passwordChangedAt = new Date(Date.now() - 1000)
+    await user.save({ validateModifiedOnly: true })
+
+    res.json({ message: "Your password has been changed" })
+
+    sendEmail({
+      to: user.email,
+      ...passwordChangedEmail({ name: user.name, loginUrl: siteUrl("/login"), resetUrl: siteUrl("/forgot-password") }),
+    })
+  } catch (error) {
+    logError("Password reset error", error)
+    res.status(500).json({ message: "Server error" })
+  }
 })
 
 // Get current user

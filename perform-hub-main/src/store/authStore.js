@@ -36,6 +36,31 @@ export const useAuthStore = create((set) => ({
     }
   },
 
+  // Asks for a reset link. The server answers the same whether or not an
+  // account exists, so the page always says "check your email".
+  requestPasswordReset: async (email) => {
+    try {
+      await axios.post(`${API_URL}/api/auth/forgot-password`, { email })
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: apiErrorMessage(error, "Nu am putut trimite linkul. Încearcă din nou.") }
+    }
+  },
+
+  // Sets a new password with the token from the emailed link
+  resetPassword: async (token, password) => {
+    try {
+      await axios.post(`${API_URL}/api/auth/reset-password`, { token, password })
+      return { ok: true }
+    } catch (error) {
+      return {
+        ok: false,
+        linkInvalid: error?.response?.data?.code === "RESET_LINK_INVALID",
+        error: apiErrorMessage(error, "Nu am putut schimba parola. Încearcă din nou."),
+      }
+    }
+  },
+
   register: async (userData) => {
     set({ isLoading: true, error: null })
     try {

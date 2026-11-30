@@ -186,27 +186,10 @@ const Login = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
-              {/* <div className="flex items-center">
-                <input
-                  id="remember-me"
-                  name="remember-me"
-                  type="checkbox"
-                  className="h-4 w-4 text-[hsl(var(--primary))] focus:ring-[hsl(var(--ring))] border-[hsl(var(--border))] rounded"
-                />
-                <label htmlFor="remember-me" className="ml-2 block text-sm text-[hsl(var(--foreground))]">
-                  Remember me
-                </label>
-              </div> */}
-
-              {/* <div className="text-sm">
-                <a
-                  href="#"
-                  className="text-[hsl(var(--primary))] hover:text-[hsl(var(--primary-dark))] transition-colors"
-                >
-                  Forgot password?
-                </a>
-              </div> */}
+            <div className="-mt-2 text-right text-sm">
+              <Link to="/forgot-password" state={{ email: formData.email }} className="font-medium">
+                Ai uitat parola?
+              </Link>
             </div>
 
             <div>

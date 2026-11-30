@@ -10,6 +10,12 @@ import { rateLimit, ipKeyGenerator, MINUTE, HOUR } from "express-rate-limit"
 // own IPv6 range doesn't escape the limit.
 const clientIp = (req) => ipKeyGenerator(req.headers["cf-connecting-ip"] || req.ip || "unknown")
 
+// Counts per email address (lowercased), or per IP when there's no email
+const emailKey = (req) => {
+  const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : ""
+  return email ? `email:${email}` : `ip:${clientIp(req)}`
+}
+
 const limiter = (options) =>
   rateLimit({
     standardHeaders: "draft-8",
@@ -33,10 +39,7 @@ export function createRateLimiters() {
       windowMs: 15 * MINUTE,
       limit: 10,
       skipSuccessfulRequests: true,
-      keyGenerator: (req) => {
-        const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : ""
-        return email ? `email:${email}` : `ip:${clientIp(req)}`
-      },
+      keyGenerator: emailKey,
     }),
 
     // Wrong passwords from one IP across many accounts (credential stuffing)
@@ -44,6 +47,26 @@ export function createRateLimiters() {
       windowMs: 15 * MINUTE,
       limit: 50,
       skipSuccessfulRequests: true,
+      keyGenerator: clientIp,
+    }),
+
+    // "Forgot password" emails: 3 an hour per address, so nobody can flood
+    // someone's inbox, and 10 an hour per IP
+    resetEmailPerAccount: limiter({
+      windowMs: HOUR,
+      limit: 3,
+      keyGenerator: emailKey,
+    }),
+    resetEmailPerIp: limiter({
+      windowMs: HOUR,
+      limit: 10,
+      keyGenerator: clientIp,
+    }),
+
+    // Choosing a new password with a reset link
+    resetPassword: limiter({
+      windowMs: HOUR,
+      limit: 20,
       keyGenerator: clientIp,
     }),
 

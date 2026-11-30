@@ -6,7 +6,9 @@ import { jwtSecret } from "../utils/secrets.js"
 // Reads the login token from the httpOnly cookie or the Authorization header.
 // Tokens in the URL are deliberately not accepted: URLs end up in server logs,
 // browser history and Referer headers.
-export const authenticateToken = (req, res, next) => {
+// Logins from before the account's last password change are refused, so a
+// password reset signs out every other device.
+export const authenticateToken = async (req, res, next) => {
   try {
     let token = req.cookies.token
 
@@ -19,13 +21,23 @@ export const authenticateToken = (req, res, next) => {
       return res.status(401).json({ message: "Authentication required" })
     }
 
+    let decoded
     try {
-      const decoded = jwt.verify(token, jwtSecret())
-      req.user = decoded
-      next()
+      decoded = jwt.verify(token, jwtSecret())
     } catch (error) {
       return res.status(403).json({ message: "Invalid or expired token" })
     }
+
+    const account = await User.findById(decoded.id).select("passwordChangedAt").lean()
+    if (!account) {
+      return res.status(401).json({ message: "Authentication required" })
+    }
+    if (account.passwordChangedAt && decoded.iat * 1000 < account.passwordChangedAt.getTime()) {
+      return res.status(403).json({ message: "Invalid or expired token" })
+    }
+
+    req.user = decoded
+    next()
   } catch (error) {
     logError("Authentication middleware error", error)
     return res.status(500).json({ message: "Server error during authentication" })
