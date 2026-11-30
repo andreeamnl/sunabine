@@ -1,7 +1,7 @@
 "use client"
 
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom"
-import { useEffect } from "react"
+import { lazy, Suspense, useEffect } from "react"
 import Navbar from "./components/Navbar"
 import Footer from "./components/Footer"
 import ScrollToTop from "./components/ScrollToTop"
@@ -10,9 +10,12 @@ import BrowsePerformers from "./pages/BrowsePerformers"
 import PerformerProfile from "./pages/PerformerProfile"
 import Login from "./pages/Login"
 import Register from "./pages/Register"
-import Dashboard from "./pages/Dashboard"
 import { useAuthStore } from "./store/authStore"
 import axios from "axios"
+
+// Only signed-in users open the dashboard, and it carries the photo editor,
+// so it's downloaded when first needed instead of with every page
+const Dashboard = lazy(() => import("./pages/Dashboard"))
 
 function App() {
   const { checkAuth } = useAuthStore()
@@ -59,7 +62,14 @@ function App() {
             <Route path="/performer/:id" element={<PerformerProfile />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route
+              path="/dashboard"
+              element={
+                <Suspense fallback={<div className="page-container py-16 text-center text-[hsl(var(--muted-foreground))]">Se încarcă…</div>}>
+                  <Dashboard />
+                </Suspense>
+              }
+            />
           </Routes>
         </main>
         <Footer />

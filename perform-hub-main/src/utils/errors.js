@@ -49,6 +49,8 @@ const BY_MESSAGE = {
   "Each date can only appear once": "Fiecare dată poate apărea o singură dată.",
   "Invalid ID": "Linkul nu este valid.",
   "Role must be client or performer": "Alege dacă ești client sau artist.",
+  "You can add at most 50 photos and videos": "Poți avea cel mult 50 de fotografii și videoclipuri.",
+  "Media type must be image or video": "Poți adăuga doar fotografii și videoclipuri.",
 }
 
 // Field labels used in "<Label> is required" / "<Label> must be at most N characters"

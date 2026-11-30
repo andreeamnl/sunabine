@@ -5,14 +5,14 @@ import { useNavigate } from "react-router-dom"
 import { useAuthStore } from "../store/authStore"
 import { usePerformerStore } from "../store/performerStore"
 import Calendar from "../components/Calendar"
-import CloudinaryUpload from "../components/CloudinaryUpload"
+import MediaManager from "../components/MediaManager"
+import PhotoPicker from "../components/PhotoPicker"
 import TimeSlotSelector from "../components/TimeSlotSelector"
 import BookingsList from "../components/BookingsList"
 import PerformerImage from "../components/PerformerImage"
 import { todayString, upcomingDates } from "../utils/availability"
 import { GENRES, genreLabel } from "../utils/labels"
 import { formatLocation } from "../utils/text"
-import { IMAGE_WIDTHS, optimizedImage } from "../utils/images"
 
 const Dashboard = () => {
   const navigate = useNavigate()
@@ -34,7 +34,6 @@ const Dashboard = () => {
   })
 
   const [activeTab, setActiveTab] = useState("bookings") // Default to bookings tab
-  const [mediaFiles, setMediaFiles] = useState([])
   const [successMessage, setSuccessMessage] = useState("")
   // Shown when saving the profile or availability fails (e.g. an invalid
   // link); stays until closed, unlike the success message
@@ -149,46 +148,31 @@ const Dashboard = () => {
     setProfileData((prev) => ({ ...prev, [name]: value }))
   }
 
-  const handleProfileImageUploadSuccess = (info) => {
-    setProfileData((prev) => ({
-      ...prev,
-      profileImage: info.secure_url,
-    }))
+  const handleProfileImageUploadSuccess = (url) => {
+    setProfileData((prev) => ({ ...prev, profileImage: url }))
   }
 
-  const handleBannerImageUploadSuccess = (info) => {
-    setProfileData((prev) => ({
-      ...prev,
-      bannerImage: info.secure_url,
-    }))
+  const handleBannerImageUploadSuccess = (url) => {
+    setProfileData((prev) => ({ ...prev, bannerImage: url }))
   }
 
-  const handleMediaUploadSuccess = (info) => {
-    const mediaType = info.resource_type === "video" ? "video" : "image"
-    const newMedia = {
-      type: mediaType,
-      url: info.secure_url,
-      public_id: info.public_id,
+  // Photos and videos are saved as soon as they're published, moved or deleted
+  const handleSaveMedia = async (media) => {
+    setErrorMessage("")
+    const success = await updateProfile({ media })
+    if (success) {
+      setProfileData((prev) => ({ ...prev, media }))
+      showSuccessMessage("Fotografiile și videoclipurile au fost salvate.")
+    } else {
+      setErrorMessage(usePerformerStore.getState().error || "Nu am putut salva fotografiile și videoclipurile.")
     }
-
-    setMediaFiles([...mediaFiles, newMedia])
-  }
-
-  const handleRemoveMedia = (index) => {
-    setMediaFiles(mediaFiles.filter((_, i) => i !== index))
+    return success
   }
 
   const handleSaveProfile = async () => {
-    // Prepare profile data with media files
-    const updatedProfileData = {
-      ...profileData,
-      media: [...profileData.media, ...mediaFiles],
-    }
-
     setErrorMessage("")
-    const success = await updateProfile(updatedProfileData)
+    const success = await updateProfile(profileData)
     if (success) {
-      setMediaFiles([])
       showSuccessMessage("Profilul a fost salvat.")
     } else {
       setErrorMessage(usePerformerStore.getState().error || "Nu am putut salva profilul.")
@@ -416,7 +400,7 @@ const Dashboard = () => {
                 </div>
                 <div className="ml-4">
                   <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Foto și video</h3>
-                  <p className="text-2xl font-bold">{(profileData.media?.length || 0) + mediaFiles.length}</p>
+                  <p className="text-2xl font-bold">{profileData.media?.length || 0}</p>
                 </div>
               </div>
               <button
@@ -965,7 +949,13 @@ const Dashboard = () => {
                               </div>
                             )}
                           </div>
-                          <CloudinaryUpload resourceType="image" onUploadSuccess={handleProfileImageUploadSuccess} />
+                          <PhotoPicker
+                            label={profileData.profileImage ? "Schimbă poza" : "Alege o poză"}
+                            title="Poză de profil"
+                            aspect={1}
+                            round
+                            onUploaded={handleProfileImageUploadSuccess}
+                          />
                         </div>
                         <p className="mt-2 text-xs text-[hsl(var(--muted-foreground))]">
                           Sugestie: imagine pătrată, minim 300x300 pixeli.
@@ -999,7 +989,14 @@ const Dashboard = () => {
                                 </div>
                               )}
                             </div>
-                            <CloudinaryUpload resourceType="image" onUploadSuccess={handleBannerImageUploadSuccess} />
+                            <div>
+                              <PhotoPicker
+                                label={profileData.bannerImage ? "Schimbă bannerul" : "Alege un banner"}
+                                title="Poză banner"
+                                aspect={3}
+                                onUploaded={handleBannerImageUploadSuccess}
+                              />
+                            </div>
                           </div>
                           <p className="mt-2 text-xs text-[hsl(var(--muted-foreground))]">
                             Sugestie: Imagine lată, de cel puțin 1200x400 pixeli.
@@ -1014,231 +1011,13 @@ const Dashboard = () => {
 
             {activeTab === "media" && isPerformer && (
               <div>
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
-                  <div>
-                    <h2 className="text-2xl font-semibold mb-2 bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] bg-clip-text text-transparent">
-                      Gestionează fișierele media
-                    </h2>
-                    <p className="text-[hsl(var(--muted-foreground))]">
-                    Încarcă poze și videoclipuri pentru a-ți arăta spectacolele. Acestea vor apărea pe profilul tău.
-              
-                    </p>
-                  </div>
-                  <div className="mt-4 md:mt-0">
-                    <button
-                      onClick={handleSaveProfile}
-                      disabled={performerLoading || mediaFiles.length === 0}
-                      className="btn-primary hover-glow"
-                    >
-                      {performerLoading ? (
-                        <div className="flex items-center">
-                          <svg
-                            className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                          >
-                            <circle
-                              className="opacity-25"
-                              cx="12"
-                              cy="12"
-                              r="10"
-                              stroke="currentColor"
-                              strokeWidth="4"
-                            ></circle>
-                            <path
-                              className="opacity-75"
-                              fill="currentColor"
-                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                            ></path>
-                          </svg>
-                          Se salvează…
-                        </div>
-                      ) : (
-                        <div className="flex items-center">
-                          <svg className="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
-                            />
-                          </svg>
-                          Salvează
-                        </div>
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="card p-6 mb-8 hover-lift">
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between">
-                    <div>
-                      <h3 className="text-lg font-medium mb-2">Încarcă fișiere</h3>
-                      <p className="text-sm text-[hsl(var(--muted-foreground))] mb-4 md:mb-0">
-                      Adaugă poze și videoclipuri cu spectacolele tale pentru a-ți arăta talentul.
-                      </p>
-                    </div>
-                    <CloudinaryUpload
-                      resourceType="auto"
-                      multiple={true}
-                      onUploadSuccess={handleMediaUploadSuccess}
-                      className="px-6 py-3"
-                    />
-                  </div>
-
-                  <div className="mt-4 p-4 bg-[hsl(var(--muted))] rounded-md">
-                    <div className="flex items-center text-sm text-[hsl(var(--muted-foreground))]">
-                      <svg className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1.5}
-                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                        />
-                      </svg>
-                      <span>Formate acceptate: JPG, PNG, GIF, MP4. Dimensiune maximă fișier: 10MB.</span>
-                    </div>
-                  </div>
-                </div>
-
-                {mediaFiles.length > 0 && (
-                  <div className="mb-8">
-                    <h3 className="text-lg font-medium mb-4">Fișiere noi</h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                      {mediaFiles.map((file, index) => (
-                        <div key={index} className="relative group hover-lift">
-                          <div className="h-40 rounded-md overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--muted))]">
-                            {file.type === "image" ? (
-                              <img
-                                src={optimizedImage(file.url, IMAGE_WIDTHS.thumbnail)}
-                                alt={`Media ${index}`}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center bg-black relative">
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
-                                <svg
-                                  className="h-12 w-12 text-white relative z-10"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={1.5}
-                                    d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
-                                  />
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={1.5}
-                                    d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                                  />
-                                </svg>
-                                <div className="absolute bottom-2 left-2 text-xs text-white">Video</div>
-                              </div>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveMedia(index)}
-                            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1.5 shadow-md opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
-                          >
-                            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M6 18L18 6M6 6l12 12"
-                              />
-                            </svg>
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {profileData.media && profileData.media.length > 0 && (
-                  <div className="mb-8">
-                    <h3 className="text-lg font-medium mb-4">Fișiere publicate</h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                      {profileData.media.map((media, index) => (
-                        <div key={index} className="relative group hover-lift">
-                          <div className="h-40 rounded-md overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--muted))]">
-                            {media.type === "image" ? (
-                              <img
-                                src={optimizedImage(media.url, IMAGE_WIDTHS.thumbnail)}
-                                alt={`Media ${index}`}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center bg-black relative">
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
-                                <svg
-                                  className="h-12 w-12 text-white relative z-10"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={1.5}
-                                    d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
-                                  />
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={1.5}
-                                    d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                                  />
-                                </svg>
-                                <div className="absolute bottom-2 left-2 text-xs text-white">Video</div>
-                              </div>
-                            )}
-                          </div>
-                          <div className="absolute bottom-2 right-2 bg-black/50 text-white text-xs px-2 py-1 rounded-full backdrop-blur-sm">
-                            {media.type === "image" ? "Imagine" : "Video"}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {(!profileData.media || profileData.media.length === 0) && mediaFiles.length === 0 && (
-                  <div className="card p-12 text-center">
-                    <div className="relative w-24 h-24 mx-auto mb-4">
-                      <div className="absolute inset-0 bg-[hsl(var(--muted))] rounded-full animate-pulse-slow"></div>
-                      <svg
-                        className="h-24 w-24 text-[hsl(var(--muted-foreground))] relative z-10"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1.5}
-                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                      </svg>
-                    </div>
-                    <h3 className="text-lg font-medium mb-2">Nicio poză sau video încă</h3>
-                    <p className="text-[hsl(var(--muted-foreground))] mb-6">
-                    Încarcă poze și videoclipuri pentru a-ți arăta prestațiile
-                    </p>
-                    <CloudinaryUpload
-                      resourceType="auto"
-                      multiple={true}
-                      onUploadSuccess={handleMediaUploadSuccess}
-                      className="mx-auto px-6 py-3"
-                    />
-                  </div>
-                )}
+                <h2 className="mb-2 text-2xl font-semibold">Fotografii și videoclipuri</h2>
+                <MediaManager
+                  media={profileData.media || []}
+                  name={user?.name}
+                  avatar={profileData.profileImage}
+                  onSave={handleSaveMedia}
+                />
               </div>
             )}
 
