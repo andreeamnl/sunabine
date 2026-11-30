@@ -19,3 +19,24 @@ export const IMAGE_WIDTHS = {
   banner: 1600,
   full: 1600,
 }
+
+// A still frame for a video stored on Cloudinary: the same address with a
+// frame number and size added and ".jpg" at the end gives a picture of the
+// first frame, used as the video's tile in grids. Null for other videos.
+const CLOUDINARY_VIDEO = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/)(.+)\.[a-z0-9]+$/i
+
+export function videoPoster(url, width) {
+  const match = url?.match(CLOUDINARY_VIDEO)
+  if (!match) return null
+  return `${match[1]}so_0,f_auto,q_auto,w_${width},c_limit/${match[2]}.jpg`
+}
+
+// A video stored on Cloudinary as an MP4 (H.264) every browser can play, at
+// most 1080 px wide. Phone recordings are often .mov files that Chrome and
+// Android can't play; Cloudinary converts them on the fly. Other videos are
+// returned unchanged.
+export function playableVideo(url) {
+  const match = url?.match(CLOUDINARY_VIDEO)
+  if (!match) return url
+  return `${match[1]}q_auto,vc_auto,w_1080,c_limit/${match[2]}.mp4`
+}

@@ -2,12 +2,14 @@ import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { usePerformerStore } from "../store/performerStore"
 import { useAuthStore } from "../store/authStore"
-import MediaGallery from "../components/MediaGallery"
+import MediaGrid from "../components/MediaGrid"
+import StoryViewer from "../components/StoryViewer"
 import BookingForm from "../components/BookingForm"
 import PerformerImage from "../components/PerformerImage"
 import { formatFreeDates, todayString } from "../utils/availability"
 import { formatLocation } from "../utils/text"
 import { genreLabel } from "../utils/labels"
+import { useStoryViewer } from "../hooks/useStoryViewer"
 
 // "18:00" → "18:00"; times are shown in 24-hour format, as usual in Moldova
 const formatSlot = (slot) => `${slot.start}–${slot.end}`
@@ -38,6 +40,7 @@ const PerformerProfile = () => {
   const [selectedTimeSlot, setSelectedTimeSlot] = useState(null)
   const [showBookingForm, setShowBookingForm] = useState(false)
   const [showLoginPrompt, setShowLoginPrompt] = useState(false)
+  const story = useStoryViewer()
 
   useEffect(() => {
     if (id) fetchPerformerById(id)
@@ -98,6 +101,7 @@ const PerformerProfile = () => {
   const needsSlot = selectedDay?.timeSlots?.length > 0
   const canRequest = selectedDay && (!needsSlot || selectedTimeSlot)
   const sectionTitle = "text-xl font-semibold tracking-tight"
+  const hasMedia = performer.media?.length > 0
 
   return (
     <div className="page-container py-6 sm:py-10">
@@ -106,10 +110,24 @@ const PerformerProfile = () => {
         <PerformerImage src={performer.bannerImage} name={performer.name} alt="" variant="banner" />
       </div>
       <div className="flex flex-col gap-4 px-1 sm:flex-row sm:items-end sm:px-6">
-        {/* relative + z-10 so the avatar overlaps the banner instead of hiding behind it */}
-        <div className="relative z-10 -mt-12 h-24 w-24 flex-none overflow-hidden rounded-full border-4 border-white bg-white shadow-md sm:-mt-14 sm:h-28 sm:w-28">
-          <PerformerImage src={performer.profileImage} name={performer.name} variant="avatar" />
-        </div>
+        {/* relative + z-10 so the avatar overlaps the banner instead of hiding behind it.
+            With photos or videos it gets an Instagram-style story ring and opens them. */}
+        {hasMedia ? (
+          <button
+            type="button"
+            onClick={() => story.open(0)}
+            aria-label={`Vezi fotografiile și videoclipurile lui ${performer.name}`}
+            className="relative z-10 -mt-12 h-24 w-24 flex-none rounded-full bg-gradient-to-tr from-amber-400 via-[hsl(var(--primary))] to-fuchsia-600 p-[3px] shadow-md transition-transform hover:scale-[1.03] active:scale-95 sm:-mt-14 sm:h-28 sm:w-28"
+          >
+            <span className="block h-full w-full overflow-hidden rounded-full border-[3px] border-white bg-white">
+              <PerformerImage src={performer.profileImage} name={performer.name} variant="avatar" />
+            </span>
+          </button>
+        ) : (
+          <div className="relative z-10 -mt-12 h-24 w-24 flex-none overflow-hidden rounded-full border-4 border-white bg-white shadow-md sm:-mt-14 sm:h-28 sm:w-28">
+            <PerformerImage src={performer.profileImage} name={performer.name} variant="avatar" />
+          </div>
+        )}
         <div className="pb-1">
           <h1 className="text-3xl font-bold tracking-tight">{performer.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[hsl(var(--muted-foreground))]">
@@ -133,11 +151,11 @@ const PerformerProfile = () => {
             </section>
           )}
 
-          {performer.media?.length > 0 && (
+          {hasMedia && (
             <section>
               <h2 className={sectionTitle}>Foto și video</h2>
               <div className="mt-4">
-                <MediaGallery media={performer.media} />
+                <MediaGrid media={performer.media} onOpen={story.open} />
               </div>
             </section>
           )}
@@ -295,6 +313,16 @@ const PerformerProfile = () => {
             />
           </div>
         </div>
+      )}
+
+      {story.index !== null && hasMedia && (
+        <StoryViewer
+          media={performer.media}
+          startIndex={story.index}
+          name={performer.name}
+          avatar={performer.profileImage}
+          onClose={story.close}
+        />
       )}
     </div>
   )
