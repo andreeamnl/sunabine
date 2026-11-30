@@ -204,6 +204,10 @@ Booking and account events send emails (in Romanian) through [Resend](https://re
 
 Emails go out after the response, so a slow or failed email never blocks a booking (failures are logged). Without `RESEND_API_KEY` nothing is sent: when the website runs on `localhost` the whole email is printed to the backend's console (so you can follow a password reset link while developing); anywhere else it's only noted. Until SunăBine has its own domain, the sender is Resend's test address, which **only delivers to the Resend account's own email**; after adding a domain in Resend, set `EMAIL_FROM` (e.g. `SunăBine <rezervari@your-domain.md>`) and emails reach everyone. `npm run emails:preview` writes every email with sample data to `email-previews/` to check how they look.
 
+### Privacy policy and terms
+
+The website has a privacy policy (`/privacy`) and terms (`/terms`) in Romanian, linked from the footer and the sign-up form. They describe what the code actually does (data collected, who sees it, the booking and cancellation rules, providers and where they store data), so update them when that changes. Who runs SunăBine (name, IDNO, address, contact email) goes in `perform-hub-main/src/config/legal.js`; until it's filled in, the pages show highlighted "de completat" blanks. Both documents are drafts to be checked by a lawyer.
+
 ## Security
 
 - **Security headers** via [helmet](https://helmetjs.github.io/); the server doesn't advertise that it runs Express.

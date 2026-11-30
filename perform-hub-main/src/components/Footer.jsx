@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom"
+
 const Footer = () => {
     return (
       <footer className="bg-[hsl(var(--card))] border-t py-12">
@@ -22,18 +24,18 @@ const Footer = () => {
               >
                 Contacte
               </a>
-              <a
-                href="#"
+              <Link
+                to="/privacy"
                 className="text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] transition-colors"
               >
-                Politica de Confidențialitate
-              </a>
-              <a
-                href="#"
+                Politica de confidențialitate
+              </Link>
+              <Link
+                to="/terms"
                 className="text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] transition-colors"
               >
-                Termeni și Condiții
-              </a>
+                Termeni și condiții
+              </Link>
             </div>
           </div>
           <div className="mt-8 pt-8 border-t text-center text-[hsl(var(--muted-foreground))] text-sm">

@@ -704,6 +704,10 @@ const Register = () => {
                     )}
                   </button>
                 </div>
+                <p className="text-center text-xs text-[hsl(var(--muted-foreground))]">
+                  Creând un cont, accepți <Link to="/terms">Termenii și condițiile</Link> și confirmi că ai citit{" "}
+                  <Link to="/privacy">Politica de confidențialitate</Link>.
+                </p>
               </div>
             )}
           </form>
