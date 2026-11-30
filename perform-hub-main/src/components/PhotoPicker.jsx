@@ -71,7 +71,7 @@ const PhotoPicker = ({ label = "Alege o poză", title, aspect = 1, round = false
       {error && !src && <p className="mt-2 text-sm text-red-600">{error}</p>}
 
       {src && (
-        <Overlay>
+        <Overlay cover="#fff">
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 sm:p-6">
             <div
               role="dialog"

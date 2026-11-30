@@ -115,16 +115,15 @@ const StoryViewer = ({ media, startIndex = 0, name, avatar, onClose }) => {
     return () => window.removeEventListener("keydown", onKey)
   }, [next, prev, onClose])
 
-  // The page behind doesn't scroll while the viewer is open; focus returns
-  // to whatever opened it when it closes
+  // Focus returns to whatever opened the viewer when it closes. It's noted
+  // while rendering, before Overlay hides the page (which drops focus), and
+  // restored a moment after closing, once the page is visible again.
+  const openedFrom = useRef(document.activeElement)
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow
-    const previousFocus = document.activeElement
-    document.body.style.overflow = "hidden"
+    const previousFocus = openedFrom.current
     closeButton.current?.focus()
     return () => {
-      document.body.style.overflow = previousOverflow
-      previousFocus?.focus?.()
+      setTimeout(() => previousFocus?.focus?.(), 0)
     }
   }, [])
 
@@ -179,7 +178,7 @@ const StoryViewer = ({ media, startIndex = 0, name, avatar, onClose }) => {
   if (!item) return null
 
   return (
-    <Overlay>
+    <Overlay cover="#000">
       <div
         role="dialog"
         aria-modal="true"

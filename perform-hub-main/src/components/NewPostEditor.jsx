@@ -96,12 +96,7 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
       if (event.key === "Escape" && !publishing) setConfirmCancel(true)
     }
     window.addEventListener("keydown", onKey)
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    return () => {
-      window.removeEventListener("keydown", onKey)
-      document.body.style.overflow = previousOverflow
-    }
+    return () => window.removeEventListener("keydown", onKey)
   }, [publishing])
 
   const changeAspect = (id) => {
@@ -174,7 +169,7 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
   const hasPhotos = items.some((it) => it.type === "image")
 
   return (
-    <Overlay>
+    <Overlay cover="#fff">
       <div
         role="dialog"
         aria-modal="true"
