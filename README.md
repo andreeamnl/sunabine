@@ -186,6 +186,20 @@ Main rules: valid email (stored lowercase), password of at least 8 characters, b
 - Canceled and rejected bookings are final, and their time slot becomes free again. Cancellations record `canceledBy`, `canceledAt` and, for performers, `cancellationReason`.
 - Errors from these rules include a `code` (e.g. `CANCELLATION_WINDOW_CLOSED`, `INVALID_TRANSITION`, `REASON_REQUIRED`, `SLOT_TAKEN`) so the frontend can show its own message.
 
+### Emails
+
+Booking events send emails (in Romanian) through [Resend](https://resend.com). The texts are in `perform-hub-backend-main/emails/bookingEmails.js`; who gets what is in `emails/notifyBooking.js`.
+
+| Event | Email |
+|---|---|
+| A client sends a request | the performer gets the request; the client gets a "request sent" note |
+| The performer confirms | the client gets the performer's phone and email |
+| The performer declines | the client, with a link to artists free that day |
+| The client cancels | the performer |
+| The performer cancels | the client, with the reason |
+
+Emails go out after the response, so a slow or failed email never blocks a booking (failures are logged). Without `RESEND_API_KEY` nothing is sent; each email is only noted in the console. Until SunăBine has its own domain, the sender is Resend's test address, which **only delivers to the Resend account's own email**; after adding a domain in Resend, set `EMAIL_FROM` (e.g. `SunăBine <rezervari@your-domain.md>`) and emails reach everyone. `npm run emails:preview` writes every email with sample data to `email-previews/` to check how they look.
+
 ## Security
 
 - **Security headers** via [helmet](https://helmetjs.github.io/); the server doesn't advertise that it runs Express.
@@ -207,7 +221,7 @@ The app runs as two Render services from this repository, both auto-deploying fr
 - Root directory: `perform-hub-backend-main`
 - Build command: `npm install`
 - Start command: `npm start`
-- Environment: `MONGODB_URI`, `JWT_SECRET` (required, 32+ random characters), `CLIENT_URL` (the frontend's URL, e.g. `https://sunabine.onrender.com`), `NODE_ENV=production`
+- Environment: `MONGODB_URI`, `JWT_SECRET` (required, 32+ random characters), `CLIENT_URL` (the frontend's URL, e.g. `https://sunabine.onrender.com`; also used for links in emails), `NODE_ENV=production`, `RESEND_API_KEY` (emails; optional) and `EMAIL_FROM` (once there's a domain)
 
 **Frontend — Static Site**
 - Root directory: `perform-hub-main`

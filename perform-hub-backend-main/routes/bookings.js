@@ -19,6 +19,7 @@ import {
   slotAvailabilityQuery,
 } from "../validation/schemas.js"
 import { logError } from "../utils/log.js"
+import { notifyBooking } from "../emails/notifyBooking.js"
 
 const router = express.Router()
 
@@ -104,6 +105,7 @@ router.post("/", authenticateToken, validate({ body: createBookingBody }), async
     await booking.save()
 
     res.status(201).json({ message: "Booking request submitted successfully", booking })
+    notifyBooking("requested", booking)
   } catch (error) {
     logError("Booking creation error", error)
     res.status(500).json({ message: "Server error" })
@@ -201,6 +203,7 @@ router.put("/:id/status", authenticateToken, validate({ params: idParams, body: 
     await booking.save()
 
     res.json({ message: "Booking status updated successfully", booking })
+    notifyBooking(status, booking)
   } catch (error) {
     logError("Update booking status error", error)
     res.status(500).json({ message: "Server error" })
@@ -253,6 +256,7 @@ router.put("/:id/cancel", authenticateToken, validate({ params: idParams, body: 
     await booking.save()
 
     res.json({ message: "Booking canceled successfully", booking })
+    notifyBooking(isClient ? "canceledByClient" : "canceledByPerformer", booking)
   } catch (error) {
     if (error instanceof BookingRuleError) return sendRuleError(res, error)
     logError("Cancel booking error", error)

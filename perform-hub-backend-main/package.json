@@ -9,7 +9,8 @@
     "dev": "nodemon server.js",
     "seed": "node scripts/seed.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "emails:preview": "node scripts/previewEmails.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
