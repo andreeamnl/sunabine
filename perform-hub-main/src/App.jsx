@@ -51,8 +51,8 @@ function App() {
       <ScrollToTop />
       <div className="flex flex-col min-h-screen">
         <Navbar />
-        {/* Add padding-top to account for fixed navbar */}
-        <main className="flex-grow pt-16 md:pt-20">
+        {/* Room for the navbar, which is pinned from tablet width up */}
+        <main className="flex-grow md:pt-20">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/browse" element={<BrowsePerformers />} />

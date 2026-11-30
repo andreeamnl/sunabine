@@ -48,12 +48,13 @@ const Navbar = () => {
   }
 
   return (
+    // Phones: the bar sits at the top of the page and scrolls away with it
+    // (pinned, it floated under Safari's address bar with page content showing
+    // above it). From tablet width up it stays pinned and turns solid on scroll.
     <header
       ref={navbarRef}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        isScrolled
-          ? "bg-white/90 dark:bg-[hsl(var(--background))]/90 backdrop-blur-lg shadow-lg py-2"
-          : "bg-transparent py-4"
+      className={`relative z-50 border-b bg-white py-3 md:fixed md:inset-x-0 md:top-0 md:border-b-0 md:transition-all md:duration-500 ${
+        isScrolled ? "md:bg-white/90 md:py-2 md:shadow-lg md:backdrop-blur-lg" : "md:bg-transparent md:py-4"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
