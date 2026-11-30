@@ -1,0 +1,84 @@
+# Runs on every push to any branch and on pull requests into main. A red
+# cross next to a commit on GitHub means one of the steps below failed.
+
+name: Checks
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Read-only: the checks never write to the repository
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run still going for the old one
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: perform-hub-backend-main
+    env:
+      # Where the tests' in-memory MongoDB is downloaded; cached between runs
+      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.cache/mongodb-binaries
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Same major version as Render (its logs show Node.js 22)
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: perform-hub-backend-main/package-lock.json
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/.cache/mongodb-binaries
+          key: mongodb-${{ runner.os }}-${{ hashFiles('perform-hub-backend-main/package-lock.json') }}
+
+      - run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Check dependencies for known security issues
+        run: npm audit --omit=dev --audit-level=high
+
+  website:
+    name: Website lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: perform-hub-main
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: perform-hub-main/package-lock.json
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Check dependencies for known security issues
+        run: npm audit --omit=dev --audit-level=high

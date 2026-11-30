@@ -130,6 +130,20 @@ Tests run against a temporary MongoDB started in memory, so they never touch Atl
 
 When adding a test for a known problem that isn't fixed yet, tag its title with the change that will fix it (for example `[piece 6]`), so the failure is expected; remove the tag once it passes.
 
+### Checks on GitHub
+
+Every push to any branch, and every pull request into `main`, runs [`.github/workflows/checks.yml`](.github/workflows/checks.yml) on GitHub Actions with Node.js 22 (the version Render uses):
+
+- **API tests**: `npm test` in `perform-hub-backend-main`
+- **Website lint and build**: `npm run lint` and `npm run build` in `perform-hub-main`
+- **Dependency audit** in both: fails on known high or critical security issues in the packages the live site uses (`npm audit --omit=dev --audit-level=high`)
+
+Results appear as a green tick or red cross next to each commit on GitHub, and under the repository's **Actions** tab. To run the same checks locally before pushing:
+
+```bash
+(cd perform-hub-backend-main && npm test) && (cd perform-hub-main && npm run lint && npm run build)
+```
+
 ## API
 
 All routes are prefixed with `/api`. 🔒 = requires login.
