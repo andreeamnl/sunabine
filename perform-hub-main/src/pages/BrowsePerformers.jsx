@@ -7,6 +7,7 @@ import { countUpcomingDates, todayString } from "../utils/availability"
 import { cityOptions, genreOptions, isFreeOn } from "../utils/performers"
 import { countLabel, normalizeText } from "../utils/text"
 import { genreLabel } from "../utils/labels"
+import { usePageMeta } from "../hooks/usePageMeta"
 
 // Filters live in the URL (?q=&gen=&oras=&data=), so the homepage search can
 // link here and any search can be bookmarked or shared
@@ -27,6 +28,12 @@ const BrowsePerformers = () => {
   }, [fetchPerformers])
 
   const filters = Object.fromEntries(FILTER_KEYS.map((key) => [key, searchParams.get(key) || ""]))
+  usePageMeta({
+    title: filters.gen ? `Artiști ${genreLabel(filters.gen)} pentru evenimente` : "Artiști pentru evenimente",
+    description:
+      "Muzicieni, trupe și DJ din Moldova pentru nunți, petreceri și evenimente de firmă. Alege după gen, oraș și data evenimentului și vezi cine e liber.",
+    path: "/browse",
+  })
   const activeFilterCount = FILTER_KEYS.filter((key) => filters[key]).length
 
   const setFilter = (key, value) => {

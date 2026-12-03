@@ -4,6 +4,7 @@ import { usePerformerStore } from "../store/performerStore"
 import PerformerCard from "../components/PerformerCard"
 import SearchBar from "../components/SearchBar"
 import { cityOptions, genreOptions } from "../utils/performers"
+import { usePageMeta } from "../hooks/usePageMeta"
 
 const STEPS = [
   {
@@ -21,6 +22,7 @@ const STEPS = [
 ]
 
 const HomePage = () => {
+  usePageMeta({ path: "/" })
   const { performers, fetchPerformers, isLoading } = usePerformerStore()
 
   useEffect(() => {

@@ -3,8 +3,10 @@
 import { useState, useEffect } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuthStore } from "../store/authStore"
+import { usePageMeta } from "../hooks/usePageMeta"
 
 const Login = () => {
+  usePageMeta({ title: "Intră în cont", noindex: true })
   const navigate = useNavigate()
   const { login, isLoading, error } = useAuthStore()
   const [formData, setFormData] = useState({

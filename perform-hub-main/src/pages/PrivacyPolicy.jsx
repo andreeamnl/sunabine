@@ -238,6 +238,8 @@ const sections = [
 const PrivacyPolicy = () => (
   <LegalPage
     title="Politica de confidențialitate"
+    description="Ce date personale colectează SunăBine, cine le vede, cât timp le păstrăm și ce drepturi ai, pe scurt și pe înțeles."
+    path="/privacy"
     intro={
       <p>
         Pe scurt: colectăm doar datele de care e nevoie ca să găsești și să rezervi artiști, nu le vindem și nu te

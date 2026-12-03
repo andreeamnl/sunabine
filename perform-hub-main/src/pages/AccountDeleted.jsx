@@ -2,10 +2,12 @@ import { useEffect } from "react"
 import { Link } from "react-router-dom"
 import AuthCard from "../components/AuthCard"
 import { useAuthStore } from "../store/authStore"
+import { usePageMeta } from "../hooks/usePageMeta"
 
 // Shown after deleting an account. The login on this browser is cleared
 // here, once the dashboard is gone (it would otherwise send people to login).
 const AccountDeleted = () => {
+  usePageMeta({ title: "Contul a fost șters", noindex: true })
   const { clearSession } = useAuthStore()
 
   useEffect(() => {

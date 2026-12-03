@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import axios from "axios"
 import { eventTypeLabel, genreLabel } from "../utils/labels"
 import { countLabel } from "../utils/text"
+import { usePageMeta } from "../hooks/usePageMeta"
 
 // "Cifrele SunăBine": the private page with the numbers an accelerator asks
 // about. Only accounts in the backend's ADMIN_EMAILS can load the data.
@@ -253,6 +254,7 @@ function RankedBars({ rows, total, emptyText }) {
 // ---------- Page ----------
 
 const Stats = () => {
+  usePageMeta({ title: "Cifrele SunăBine", noindex: true })
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(true)

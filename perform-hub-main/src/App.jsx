@@ -15,6 +15,7 @@ import ResetPassword from "./pages/ResetPassword"
 import PrivacyPolicy from "./pages/PrivacyPolicy"
 import Terms from "./pages/Terms"
 import AccountDeleted from "./pages/AccountDeleted"
+import NotFound from "./pages/NotFound"
 import { useAuthStore } from "./store/authStore"
 import axios from "axios"
 
@@ -90,6 +91,7 @@ function App() {
                 </Suspense>
               }
             />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
         <Footer />

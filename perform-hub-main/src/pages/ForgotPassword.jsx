@@ -2,11 +2,13 @@ import { useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 import AuthCard from "../components/AuthCard"
 import { useAuthStore } from "../store/authStore"
+import { usePageMeta } from "../hooks/usePageMeta"
 
 // "Ai uitat parola?": asks for the email and sends a link to choose a new
 // password. The page says the same thing whether or not the email has an
 // account, like the server, so it can't be used to check who is registered.
 const ForgotPassword = () => {
+  usePageMeta({ title: "Ai uitat parola?", noindex: true })
   const location = useLocation()
   const { requestPasswordReset } = useAuthStore()
   const [email, setEmail] = useState(location.state?.email || "")

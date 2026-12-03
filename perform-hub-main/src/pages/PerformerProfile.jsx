@@ -10,6 +10,8 @@ import { formatFreeDates, todayString } from "../utils/availability"
 import { formatLocation } from "../utils/text"
 import { genreLabel } from "../utils/labels"
 import { useStoryViewer } from "../hooks/useStoryViewer"
+import { usePageMeta } from "../hooks/usePageMeta"
+import { SITE_URL } from "../config/site"
 
 // "18:00" → "18:00"; times are shown in 24-hour format, as usual in Moldova
 const formatSlot = (slot) => `${slot.start}–${slot.end}`
@@ -41,6 +43,35 @@ const PerformerProfile = () => {
   const [showBookingForm, setShowBookingForm] = useState(false)
   const [showLoginPrompt, setShowLoginPrompt] = useState(false)
   const story = useStoryViewer()
+
+  const shown = currentPerformer?._id === id ? currentPerformer : null
+  usePageMeta(
+    shown
+      ? {
+          title: [shown.name, [genreLabel(shown.genre), formatLocation(shown.location)].filter(Boolean).join(", ")]
+            .filter(Boolean)
+            .join(" – "),
+          description:
+            shown.bio ||
+            `Rezervă ${shown.name} pentru evenimentul tău: vezi zilele libere și trimite o cerere pe SunăBine.`,
+          path: `/performer/${id}`,
+          structuredData: {
+            "@context": "https://schema.org",
+            "@type": "MusicGroup",
+            name: shown.name,
+            url: `${SITE_URL}/performer/${id}`,
+            ...(shown.genre ? { genre: genreLabel(shown.genre) } : {}),
+            ...(shown.bio ? { description: shown.bio } : {}),
+            ...(shown.profileImage ? { image: shown.profileImage } : {}),
+            ...(shown.location
+              ? { location: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: formatLocation(shown.location), addressCountry: "MD" } } }
+              : {}),
+          },
+        }
+      : error
+        ? { title: "Artistul nu a fost găsit", noindex: true }
+        : { title: "Artist", path: `/performer/${id}` },
+  )
 
   useEffect(() => {
     if (id) fetchPerformerById(id)

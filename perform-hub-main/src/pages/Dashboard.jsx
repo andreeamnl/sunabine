@@ -14,8 +14,10 @@ import PerformerImage from "../components/PerformerImage"
 import { todayString, upcomingDates } from "../utils/availability"
 import { GENRES, genreLabel } from "../utils/labels"
 import { formatLocation } from "../utils/text"
+import { usePageMeta } from "../hooks/usePageMeta"
 
 const Dashboard = () => {
+  usePageMeta({ title: "Panoul tău", noindex: true })
   const navigate = useNavigate()
   const { user, isAuthenticated, isLoading: authLoading } = useAuthStore()
   const { updateAvailability, updateProfile, isLoading: performerLoading } = usePerformerStore()

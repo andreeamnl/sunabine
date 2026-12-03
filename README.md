@@ -199,6 +199,13 @@ Every booking event that sends an email also saves a notification for the person
 | GET | `/notifications/unread-count` 🔒 | Just the unread count |
 | POST | `/notifications/read` 🔒 | Mark all as read |
 
+### Search engines
+
+- Every page sets its own title, description and main address (`perform-hub-main/src/hooks/usePageMeta.js`): e.g. an artist's profile is "Trio Aurora – Jazz, Chișinău | SunăBine", described by their bio and by schema.org `MusicGroup` data. Private pages (dashboard, stats, login and password pages) are marked `noindex`, and unknown addresses show a "Pagina nu a fost găsită" page.
+- `index.html` holds the defaults, including the image and text used when the site's link is shared.
+- After `vite build`, `scripts/seo-files.mjs` writes `robots.txt` and `sitemap.xml` into `dist/`, listing every artist's profile from the API (`VITE_API_URL`); without the API (as in the GitHub checks) the sitemap lists only the fixed pages.
+- The public address defaults to `https://sunabine.onrender.com`; with its own domain, set `VITE_SITE_URL` on the Render static site and update the image address in `index.html`.
+
 ### Traction stats
 
 A private page, `/stats` ("Cifrele SunăBine"), shows the numbers investors ask about, counted from the database with no visitor tracking (`perform-hub-backend-main/utils/stats.js`, `GET /api/stats`):

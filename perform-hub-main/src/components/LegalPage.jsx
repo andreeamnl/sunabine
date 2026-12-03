@@ -1,8 +1,11 @@
 import { LEGAL_UPDATED, OPERATOR } from "../config/legal"
+import { usePageMeta } from "../hooks/usePageMeta"
 
 // Layout for the privacy policy and the terms: title, date, a table of
 // contents linking to each numbered section, then the sections.
-const LegalPage = ({ title, intro, sections }) => (
+const LegalPage = ({ title, description, path, intro, sections }) => {
+  usePageMeta({ title, description, path })
+  return (
   <article className="page-container max-w-3xl py-10 sm:py-14">
     <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
     <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">Ultima actualizare: {LEGAL_UPDATED}</p>
@@ -28,7 +31,8 @@ const LegalPage = ({ title, intro, sections }) => (
       </section>
     ))}
   </article>
-)
+  )
+}
 
 // A detail that hasn't been decided yet, highlighted so it can't be missed
 export const Blank = ({ children }) => (

@@ -4,8 +4,15 @@ import { useState, useEffect } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuthStore } from "../store/authStore"
 import { GENRES } from "../utils/labels"
+import { usePageMeta } from "../hooks/usePageMeta"
 
 const Register = () => {
+  usePageMeta({
+    title: "Creează un cont",
+    description:
+      "Creează un cont gratuit pe SunăBine: ca client, ca să rezervi artiști pentru evenimentul tău, sau ca artist, ca să te găsească noi clienți.",
+    path: "/register",
+  })
   const navigate = useNavigate()
   const { register, isLoading, error } = useAuthStore()
   const [formData, setFormData] = useState({

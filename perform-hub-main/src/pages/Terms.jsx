@@ -190,6 +190,8 @@ const sections = [
 const Terms = () => (
   <LegalPage
     title="Termeni și condiții"
+    description="Regulile SunăBine pentru clienți și artiști: conturi, cereri de rezervare, anulări cu 48 de ore înainte și conținutul publicat."
+    path="/terms"
     intro={
       <p>
         Acestea sunt regulile de folosire a SunăBine, pentru clienți și pentru artiști. Le-am scris cât mai clar; dacă

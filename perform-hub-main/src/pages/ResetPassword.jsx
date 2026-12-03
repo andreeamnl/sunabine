@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import AuthCard from "../components/AuthCard"
 import { useAuthStore } from "../store/authStore"
+import { usePageMeta } from "../hooks/usePageMeta"
 
 const MIN_LENGTH = 8 // same as the server
 
@@ -9,6 +10,7 @@ const MIN_LENGTH = 8 // same as the server
 // The token is read once and removed from the address bar, so it doesn't stay
 // in the browser history or get copied along with the address.
 const ResetPassword = () => {
+  usePageMeta({ title: "Alege o parolă nouă", noindex: true })
   const location = useLocation()
   const navigate = useNavigate()
   const { resetPassword, logout, isAuthenticated } = useAuthStore()
