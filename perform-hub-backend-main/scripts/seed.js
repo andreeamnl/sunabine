@@ -6,6 +6,7 @@
 // before inserting sample data, so it refuses to run unless the database name
 // ends in "_dev" or "_test" and NODE_ENV is not "production".
 
+import crypto from "node:crypto"
 import mongoose from "mongoose"
 import dotenv from "dotenv"
 import User from "../models/User.js"
@@ -13,7 +14,12 @@ import Booking from "../models/Booking.js"
 
 dotenv.config()
 
-const SAMPLE_PASSWORD = "dev-password-123" // every sample account uses this password
+// Every sample account uses the same password, taken from SEED_PASSWORD in
+// .env so it isn't written in the (public) code. Without it, a random one is
+// made for this run and shown at the end; set SEED_PASSWORD to keep the same
+// password every time you reseed.
+const PASSWORD_GENERATED = !process.env.SEED_PASSWORD
+const SAMPLE_PASSWORD = process.env.SEED_PASSWORD || crypto.randomBytes(9).toString("base64url")
 const SAFE_DB_NAME = /_(dev|test)$/
 
 const daysFromToday = (days) => {
@@ -115,6 +121,7 @@ async function main() {
     )
   }
 
+  if (SAMPLE_PASSWORD.length < 8) throw new Error("SEED_PASSWORD must be at least 8 characters, like any password on the site")
   console.log(`Seeding database "${dbName}"...`)
   await Promise.all([User.deleteMany({}), Booking.deleteMany({})])
 
@@ -151,7 +158,12 @@ async function main() {
   ])
 
   console.log(`Created ${createdPerformers.length} performers, ${createdClients.length} clients and 4 bookings.`)
-  console.log(`All sample accounts use the password "${SAMPLE_PASSWORD}".`)
+  if (PASSWORD_GENERATED) {
+    console.log(`All sample accounts use this password, made up for this run: ${SAMPLE_PASSWORD}`)
+    console.log("(Set SEED_PASSWORD in .env to choose one that stays the same.)")
+  } else {
+    console.log("All sample accounts use the password in SEED_PASSWORD (.env).")
+  }
 }
 
 main()

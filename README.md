@@ -80,7 +80,7 @@ Fill the development database with sample data:
 npm run seed
 ```
 
-This creates 6 performers, 2 clients and 4 bookings. All sample accounts use the password `dev-password-123`; for example, log in as performer `aurora@example.test` or client `ana@example.test`. The script deletes all users and bookings first, so it only runs when the database name ends in `_dev` or `_test`. It refuses to touch any other database. Run it again any time to reset your local data.
+This creates 6 performers, 2 clients and 4 bookings. All sample accounts use the password in `SEED_PASSWORD` (in `.env`; if it's empty, the script makes up one and prints it at the end); for example, log in as performer `aurora@example.test` or client `ana@example.test`. The script deletes all users and bookings first, so it only runs when the database name ends in `_dev` or `_test`. It refuses to touch any other database. Run it again any time to reset your local data.
 
 Start the API with auto-reload:
 
