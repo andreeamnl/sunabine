@@ -7,7 +7,10 @@
     <meta name="theme-color" content="#ec1329" />
     <!-- Defaults for search engines and link previews; each page updates the
          title and description (src/hooks/usePageMeta.js). Previews made by
-         apps that don't run JavaScript (WhatsApp, Facebook) use these. -->
+         apps that don't run JavaScript (WhatsApp, Facebook) use these; for
+         artists' profiles, scripts/seo-files.mjs replaces everything between
+         the page-meta markers with the artist's own. -->
+    <!-- page-meta -->
     <title>SunăBine – rezervă artiști pentru evenimente în Moldova</title>
     <meta
       name="description"
@@ -23,6 +26,7 @@
     />
     <meta property="og:image" content="https://sunabine.onrender.com/hero-1280.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- /page-meta -->
   </head>
   <body>
     <div id="root"></div>

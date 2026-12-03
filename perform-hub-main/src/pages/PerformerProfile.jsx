@@ -4,6 +4,7 @@ import { usePerformerStore } from "../store/performerStore"
 import { useAuthStore } from "../store/authStore"
 import MediaGrid from "../components/MediaGrid"
 import StoryViewer from "../components/StoryViewer"
+import ShareButton from "../components/ShareButton"
 import BookingForm from "../components/BookingForm"
 import PerformerImage from "../components/PerformerImage"
 import { formatFreeDates, todayString } from "../utils/availability"
@@ -169,6 +170,9 @@ const PerformerProfile = () => {
             )}
             {performer.location && <span>{formatLocation(performer.location)}</span>}
           </div>
+        </div>
+        <div className="sm:ml-auto sm:pb-1">
+          <ShareButton title={`${performer.name} pe SunăBine`} url={`${SITE_URL}/performer/${id}`} />
         </div>
       </div>
 
