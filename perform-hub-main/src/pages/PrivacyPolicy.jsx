@@ -149,6 +149,9 @@ const sections = [
           serverului se păstrează pentru scurt timp, de regulă câteva zile.
         </li>
         <li>
+          <strong>Notificările din site</strong> (clopoțelul din meniu) se șterg singure după 90 de zile.
+        </li>
+        <li>
           <strong>Linkurile pentru parolă nouă</strong> expiră după 60 de minute.
         </li>
       </ul>

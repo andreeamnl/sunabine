@@ -17,6 +17,7 @@
 // Cloudinary's secret key on the server); nothing links to them anymore.
 import Booking from "../models/Booking.js"
 import User from "../models/User.js"
+import Notification from "../models/Notification.js"
 import { BookingRuleError, todayInMoldova } from "./bookingRules.js"
 import { notifyBooking } from "../emails/notifyBooking.js"
 
@@ -66,6 +67,7 @@ export async function deleteAccount(user) {
       $unset: { client: 1, message: 1, eventDetails: 1 },
     },
   )
+  await Notification.deleteMany({ user: user._id })
   await User.deleteOne({ _id: user._id })
   return { withdrawn: pending.length }
 }

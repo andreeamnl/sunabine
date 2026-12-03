@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from "react"
 import { Link, useLocation } from "react-router-dom"
 import { useAuthStore } from "../store/authStore"
+import NotificationBell from "./NotificationBell"
+import { useNotificationPolling } from "../hooks/useNotificationPolling"
 
 const Navbar = () => {
   const { isAuthenticated, user, logout } = useAuthStore()
@@ -10,6 +12,7 @@ const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const location = useLocation()
   const navbarRef = useRef(null)
+  useNotificationPolling(isAuthenticated)
 
   // Handle scroll effect
   useEffect(() => {
@@ -120,7 +123,10 @@ const Navbar = () => {
                     Ieșire 
                   </span>
                 </button>
-                <div className="ml-4 relative">
+                <div className="ml-2">
+                  <NotificationBell />
+                </div>
+                <div className="ml-2 relative">
                   <Link to="/dashboard" className="block relative">
                     <div className="w-9 h-9 rounded-full bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] p-[2px]">
                       <div className="w-full h-full rounded-full bg-white dark:bg-[hsl(var(--background))] flex items-center justify-center text-[hsl(var(--primary))] font-bold">
@@ -182,8 +188,9 @@ const Navbar = () => {
 
           {/* Mobile menu button */}
           <div className="md:hidden flex items-center">
+            {isAuthenticated && <NotificationBell />}
             {isAuthenticated && (
-              <Link to="/dashboard" className="mr-4">
+              <Link to="/dashboard" className="ml-1 mr-2">
                 <div className="w-9 h-9 rounded-full bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] p-[2px]">
                   <div className="w-full h-full rounded-full bg-white dark:bg-[hsl(var(--background))] flex items-center justify-center text-[hsl(var(--primary))] font-bold">
                     {user?.name?.charAt(0) || "U"}

@@ -189,6 +189,16 @@ Main rules: valid email (stored lowercase), password of at least 8 characters, b
 - Canceled and rejected bookings are final, and their time slot becomes free again. Cancellations record `canceledBy`, `canceledAt` and, for performers, `cancellationReason`.
 - Errors from these rules include a `code` (e.g. `CANCELLATION_WINDOW_CLOSED`, `INVALID_TRANSITION`, `REASON_REQUIRED`, `SLOT_TAKEN`) so the frontend can show its own message.
 
+### Notifications on the website
+
+Every booking event that sends an email also saves a notification for the person it concerns (`emails/notifyBooking.js`, model `Notification`): a new request or a client's cancellation for the performer; an answer or a performer's cancellation for the client. The bell in the header (`src/components/NotificationBell.jsx`) shows the unread count, checked every minute and when the tab becomes visible; opening it lists the latest 30 and marks them read. Notifications delete themselves after 90 days (a TTL index), and with the account.
+
+| Method | Route | Description |
+|---|---|---|
+| GET | `/notifications` 🔒 | Latest 30 notifications and the unread count |
+| GET | `/notifications/unread-count` 🔒 | Just the unread count |
+| POST | `/notifications/read` 🔒 | Mark all as read |
+
 ### Deleting an account
 
 People delete their own account from the dashboard (Profil → Șterge contul), confirming with their password (`perform-hub-backend-main/utils/deleteAccount.js`):
