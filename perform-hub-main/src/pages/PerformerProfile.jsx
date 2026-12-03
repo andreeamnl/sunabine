@@ -13,6 +13,7 @@ import { genreLabel } from "../utils/labels"
 import { useStoryViewer } from "../hooks/useStoryViewer"
 import { usePageMeta } from "../hooks/usePageMeta"
 import { SITE_URL } from "../config/site"
+import { profilePath } from "../utils/paths"
 
 // "18:00" → "18:00"; times are shown in 24-hour format, as usual in Moldova
 const formatSlot = (slot) => `${slot.start}–${slot.end}`
@@ -55,12 +56,12 @@ const PerformerProfile = () => {
           description:
             shown.bio ||
             `Rezervă ${shown.name} pentru evenimentul tău: vezi zilele libere și trimite o cerere pe SunăBine.`,
-          path: `/performer/${id}`,
+          path: profilePath(id),
           structuredData: {
             "@context": "https://schema.org",
             "@type": "MusicGroup",
             name: shown.name,
-            url: `${SITE_URL}/performer/${id}`,
+            url: `${SITE_URL}${profilePath(id)}`,
             ...(shown.genre ? { genre: genreLabel(shown.genre) } : {}),
             ...(shown.bio ? { description: shown.bio } : {}),
             ...(shown.profileImage ? { image: shown.profileImage } : {}),
@@ -71,7 +72,7 @@ const PerformerProfile = () => {
         }
       : error
         ? { title: "Artistul nu a fost găsit", noindex: true }
-        : { title: "Artist", path: `/performer/${id}` },
+        : { title: "Artist", path: profilePath(id) },
   )
 
   useEffect(() => {
@@ -172,7 +173,7 @@ const PerformerProfile = () => {
           </div>
         </div>
         <div className="sm:ml-auto sm:pb-1">
-          <ShareButton title={`${performer.name} pe SunăBine`} url={`${SITE_URL}/performer/${id}`} />
+          <ShareButton title={`${performer.name} pe SunăBine`} url={`${SITE_URL}${profilePath(id)}`} />
         </div>
       </div>
 

@@ -15,6 +15,7 @@ import { loadEnv } from "vite"
 // The website's own wording for genres and cities ("chisinau" → "Chișinău")
 import { genreLabel } from "../src/utils/labels.js"
 import { formatLocation } from "../src/utils/text.js"
+import { profilePath } from "../src/utils/paths.js"
 
 const env = { ...loadEnv("production", process.cwd(), "VITE_"), ...process.env }
 const SITE_URL = (env.VITE_SITE_URL || "https://sunabine.onrender.com").replace(/\/+$/, "")
@@ -51,7 +52,7 @@ const performers = await fetchPerformers()
 const pages = [
   ...PAGES,
   ...performers.map((p) => ({
-    path: `/performer/${p._id}`,
+    path: profilePath(p._id),
     priority: "0.8",
     changefreq: "weekly",
     lastmod: p.updatedAt ? String(p.updatedAt).slice(0, 10) : undefined,
@@ -106,7 +107,7 @@ function previewImage(p) {
 }
 
 function previewHead(p) {
-  const url = `${SITE_URL}/performer/${p._id}`
+  const url = `${SITE_URL}${profilePath(p._id)}`
   const title = [p.name, [genreLabel(p.genre), formatLocation(p.location)].filter(Boolean).join(", ")]
     .filter(Boolean)
     .join(" – ")

@@ -3,6 +3,7 @@ import PerformerImage from "./PerformerImage"
 import FreeDatesBadge from "./FreeDatesBadge"
 import { formatLocation } from "../utils/text"
 import { genreLabel } from "../utils/labels"
+import { profilePath } from "../utils/paths"
 
 // One performer in a grid (home page and browse page share it, so they look
 // the same). The name link is stretched over the whole card, so clicking
@@ -25,7 +26,7 @@ const PerformerCard = ({ performer }) => (
     <div className="flex flex-1 flex-col p-5">
       <h3 className="text-lg font-semibold leading-snug">
         <Link
-          to={`/performer/${performer._id}`}
+          to={profilePath(performer._id)}
           className="link-plain text-[hsl(var(--foreground))] after:absolute after:inset-0 after:content-['']"
         >
           {performer.name}
