@@ -14,6 +14,7 @@ import ForgotPassword from "./pages/ForgotPassword"
 import ResetPassword from "./pages/ResetPassword"
 import PrivacyPolicy from "./pages/PrivacyPolicy"
 import Terms from "./pages/Terms"
+import AccountDeleted from "./pages/AccountDeleted"
 import { useAuthStore } from "./store/authStore"
 import axios from "axios"
 
@@ -70,6 +71,7 @@ function App() {
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<Terms />} />
+            <Route path="/account-deleted" element={<AccountDeleted />} />
             <Route
               path="/dashboard"
               element={

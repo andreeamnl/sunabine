@@ -75,6 +75,11 @@ export const loginBody = z.object({
 
 export const forgotPasswordBody = z.object({ email })
 
+// Deleting an account needs the current password again
+export const deleteAccountBody = z.object({
+  password: z.string({ message: "Password is required" }).min(1, "Password is required").max(128),
+})
+
 // token: the 64 hex characters from the emailed link
 export const resetPasswordBody = z.object({
   token: z.string().regex(/^[a-f\d]{64}$/, "This reset link is invalid or has expired"),

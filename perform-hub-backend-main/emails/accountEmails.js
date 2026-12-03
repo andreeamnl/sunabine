@@ -25,3 +25,18 @@ export function passwordChangedEmail({ name, loginUrl, resetUrl }) {
     button: { label: "Intră în cont", url: loginUrl },
   })
 }
+
+// Sent after someone deleted their account
+export function accountDeletedEmail({ name, homeUrl }) {
+  return email("Contul tău SunăBine a fost șters", {
+    heading: "Contul tău a fost șters",
+    paragraphs: [
+      `Bună, ${b(name)}. Contul tău SunăBine și datele lui personale au fost șterse, așa cum ai cerut.`,
+      "Cererile de rezervare care încă așteptau un răspuns au fost retrase, iar cealaltă parte a fost anunțată.",
+      "Dacă te răzgândești, îți poți face oricând un cont nou.",
+    ],
+    button: { label: "Mergi pe SunăBine", url: homeUrl },
+    footnote: "Dacă nu ai cerut tu ștergerea contului, scrie-ne cât mai repede.",
+    whyReceived: "Primești acest email pentru că tocmai ți-ai șters contul de pe SunăBine.",
+  })
+}

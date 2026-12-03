@@ -14,10 +14,12 @@ import {
 } from "./bookingEmails.js"
 
 // event: "requested" | "confirmed" | "rejected" | "canceledByClient" | "canceledByPerformer"
-export function notifyBooking(event, booking) {
+// known.performer: the performer's details, when their account is being
+// deleted and can no longer be looked up
+export function notifyBooking(event, booking, known = {}) {
   return runInBackground(`Booking email (${event})`, async () => {
     const [performer, clientAccount] = await Promise.all([
-      User.findById(booking.performer).select("name email phone"),
+      known.performer ?? User.findById(booking.performer).select("name email phone"),
       booking.client ? User.findById(booking.client).select("email") : null,
     ])
     if (!performer) return

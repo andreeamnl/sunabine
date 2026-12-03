@@ -17,6 +17,9 @@ const BY_CODE = {
   PAYLOAD_TOO_LARGE: "Datele trimise sunt prea mari.",
   TOO_MANY_REQUESTS: "Prea multe încercări. Așteaptă câteva minute și încearcă din nou.",
   RESET_LINK_INVALID: "Linkul pentru parolă nouă nu mai este valabil. Cere unul nou.",
+  PASSWORD_INCORRECT: "Parola nu este corectă.",
+  ACTIVE_BOOKINGS:
+    "Ai rezervări confirmate care urmează. Anulează-le din Rezervări sau așteaptă să treacă evenimentele, apoi poți șterge contul.",
 }
 
 const BY_MESSAGE = {
@@ -51,6 +54,7 @@ const BY_MESSAGE = {
   "Invalid ID": "Linkul nu este valid.",
   "Role must be client or performer": "Alege dacă ești client sau artist.",
   "This reset link is invalid or has expired": "Linkul pentru parolă nouă nu mai este valabil. Cere unul nou.",
+  "Password is required": "Scrie parola.",
   "You can add at most 50 photos and videos": "Poți avea cel mult 50 de fotografii și videoclipuri.",
   "Media type must be image or video": "Poți adăuga doar fotografii și videoclipuri.",
 }

@@ -259,7 +259,7 @@ const BookingsList = () => {
                     </div>
 
                     <h3 className="text-lg font-medium text-gray-900 mb-1">
-                      {user?.role === "performer" ? booking.clientName : booking.performer?.name || "Artist"}
+                      {user?.role === "performer" ? booking.clientName : booking.performer?.name || "Artist (cont închis)"}
                     </h3>
 
                     <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
@@ -371,7 +371,11 @@ const BookingsList = () => {
                         )}
 
                         {/* Clients see the performer's contact details only once the booking is confirmed */}
-                        {user?.role !== "performer" && !booking.performer?.email ? (
+                        {user?.role === "performer" && booking.clientAccountDeleted ? (
+                          <p className="text-sm text-gray-600">Clientul și-a închis contul.</p>
+                        ) : user?.role !== "performer" && !booking.performer ? (
+                          <p className="text-sm text-gray-600">Artistul și-a închis contul.</p>
+                        ) : user?.role !== "performer" && !booking.performer?.email ? (
                           <p className="text-sm text-gray-600">
                             Datele de contact ale artistului apar aici după ce confirmă rezervarea.
                           </p>

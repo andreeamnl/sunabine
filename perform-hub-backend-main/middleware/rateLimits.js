@@ -70,6 +70,13 @@ export function createRateLimiters() {
       keyGenerator: clientIp,
     }),
 
+    // Deleting an account (it checks the password), per logged-in user
+    deleteAccount: limiter({
+      windowMs: HOUR,
+      limit: 10,
+      keyGenerator: (req) => (req.user?.id ? `user:${req.user.id}` : `ip:${clientIp(req)}`),
+    }),
+
     // New accounts from one IP
     register: limiter({
       windowMs: HOUR,

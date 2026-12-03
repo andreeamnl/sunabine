@@ -4,12 +4,20 @@ import jwt from "jsonwebtoken"
 import User from "../models/User.js"
 import { authenticateToken } from "../middleware/auth.js"
 import { validate } from "../middleware/validate.js"
-import { forgotPasswordBody, loginBody, registerBody, resetPasswordBody } from "../validation/schemas.js"
+import {
+  deleteAccountBody,
+  forgotPasswordBody,
+  loginBody,
+  registerBody,
+  resetPasswordBody,
+} from "../validation/schemas.js"
 import { logError } from "../utils/log.js"
 import { jwtSecret } from "../utils/secrets.js"
 import { runInBackground, sendEmail } from "../utils/email.js"
 import { siteUrl } from "../emails/layout.js"
-import { passwordChangedEmail, passwordResetEmail } from "../emails/accountEmails.js"
+import { accountDeletedEmail, passwordChangedEmail, passwordResetEmail } from "../emails/accountEmails.js"
+import { deleteAccount } from "../utils/deleteAccount.js"
+import { BookingRuleError, sendRuleError } from "../utils/bookingRules.js"
 
 const router = express.Router()
 
@@ -149,6 +157,29 @@ router.post("/reset-password", validate({ body: resetPasswordBody }), async (req
     })
   } catch (error) {
     logError("Password reset error", error)
+    res.status(500).json({ message: "Server error" })
+  }
+})
+
+// Deletes the logged-in account (see utils/deleteAccount.js for exactly what
+// happens). The current password is asked again, so a borrowed phone or a
+// stolen login can't delete the account.
+router.delete("/me", authenticateToken, validate({ body: deleteAccountBody }), async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id)
+    if (!user) return res.status(401).json({ message: "Authentication required" })
+    if (!(await user.comparePassword(req.body.password))) {
+      return res.status(400).json({ code: "PASSWORD_INCORRECT", message: "Incorrect password" })
+    }
+
+    const { withdrawn } = await deleteAccount(user)
+    res.clearCookie("token")
+    res.json({ message: "Your account has been deleted", withdrawn })
+
+    sendEmail({ to: user.email, ...accountDeletedEmail({ name: user.name, homeUrl: siteUrl("/") }) })
+  } catch (error) {
+    if (error instanceof BookingRuleError) return sendRuleError(res, error)
+    logError("Delete account error", error)
     res.status(500).json({ message: "Server error" })
   }
 })

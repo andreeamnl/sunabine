@@ -156,6 +156,7 @@ All routes are prefixed with `/api`. 🔒 = requires login.
 | GET | `/auth/me` 🔒 | Current user |
 | POST | `/auth/forgot-password` | Email a link to choose a new password (same answer whether or not the account exists) |
 | POST | `/auth/reset-password` | Set a new password with the link's `token` |
+| DELETE | `/auth/me` 🔒 | Delete the account (needs `password`); see "Deleting an account" |
 | GET | `/performers` | List all performers (without email or phone) |
 | GET | `/performers/:id` | Performer profile (without email or phone) |
 | PUT | `/performers/profile` 🔒 | Update own profile and media |
@@ -187,6 +188,16 @@ Main rules: valid email (stored lowercase), password of at least 8 characters, b
 - The **performer** can cancel a confirmed booking at any time but must send a `reason`. Pending bookings are rejected, not canceled.
 - Canceled and rejected bookings are final, and their time slot becomes free again. Cancellations record `canceledBy`, `canceledAt` and, for performers, `cancellationReason`.
 - Errors from these rules include a `code` (e.g. `CANCELLATION_WINDOW_CLOSED`, `INVALID_TRANSITION`, `REASON_REQUIRED`, `SLOT_TAKEN`) so the frontend can show its own message.
+
+### Deleting an account
+
+People delete their own account from the dashboard (Profil → Șterge contul), confirming with their password (`perform-hub-backend-main/utils/deleteAccount.js`):
+
+- It's refused (`409 ACTIVE_BOOKINGS`) while they have confirmed bookings still to come; those are canceled first, or the account is deleted after they've happened.
+- Requests still waiting for an answer are withdrawn (a client's are canceled, a performer's declined), and the other side is emailed.
+- In bookings they made as a client, their name, contact details, place and messages are replaced with placeholders (`clientAccountDeleted: true`); performers keep the date and type of event in their history.
+- The account is deleted, which ends every login, and a confirmation email is sent.
+- Photos and videos stay stored at Cloudinary, unlinked; deleting them there needs Cloudinary's secret key on the server.
 
 ### Emails
 

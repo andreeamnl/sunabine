@@ -136,8 +136,9 @@ const sections = [
     content: (
       <ul>
         <li>
-          <strong>Contul și profilul:</strong> cât timp ai cont. Dacă ceri ștergerea contului, îl ștergem în cel mult 30
-          de zile.
+          <strong>Contul și profilul:</strong> cât timp ai cont. Îți poți șterge contul oricând din panou (Profil →
+          Șterge contul), iar datele personale se șterg pe loc. Dacă ne scrii în schimb, îl ștergem în cel mult 30 de
+          zile.
         </li>
         <li>
           <strong>Rezervările:</strong> cât timp există conturile implicate. După ștergerea unui cont, păstrăm din
@@ -177,7 +178,7 @@ const sections = [
         <ul>
           <li>să afli ce date avem despre tine și să primești o copie a lor;</li>
           <li>să le corectezi (pe cele din profil le poți schimba oricând din panoul tău);</li>
-          <li>să ceri ștergerea lor;</li>
+          <li>să ceri ștergerea lor (contul ți-l poți șterge și singur, din panou: Profil → Șterge contul);</li>
           <li>să ceri restricționarea prelucrării sau să te opui prelucrării bazate pe interesul nostru legitim;</li>
           <li>să primești datele într-un format pe care îl poți folosi în altă parte (portabilitate).</li>
         </ul>

@@ -19,7 +19,17 @@ export const siteUrl = (path = "") =>
 
 // The shared look of every email: white card, short text, one red button.
 // Plain tables and inline styles, which every email app understands.
-export function layout({ heading, paragraphs = [], details = [], quote = null, button = null, footnote = null }) {
+const WHY_RECEIVED = "Primești acest email pentru că ai un cont pe SunăBine."
+
+export function layout({
+  heading,
+  paragraphs = [],
+  details = [],
+  quote = null,
+  button = null,
+  footnote = null,
+  whyReceived = WHY_RECEIVED,
+}) {
   const p = (html) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.5;color:${TEXT}">${html}</p>`
   const rows = details
     .filter(([, value]) => value)
@@ -57,7 +67,7 @@ export function layout({ heading, paragraphs = [], details = [], quote = null, b
           }
         </td></tr>
         <tr><td style="padding:16px 28px 24px;border-top:1px solid #e5e7eb;font-size:13px;line-height:1.5;color:${MUTED}">
-          ${footnote ? `${footnote}<br>` : ""}Primești acest email pentru că ai un cont pe SunăBine.
+          ${footnote ? `${footnote}<br>` : ""}${whyReceived}
         </td></tr>
       </table>
     </td></tr>

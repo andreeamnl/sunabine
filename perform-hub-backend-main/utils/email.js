@@ -51,7 +51,8 @@ export function runInBackground(label, work) {
 export const emailsSettled = () => Promise.all([...inFlight])
 
 async function deliver({ to, subject, html, text, replyTo }) {
-  if (!to) return
+  // ".invalid" addresses are placeholders that can never receive email
+  if (!to || /\.invalid$/i.test(to)) return
   const key = process.env.RESEND_API_KEY
 
   if (!key) {

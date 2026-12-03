@@ -71,6 +71,11 @@ const bookingSchema = new mongoose.Schema(
     canceledAt: {
       type: Date,
     },
+    // The client deleted their account: their name and contact details were
+    // replaced with placeholders (see utils/deleteAccount.js)
+    clientAccountDeleted: {
+      type: Boolean,
+    },
   },
   { timestamps: true },
 )

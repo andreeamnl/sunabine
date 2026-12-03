@@ -133,7 +133,8 @@ const sections = [
     content: (
       <p>
         Putem suspenda sau închide un cont care încalcă acești termeni, după ce, de regulă, îl avertizăm. Îți poți
-        închide contul oricând scriindu-ne la <OperatorDetail field="email" label="adresa de email de contact" />.
+        șterge contul oricând din panou (Profil → Șterge contul), după ce anulezi rezervările confirmate care urmează,
+        sau scriindu-ne la <OperatorDetail field="email" label="adresa de email de contact" />.
       </p>
     ),
   },

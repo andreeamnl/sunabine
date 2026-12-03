@@ -36,6 +36,24 @@ export const useAuthStore = create((set) => ({
     }
   },
 
+  // Deletes the logged-in account after checking the password. The session
+  // is cleared afterwards by the "account deleted" page (clearSession).
+  deleteAccount: async (password) => {
+    try {
+      await axios.delete(`${API_URL}/api/auth/me`, { data: { password }, withCredentials: true })
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: apiErrorMessage(error, "Nu am putut șterge contul. Încearcă din nou.") }
+    }
+  },
+
+  // Forgets the login on this browser (without asking the server)
+  clearSession: () => {
+    localStorage.removeItem("token")
+    delete axios.defaults.headers.common["Authorization"]
+    set({ user: null, isAuthenticated: false, isLoading: false, error: null })
+  },
+
   // Asks for a reset link. The server answers the same whether or not an
   // account exists, so the page always says "check your email".
   requestPasswordReset: async (email) => {

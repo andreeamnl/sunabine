@@ -7,6 +7,7 @@ import { usePerformerStore } from "../store/performerStore"
 import Calendar from "../components/Calendar"
 import MediaManager from "../components/MediaManager"
 import PhotoPicker from "../components/PhotoPicker"
+import DeleteAccount from "../components/DeleteAccount"
 import TimeSlotSelector from "../components/TimeSlotSelector"
 import BookingsList from "../components/BookingsList"
 import PerformerImage from "../components/PerformerImage"
@@ -1006,6 +1007,8 @@ const Dashboard = () => {
                     </div>
                   </div>
                 </div>
+
+                <DeleteAccount isPerformer={isPerformer} />
               </div>
             )}
 
