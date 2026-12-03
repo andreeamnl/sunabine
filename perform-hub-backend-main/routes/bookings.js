@@ -200,6 +200,7 @@ router.put("/:id/status", authenticateToken, validate({ params: idParams, body: 
     }
 
     booking.status = status
+    booking.answeredAt = new Date()
     await booking.save()
 
     res.json({ message: "Booking status updated successfully", booking })

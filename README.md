@@ -199,6 +199,17 @@ Every booking event that sends an email also saves a notification for the person
 | GET | `/notifications/unread-count` 🔒 | Just the unread count |
 | POST | `/notifications/read` 🔒 | Mark all as read |
 
+### Traction stats
+
+A private page, `/stats` ("Cifrele SunăBine"), shows the numbers investors ask about, counted from the database with no visitor tracking (`perform-hub-backend-main/utils/stats.js`, `GET /api/stats`):
+
+- totals: artists (and how many have a photo or upcoming free dates), clients, booking requests, upcoming confirmed events
+- how requests turn out: answered, confirmed, declined, still waiting, withdrawn; answer rate, confirmation rate and median time to answer (bookings record `answeredAt` from December 2026)
+- new artists, clients and requests per week for the last 12 weeks (Moldova time, weeks starting Monday)
+- artists by city and genre, and the event types requested
+
+Only accounts whose email is in the backend's `ADMIN_EMAILS` (comma-separated) can load it; for them the dashboard shows a link, and `/api/auth/me` returns `isAdmin: true`.
+
 ### Deleting an account
 
 People delete their own account from the dashboard (Profil → Șterge contul), confirming with their password (`perform-hub-backend-main/utils/deleteAccount.js`):
@@ -252,7 +263,7 @@ The app runs as two Render services from this repository, both auto-deploying fr
 - Root directory: `perform-hub-backend-main`
 - Build command: `npm install`
 - Start command: `npm start`
-- Environment: `MONGODB_URI`, `JWT_SECRET` (required, 32+ random characters), `CLIENT_URL` (the frontend's URL, e.g. `https://sunabine.onrender.com`; also used for links in emails), `NODE_ENV=production`, `RESEND_API_KEY` (emails; optional) and `EMAIL_FROM` (once there's a domain)
+- Environment: `MONGODB_URI`, `JWT_SECRET` (required, 32+ random characters), `CLIENT_URL` (the frontend's URL, e.g. `https://sunabine.onrender.com`; also used for links in emails), `NODE_ENV=production`, `RESEND_API_KEY` (emails; optional), `EMAIL_FROM` (once there's a domain) and `ADMIN_EMAILS` (who can open `/stats`)
 
 **Frontend — Static Site**
 - Root directory: `perform-hub-main`

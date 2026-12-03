@@ -18,6 +18,7 @@ import { siteUrl } from "../emails/layout.js"
 import { accountDeletedEmail, passwordChangedEmail, passwordResetEmail } from "../emails/accountEmails.js"
 import { deleteAccount } from "../utils/deleteAccount.js"
 import { BookingRuleError, sendRuleError } from "../utils/bookingRules.js"
+import { isAdminEmail } from "../utils/stats.js"
 
 const router = express.Router()
 
@@ -75,7 +76,7 @@ router.post("/login", validate({ body: loginBody }), async (req, res) => {
       secure: process.env.NODE_ENV === "production",
     })
 
-    res.json({ user, token })
+    res.json({ user: { ...user.toJSON(), isAdmin: isAdminEmail(user.email) }, token })
   } catch (error) {
     logError("Login error", error)
     res.status(500).json({ message: "Server error" })
@@ -192,7 +193,7 @@ router.get("/me", authenticateToken, async (req, res) => {
       return res.status(404).json({ message: "User not found" })
     }
 
-    res.json({ user })
+    res.json({ user: { ...user.toJSON(), isAdmin: isAdminEmail(user.email) } })
   } catch (error) {
     logError("Get user error", error)
     res.status(500).json({ message: "Server error" })

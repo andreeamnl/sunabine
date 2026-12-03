@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, useRef } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { useAuthStore } from "../store/authStore"
 import { usePerformerStore } from "../store/performerStore"
 import Calendar from "../components/Calendar"
@@ -450,6 +450,21 @@ const Dashboard = () => {
             </button>
           </div>
         </div>
+
+        {user?.isAdmin && (
+          <Link
+            to="/stats"
+            className="link-plain mb-6 flex items-center justify-between rounded-[var(--radius)] border bg-white p-4 shadow-sm hover:border-[hsl(var(--primary))]"
+          >
+            <span>
+              <span className="block font-semibold text-[hsl(var(--foreground))]">Cifrele SunăBine</span>
+              <span className="block text-sm text-[hsl(var(--muted-foreground))]">
+                Artiști, clienți și rezervări, săptămână de săptămână (vizibil doar pentru echipă)
+              </span>
+            </span>
+            <span aria-hidden="true" className="text-xl text-[hsl(var(--primary))]">→</span>
+          </Link>
+        )}
 
         {/* Main content */}
         <div

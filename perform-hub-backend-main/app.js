@@ -13,6 +13,7 @@ import authRoutes from "./routes/auth.js"
 import performerRoutes from "./routes/performers.js"
 import bookingRoutes from "./routes/bookings.js"
 import notificationRoutes from "./routes/notifications.js"
+import statsRoutes from "./routes/stats.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -63,6 +64,7 @@ export function createApp({ rateLimit = true } = {}) {
   app.use("/api/performers", performerRoutes)
   app.use("/api/bookings", bookingRoutes)
   app.use("/api/notifications", notificationRoutes)
+  app.use("/api/stats", statsRoutes)
 
   // Root route for health check
   app.get("/", (req, res) => {

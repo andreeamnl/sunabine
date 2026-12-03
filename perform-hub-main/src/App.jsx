@@ -21,6 +21,8 @@ import axios from "axios"
 // Only signed-in users open the dashboard, and it carries the photo editor,
 // so it's downloaded when first needed instead of with every page
 const Dashboard = lazy(() => import("./pages/Dashboard"))
+// The private stats page, for SunăBine's team only
+const Stats = lazy(() => import("./pages/Stats"))
 
 function App() {
   const { checkAuth } = useAuthStore()
@@ -72,6 +74,14 @@ function App() {
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/account-deleted" element={<AccountDeleted />} />
+            <Route
+              path="/stats"
+              element={
+                <Suspense fallback={<div className="page-container py-16 text-center text-[hsl(var(--muted-foreground))]">Se încarcă…</div>}>
+                  <Stats />
+                </Suspense>
+              }
+            />
             <Route
               path="/dashboard"
               element={

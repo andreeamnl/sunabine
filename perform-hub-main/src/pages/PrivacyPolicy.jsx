@@ -74,6 +74,11 @@ const sections = [
           tehnice. Temeiul este interesul nostru legitim de a proteja site-ul și utilizatorii.
         </li>
         <li>
+          <strong>Pentru statistici despre cum merge SunăBine</strong> (de exemplu câte cereri de rezervare au fost într-o
+          săptămână): doar cifre totale, fără să urmărim persoane anume. Temeiul este interesul nostru legitim de a ne
+          dezvolta serviciul.
+        </li>
+        <li>
           <strong>Ca să respectăm legea,</strong> atunci când o autoritate ne cere date în mod legal.
         </li>
       </ul>
