@@ -2,6 +2,7 @@ import mongoose from "mongoose"
 import dotenv from "dotenv"
 import { createApp } from "./app.js"
 import { checkJwtSecret, MIN_JWT_SECRET_LENGTH } from "./utils/secrets.js"
+import { refreshAllRankingsIfStale } from "./utils/ranking.js"
 
 // Load env variables before building the app (it reads CLIENT_URL)
 dotenv.config()
@@ -31,6 +32,8 @@ const connectToMongo = async (attempt = 1) => {
   try {
     await mongoose.connect(MONGODB_URI)
     console.log("Connected to MongoDB")
+    // Artists' places in lists, recalculated on every start (see utils/ranking.js)
+    refreshAllRankingsIfStale()
   } catch (err) {
     console.error(`MongoDB connection error (attempt ${attempt}):`, err.message)
     console.log(`Retrying MongoDB connection in ${RETRY_DELAY_MS / 1000}s...`)

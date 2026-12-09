@@ -8,10 +8,10 @@
 //   _other fractions (not used, kept for completeness)
 export default {
   // ── Counts ──────────────────────────────────────────────────────────────
-  "count.artists_one": "{{count}} артист",
-  "count.artists_few": "{{count}} артиста",
-  "count.artists_many": "{{count}} артистов",
-  "count.artists_other": "{{count}} артиста",
+  "count.artists_one": "{{count, number}} артист",
+  "count.artists_few": "{{count, number}} артиста",
+  "count.artists_many": "{{count, number}} артистов",
+  "count.artists_other": "{{count, number}} артиста",
 
   "count.freeDates_zero": "Нет свободных дат",
   "count.freeDates_one": "{{count}} свободная дата",
@@ -119,10 +119,10 @@ export default {
   "Niciun artist nu corespunde căutării": "По вашему запросу артистов не найдено",
   "Încearcă altă dată sau renunță la unul dintre filtre.": "Попробуйте другую дату или уберите один из фильтров.",
   "Încearcă alt gen sau alt oraș, ori șterge filtrele.": "Попробуйте другой жанр или город либо сбросьте фильтры.",
-  "count.artistsFreeOn_one": "{{count}} артист свободен {{date}}",
-  "count.artistsFreeOn_few": "{{count}} артиста свободны {{date}}",
-  "count.artistsFreeOn_many": "{{count}} артистов свободны {{date}}",
-  "count.artistsFreeOn_other": "{{count}} артиста свободны {{date}}",
+  "count.artistsFreeOn_one": "{{count, number}} артист свободен {{date}}",
+  "count.artistsFreeOn_few": "{{count, number}} артиста свободны {{date}}",
+  "count.artistsFreeOn_many": "{{count, number}} артистов свободны {{date}}",
+  "count.artistsFreeOn_other": "{{count, number}} артиста свободны {{date}}",
 
   // ── Artist profile ──────────────────────────────────────────────────────────
   "Rezervă {{name}} pentru evenimentul tău: vezi zilele libere și trimite o cerere pe SunăBine.": "Забронируйте {{name}} для вашего мероприятия: смотрите свободные дни и отправляйте заявку на SunăBine.",
@@ -548,4 +548,11 @@ export default {
 
   // ── Bookings list ───────────────────────────────────────────────────────────
   "Nr. {{number}}": "№ {{number}}",
+
+  // ── Page titles, home page, artists page ────────────────────────────────────
+  "Ordonează": "Сортировка",
+  "Recomandate": "Рекомендуемые",
+  "Cele mai noi": "Сначала новые",
+  "Încearcă din nou": "Попробовать снова",
+  "Arată mai mulți artiști": "Показать ещё артистов",
 }

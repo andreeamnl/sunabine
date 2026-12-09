@@ -54,7 +54,7 @@ const PerformerCard = ({ performer }) => {
       )}
 
       <FreeDatesBadge
-        availability={performer.availability}
+        count={performer.freeDates}
         className="mt-auto pt-4 text-sm font-medium text-[hsl(var(--primary))]"
         iconClassName="mr-1.5 h-4 w-4"
       />

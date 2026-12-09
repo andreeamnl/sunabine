@@ -20,6 +20,7 @@ import {
 } from "../validation/schemas.js"
 import { logError } from "../utils/log.js"
 import { notifyBooking } from "../emails/notifyBooking.js"
+import { refreshRanking } from "../utils/ranking.js"
 
 const router = express.Router()
 
@@ -202,6 +203,8 @@ router.put("/:id/status", authenticateToken, validate({ params: idParams, body: 
     booking.status = status
     booking.answeredAt = new Date()
     await booking.save()
+    // Answering (and how fast) counts towards the artist's place in lists
+    await refreshRanking(booking.performer)
 
     res.json({ message: "Booking status updated successfully", booking })
     notifyBooking(status, booking)
@@ -255,6 +258,7 @@ router.put("/:id/cancel", authenticateToken, validate({ params: idParams, body: 
     booking.status = "canceled"
     booking.canceledAt = new Date()
     await booking.save()
+    await refreshRanking(booking.performer)
 
     res.json({ message: "Booking canceled successfully", booking })
     notifyBooking(isClient ? "canceledByClient" : "canceledByPerformer", booking)

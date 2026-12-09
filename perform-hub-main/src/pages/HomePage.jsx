@@ -4,7 +4,7 @@ import { Link } from "react-router-dom"
 import { usePerformerStore } from "../store/performerStore"
 import PerformerCard from "../components/PerformerCard"
 import SearchBar from "../components/SearchBar"
-import { cityOptions, genreOptions } from "../utils/performers"
+import { cityChoices } from "../utils/performers"
 import { usePageMeta } from "../hooks/usePageMeta"
 import { tKey } from "../i18n"
 
@@ -26,11 +26,14 @@ const STEPS = [
 const HomePage = () => {
   const { t } = useTranslation()
   usePageMeta({ path: "/" })
-  const { performers, fetchPerformers, isLoading } = usePerformerStore()
+  // Six recommended artists, chosen by the server (changes daily; see
+  // perform-hub-backend-main/utils/ranking.js), and the search bar's choices
+  const { featured, featuredLoaded, fetchFeatured, filterOptions, fetchFilterOptions } = usePerformerStore()
 
   useEffect(() => {
-    fetchPerformers()
-  }, [fetchPerformers])
+    fetchFeatured()
+    fetchFilterOptions()
+  }, [fetchFeatured, fetchFilterOptions])
 
   return (
     <div>
@@ -72,7 +75,7 @@ const HomePage = () => {
           </div>
 
           <div className="mt-10 max-w-4xl">
-            <SearchBar genres={genreOptions(performers)} cities={cityOptions(performers)} />
+            <SearchBar genres={filterOptions.genres} cities={cityChoices(filterOptions.cities)} />
           </div>
         </div>
       </section>
@@ -91,7 +94,7 @@ const HomePage = () => {
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {isLoading && performers.length === 0
+            {!featuredLoaded && featured.length === 0
               ? // Placeholder cards with the same shape, so the page doesn't jump when data arrives
                 [0, 1, 2].map((i) => (
                   <div key={i} className="overflow-hidden rounded-[var(--radius)] border" aria-hidden="true">
@@ -102,7 +105,7 @@ const HomePage = () => {
                     </div>
                   </div>
                 ))
-              : performers.slice(0, 6).map((performer) => <PerformerCard key={performer._id} performer={performer} />)}
+              : featured.map((performer) => <PerformerCard key={performer._id} performer={performer} />)}
           </div>
         </div>
       </section>

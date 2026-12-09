@@ -139,6 +139,19 @@ export const cancelBookingBody = z.object({
   reason: text("Reason", 500).optional(),
 })
 
+// GET /api/performers/search: the website's artists page. Any real date is
+// accepted (an old bookmarked search simply finds no one free).
+const queryText = (label, max) => z.string().trim().max(max, `${label} must be at most ${max} characters`).default("")
+export const performerSearchQuery = z.object({
+  q: queryText("Search", 100),
+  gen: queryText("Genre", 50),
+  oras: queryText("City", 100),
+  data: z.union([date, z.literal("")]).default(""),
+  sort: z.enum(["recommended", "newest"]).default("recommended"),
+  page: z.coerce.number().int().min(1).max(1000).default(1),
+  limit: z.coerce.number().int().min(1).max(48).default(24),
+})
+
 export const slotAvailabilityQuery = z.object({
   performerId: objectId,
   date,

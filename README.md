@@ -169,7 +169,10 @@ All routes are prefixed with `/api`. 🔒 = requires login.
 | POST | `/auth/forgot-password` | Email a link to choose a new password (same answer whether or not the account exists) |
 | POST | `/auth/reset-password` | Set a new password with the link's `token` |
 | DELETE | `/auth/me` 🔒 | Delete the account (needs `password`); see "Deleting an account" |
-| GET | `/performers` | List all performers (without email or phone) |
+| GET | `/performers/search` | The artists page: `q`, `gen`, `oras`, `data` (free on that date), `sort` (`recommended` or `newest`), `page`, `limit` (≤ 48). Answers 24 cards at a time with `total` and `hasMore` |
+| GET | `/performers/featured` | The home page's six recommended artists (see "How artists are ordered") |
+| GET | `/performers/filters` | The genres and cities to offer in the filters (cities grouped however they're spelled) |
+| GET | `/performers` | Every performer's full public profile (used by the build's sitemap and link previews) |
 | GET | `/performers/:id` | Performer profile (without email or phone) |
 | PUT | `/performers/profile` 🔒 | Update own profile and media |
 | POST | `/performers/availability` 🔒 | Performers only: set own available dates and time slots |
@@ -210,6 +213,25 @@ Every booking event that sends an email also saves a notification for the person
 | GET | `/notifications` 🔒 | Latest 30 notifications and the unread count |
 | GET | `/notifications/unread-count` 🔒 | Just the unread count |
 | POST | `/notifications/read` 🔒 | Mark all as read |
+
+### How artists are ordered
+
+The artists page lists "Recomandate" first (or newest first), and the home page shows six recommended artists. Both come from a score from 0 to 100 that each artist gets from what they do on SunăBine, not from page views (`perform-hub-backend-main/utils/ranking.js`):
+
+| Part | Points |
+|---|---|
+| Free dates in the next 60 days (5 or more = full points) | up to 25 |
+| Reliability: share of requests answered (15) and how fast (10) | up to 25 |
+| Track record: confirmed bookings, each one adding less | up to 20 |
+| Profile: photo, description, banner, photos and videos | up to 15 |
+| New on SunăBine: full at first, gone after 45 days | up to 15 |
+| Requests left unanswered for a week, confirmed bookings the artist canceled | down to −20 |
+
+Reliability starts from an assumed average and moves towards the artist's own record as answers add up, so one quick answer can't put a new artist above someone with fifty. Artists who are **ready to book** (photo, description and a free date in the next 90 days) always come before the rest.
+
+The home page takes the best five ready artists of each genre and picks six of them, the higher scores more likely, at most two per genre; the choice changes once a day, so more artists get seen. If fewer than six are ready, artists with a photo fill the row.
+
+Scores are stored on each artist, so ordering thousands is a plain indexed query (tested with 5,000 artists and 20,000 bookings: each page of 24 in under 50 ms, 9 KB). They're recalculated when an artist's profile, dates or bookings change, and for everyone when the server starts and every 6 hours while people browse. To change the weights, edit `RANKING` and `scorePerformer` in `utils/ranking.js`; `tests/ranking.test.js` describes the intended behaviour.
 
 ### Search engines
 

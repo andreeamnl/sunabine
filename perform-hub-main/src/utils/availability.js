@@ -14,7 +14,6 @@ export const upcomingDates = (availability = []) =>
     .map((item) => (typeof item === "string" ? item : item?.date))
     .filter((date) => typeof date === "string" && date >= todayString())
 
-export const countUpcomingDates = (availability) => upcomingDates(availability).length
 
 // Count of free dates in the current language: "Nicio dată liberă",
 // "1 dată liberă", "5 date libere", "20 de date libere" (forms in i18n/ro.js)

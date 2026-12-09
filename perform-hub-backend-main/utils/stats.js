@@ -3,7 +3,7 @@
 // from the database; no visitor is tracked.
 import Booking from "../models/Booking.js"
 import User from "../models/User.js"
-import { todayInMoldova } from "./bookingRules.js"
+import { todayInMoldova, wasConfirmed } from "./bookingRules.js"
 
 const TIME_ZONE = "Europe/Chisinau"
 
@@ -91,12 +91,7 @@ export async function computeStats({ weekCount = 12, now = new Date() } = {}) {
       .lean(),
   ])
 
-  // How each request turned out. A request counts as confirmed if the
-  // performer ever confirmed it, even if it was canceled later (only
-  // confirmed bookings can be canceled after an answer). answeredAt exists
-  // from December 2026; older answers are recognized by their status.
-  const wasConfirmed = (b) =>
-    b.status === "confirmed" || b.canceledBy === "performer" || (b.status === "canceled" && Boolean(b.answeredAt))
+  // How each request turned out (see wasConfirmed in bookingRules.js)
   const confirmed = bookings.filter(wasConfirmed)
   const rejected = bookings.filter((b) => b.status === "rejected")
   const pending = bookings.filter((b) => b.status === "pending")

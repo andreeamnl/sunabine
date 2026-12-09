@@ -1,5 +1,6 @@
 import mongoose from "mongoose"
 import bcrypt from "bcryptjs"
+import { normalizeText } from "../utils/text.js"
 
 const timeSlotSchema = new mongoose.Schema({
   start: {
@@ -99,9 +100,35 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    // ---- For finding and ordering artists (never shown; see utils/ranking.js) ----
+    // City and name + description, lowercase without diacritics, so
+    // "chisinau" finds "Chișinău"
+    cityKey: { type: String, select: false },
+    searchText: { type: String, select: false },
+    // The "Recomandate" order: ready artists first, then by score
+    ranking: {
+      type: { score: Number, ready: Boolean, computedAt: Date },
+      select: false,
+    },
   },
   { timestamps: true },
 )
+
+// The artists list: recommended order, newest first (both ending in _id, as
+// the routes' sort does, so pages come straight from the index), and filters
+userSchema.index({ role: 1, "ranking.ready": -1, "ranking.score": -1, createdAt: -1, _id: 1 })
+userSchema.index({ role: 1, createdAt: -1, _id: -1 })
+userSchema.index({ role: 1, genre: 1 })
+userSchema.index({ role: 1, cityKey: 1 })
+userSchema.index({ "availability.date": 1 })
+
+// Keeps the search fields in step with the profile
+userSchema.pre("save", function () {
+  if (this.isNew || this.isModified("location")) this.cityKey = normalizeText(this.location)
+  if (this.isNew || this.isModified("name") || this.isModified("bio")) {
+    this.searchText = normalizeText(`${this.name} ${this.bio || ""}`)
+  }
+})
 
 // Hash password before saving (an error here stops the save)
 userSchema.pre("save", async function () {
@@ -123,6 +150,9 @@ userSchema.methods.toJSON = function () {
   delete user.passwordResetTokenHash
   delete user.passwordResetExpires
   delete user.passwordChangedAt
+  delete user.cityKey
+  delete user.searchText
+  delete user.ranking
   return user
 }
 

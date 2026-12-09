@@ -1,10 +1,10 @@
-import { countUpcomingDates, formatFreeDates } from "../utils/availability"
+import { formatFreeDates } from "../utils/availability"
 
 // "3 date libere" with a calendar icon. Shows nothing when a performer has no
 // upcoming dates: "no free dates" on every card made the site look empty.
-const FreeDatesBadge = ({ availability, className = "", iconClassName = "w-5 h-5 mr-1", textClassName = "" }) => {
-  const count = countUpcomingDates(availability)
-  if (count === 0) return null
+// count: the artist's upcoming free dates (the server sends it with each card)
+const FreeDatesBadge = ({ count = 0, className = "", iconClassName = "w-5 h-5 mr-1", textClassName = "" }) => {
+  if (!count) return null
 
   return (
     <div className={`flex items-center ${className}`}>

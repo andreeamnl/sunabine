@@ -19,6 +19,7 @@ import { accountDeletedEmail, passwordChangedEmail, passwordResetEmail } from ".
 import { deleteAccount } from "../utils/deleteAccount.js"
 import { BookingRuleError, sendRuleError } from "../utils/bookingRules.js"
 import { isAdminEmail } from "../utils/stats.js"
+import { refreshRanking } from "../utils/ranking.js"
 
 const router = express.Router()
 
@@ -35,6 +36,8 @@ router.post("/register", validate({ body: registerBody }), async (req, res) => {
 
     const user = new User({ name, email, password, genre, location, bio, phone, role })
     await user.save()
+    // New artists get their score (and new-artist boost) right away
+    if (role === "performer") await refreshRanking(user._id)
 
     res.status(201).json({ message: "User registered successfully" })
   } catch (error) {

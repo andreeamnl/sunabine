@@ -4,7 +4,8 @@
 //   { code: "VALIDATION_ERROR", message: "Please enter a valid email address",
 //     errors: [{ field: "clientEmail", message: "Please enter a valid email address" }] }
 // The cleaned-up body (trimmed, lowercased email, unknown fields removed)
-// replaces req.body.
+// replaces req.body; a cleaned-up query (with defaults filled in) is in
+// req.validQuery.
 export const validate = (schemas) => (req, res, next) => {
   for (const part of ["params", "query", "body"]) {
     const schema = schemas[part]
@@ -20,6 +21,7 @@ export const validate = (schemas) => (req, res, next) => {
     }
 
     if (part === "body") req.body = result.data
+    if (part === "query") req.validQuery = result.data
   }
   next()
 }

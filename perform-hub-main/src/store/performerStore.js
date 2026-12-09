@@ -6,25 +6,39 @@ import i18n from "../i18n"
 const API_URL = import.meta.env.VITE_API_URL
 
 export const usePerformerStore = create((set, get) => ({
-  performers: [],
   currentPerformer: null,
   isLoading: false,
   error: null,
+  // The home page's six artists (GET /api/performers/featured)
+  featured: [],
+  featuredLoaded: false,
+  // The genre and city filters' choices (GET /api/performers/filters)
+  filterOptions: { genres: [], cities: [] },
 
-  fetchPerformers: async () => {
-    set({ isLoading: true, error: null })
+  fetchFeatured: async () => {
     try {
-      const response = await axios.get(`${API_URL}/api/performers`)
-      // Filter to only include users with role "performer"
-      const performersOnly = response.data.filter((user) => user.role === "performer")
-      set({ performers: performersOnly, isLoading: false })
+      const response = await axios.get(`${API_URL}/api/performers/featured`)
+      set({ featured: response.data.items, featuredLoaded: true })
     } catch (error) {
-      console.error("Error fetching performers:", error)
-      set({
-        error: apiErrorMessage(error, i18n.t("Nu am putut încărca artiștii.")),
-        isLoading: false,
-      })
+      console.error("Error fetching featured performers:", error)
+      set({ featuredLoaded: true })
     }
+  },
+
+  fetchFilterOptions: async () => {
+    try {
+      const response = await axios.get(`${API_URL}/api/performers/filters`)
+      set({ filterOptions: response.data })
+    } catch (error) {
+      console.error("Error fetching filter options:", error)
+    }
+  },
+
+  // One page of the artists list; the artists page keeps the results itself.
+  // params: { q, gen, oras, data, sort, page, limit }
+  searchPerformers: async (params) => {
+    const response = await axios.get(`${API_URL}/api/performers/search`, { params })
+    return response.data
   },
 
   fetchPerformerById: async (id) => {

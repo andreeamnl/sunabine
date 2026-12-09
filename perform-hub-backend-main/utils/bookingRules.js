@@ -16,6 +16,15 @@ export const PERFORMER_STATUS_TRANSITIONS = {
 
 export const ACTIVE_STATUSES = ["pending", "confirmed"]
 
+// Did the performer ever confirm this request? True even if it was canceled
+// later (only confirmed bookings can be canceled after an answer).
+// answeredAt exists from December 2026; older answers are recognized by
+// their status.
+export const wasConfirmed = (booking) =>
+  booking.status === "confirmed" ||
+  booking.canceledBy === "performer" ||
+  (booking.status === "canceled" && Boolean(booking.answeredAt))
+
 // Offset of `timeZone` from UTC at the given instant, in milliseconds
 function timeZoneOffsetMs(utcMs, timeZone) {
   const parts = new Intl.DateTimeFormat("en-US", {
