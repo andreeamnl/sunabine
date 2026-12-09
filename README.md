@@ -64,7 +64,7 @@ sunabine/
 
 ### Prerequisites
 
-- Node.js 20 or newer
+- Node.js 22 (20.19 or newer works too; the database library needs at least that)
 - A MongoDB database — a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster or a local MongoDB
 - A [Cloudinary](https://cloudinary.com) account with an **unsigned** upload preset (only needed for media uploads)
 
