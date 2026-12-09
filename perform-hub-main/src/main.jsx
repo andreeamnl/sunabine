@@ -1,4 +1,6 @@
 import React from "react"
+// Languages first, so every page renders in the right one from the start
+import "./i18n"
 import ReactDOM from "react-dom/client"
 import App from "./App.jsx"
 // Brand font, bundled with the site (no request to Google Fonts)

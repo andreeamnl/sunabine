@@ -1,12 +1,22 @@
+import { useTranslation } from "react-i18next"
 import { LEGAL_UPDATED, OPERATOR } from "../config/legal"
 import { usePageMeta } from "../hooks/usePageMeta"
 
 // Layout for the privacy policy and the terms: title, date, a table of
 // contents linking to each numbered section, then the sections.
+// The documents exist only in Romanian for now: in another language the page
+// says so at the top and marks the text as Romanian (for screen readers).
 const LegalPage = ({ title, description, path, intro, sections }) => {
+  const { t, i18n } = useTranslation()
+  const translated = i18n.language === "ro"
   usePageMeta({ title, description, path })
   return (
-  <article className="page-container max-w-3xl py-10 sm:py-14">
+  <article lang={translated ? undefined : "ro"} className="page-container max-w-3xl py-10 sm:py-14">
+    {!translated && (
+      <p lang={i18n.language} className="mb-6 rounded-[var(--radius)] border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        {t("Acest document este disponibil deocamdată doar în limba română.")}
+      </p>
+    )}
     <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
     <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">Ultima actualizare: {LEGAL_UPDATED}</p>
     {intro && <div className="legal-body mt-6 text-lg">{intro}</div>}

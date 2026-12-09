@@ -1,3 +1,6 @@
+// Full path: scripts/seo-files.mjs imports this file in Node (always Romanian there)
+import i18n, { tKey } from "../i18n/index.js"
+
 // Lowercase without diacritics, for comparing and searching:
 // "Chișinău", "Chisinau" and "chisinau" all become "chisinau"
 export const normalizeText = (value = "") =>
@@ -8,25 +11,27 @@ export const normalizeText = (value = "") =>
     .replace(/[̀-ͯ]/g, "")
 
 // Correct spelling for common Moldovan cities, keyed by normalized name
+// (their Russian names are in i18n/ru.js: "Chișinău" → "Кишинёв")
 const CITY_NAMES = {
-  chisinau: "Chișinău",
-  balti: "Bălți",
-  cahul: "Cahul",
-  orhei: "Orhei",
-  ungheni: "Ungheni",
-  soroca: "Soroca",
-  comrat: "Comrat",
-  hincesti: "Hîncești",
-  straseni: "Strășeni",
-  edinet: "Edineț",
+  chisinau: tKey("Chișinău"),
+  balti: tKey("Bălți"),
+  cahul: tKey("Cahul"),
+  orhei: tKey("Orhei"),
+  ungheni: tKey("Ungheni"),
+  soroca: tKey("Soroca"),
+  comrat: tKey("Comrat"),
+  hincesti: tKey("Hîncești"),
+  straseni: tKey("Strășeni"),
+  edinet: tKey("Edineț"),
 }
 
-// How a location is shown: known cities with correct diacritics, anything
-// else with each word capitalized ("chisinau" → "Chișinău", "new york" → "New York")
+// How a location is shown: known cities with correct diacritics (or their
+// Russian name), anything else with each word capitalized ("chisinau" →
+// "Chișinău", "new york" → "New York")
 export function formatLocation(location = "") {
   const key = normalizeText(location)
   if (!key) return ""
-  if (CITY_NAMES[key]) return CITY_NAMES[key]
+  if (CITY_NAMES[key]) return i18n.t(CITY_NAMES[key])
   return location
     .trim()
     .split(/\s+/)

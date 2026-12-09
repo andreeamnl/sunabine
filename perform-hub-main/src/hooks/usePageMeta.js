@@ -1,8 +1,10 @@
 import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL } from "../config/site"
 
 // Sets what search engines and browser tabs show for the current page:
 // - title: "Trio Aurora – Jazz, Chișinău" becomes "Trio Aurora – Jazz, Chișinău | SunăBine"
+//   (pages pass it already translated; the defaults are translated here)
 // - description: one or two sentences for the search result (cut to ~160 characters)
 // - path: the page's main address, e.g. "/browse" even when filters are added
 // - noindex: keeps private pages (dashboard, password pages) out of search results
@@ -36,11 +38,15 @@ const property = (name) => () => {
 }
 
 export function usePageMeta({ title, description, path, noindex = false, structuredData = null }) {
+  const { t, i18n } = useTranslation()
   const structuredJson = structuredData ? JSON.stringify(structuredData) : null
+  // The defaults from config/site.js, in the current language (entries in i18n/ru.js)
+  const defaultTitle = t(DEFAULT_TITLE)
+  const defaultDescription = t(DEFAULT_DESCRIPTION)
 
   useEffect(() => {
-    const fullTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE
-    const text = clip(description) || DEFAULT_DESCRIPTION
+    const fullTitle = title ? `${title} | ${SITE_NAME}` : defaultTitle
+    const text = clip(description) || defaultDescription
     const url = path ? `${SITE_URL}${path}` : null
 
     document.title = fullTitle
@@ -57,5 +63,5 @@ export function usePageMeta({ title, description, path, noindex = false, structu
       document.head.appendChild(script)
     }
     return () => script?.remove()
-  }, [title, description, path, noindex, structuredJson])
+  }, [title, description, path, noindex, structuredJson, defaultTitle, defaultDescription, i18n.language])
 }

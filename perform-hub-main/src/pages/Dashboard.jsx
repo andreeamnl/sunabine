@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuthStore } from "../store/authStore"
 import { usePerformerStore } from "../store/performerStore"
@@ -20,7 +21,8 @@ import { todayString, upcomingDates } from "../utils/availability"
 // The pieces live in components/dashboard/; the data being edited is kept
 // here (via the two editor hooks), so switching tabs never loses changes.
 const Dashboard = () => {
-  usePageMeta({ title: "Panoul tău", noindex: true })
+  const { t } = useTranslation()
+  usePageMeta({ title: t("Panoul tău"), noindex: true })
   const navigate = useNavigate()
   const { user, isLoading: authLoading } = useAuthStore()
   const { updateAvailability, updateProfile, isLoading: saving } = usePerformerStore()
@@ -64,16 +66,16 @@ const Dashboard = () => {
     const upcoming = availability.availabilityData.filter((item) => item.date >= todayString())
     if (await updateAvailability(upcoming)) {
       availability.setAvailabilityData(upcoming)
-      showSuccess("Disponibilitatea a fost salvată.")
+      showSuccess(t("Disponibilitatea a fost salvată."))
     } else {
-      saveFailed("Nu am putut salva disponibilitatea.")
+      saveFailed(t("Nu am putut salva disponibilitatea."))
     }
   }
 
   const handleSaveProfile = async () => {
     setError("")
-    if (await updateProfile(profile.profileData)) showSuccess("Profilul a fost salvat.")
-    else saveFailed("Nu am putut salva profilul.")
+    if (await updateProfile(profile.profileData)) showSuccess(t("Profilul a fost salvat."))
+    else saveFailed(t("Nu am putut salva profilul."))
   }
 
   // Photos and videos are saved as soon as they're published, moved or deleted
@@ -82,9 +84,9 @@ const Dashboard = () => {
     const saved = await updateProfile({ media })
     if (saved) {
       profile.setMedia(media)
-      showSuccess("Fotografiile și videoclipurile au fost salvate.")
+      showSuccess(t("Fotografiile și videoclipurile au fost salvate."))
     } else {
-      saveFailed("Nu am putut salva fotografiile și videoclipurile.")
+      saveFailed(t("Nu am putut salva fotografiile și videoclipurile."))
     }
     return saved
   }
@@ -98,7 +100,7 @@ const Dashboard = () => {
             <div className="w-4 h-4 rounded-full bg-[hsl(var(--secondary))] animate-pulse delay-150"></div>
             <div className="w-4 h-4 rounded-full bg-[hsl(var(--accent))] animate-pulse delay-300"></div>
           </div>
-          <p className="mt-4 text-[hsl(var(--muted-foreground))]">Se încarcă panoul…</p>
+          <p className="mt-4 text-[hsl(var(--muted-foreground))]">{t("Se încarcă panoul…")}</p>
         </div>
       </div>
     )
@@ -133,9 +135,9 @@ const Dashboard = () => {
             className="link-plain mb-6 flex items-center justify-between rounded-[var(--radius)] border bg-white p-4 shadow-sm hover:border-[hsl(var(--primary))]"
           >
             <span>
-              <span className="block font-semibold text-[hsl(var(--foreground))]">Cifrele SunăBine</span>
+              <span className="block font-semibold text-[hsl(var(--foreground))]">{t("Cifrele SunăBine")}</span>
               <span className="block text-sm text-[hsl(var(--muted-foreground))]">
-                Artiști, clienți și rezervări, săptămână de săptămână (vizibil doar pentru echipă)
+                {t("Artiști, clienți și rezervări, săptămână de săptămână (vizibil doar pentru echipă)")}
               </span>
             </span>
             <span aria-hidden="true" className="text-xl text-[hsl(var(--primary))]">
@@ -167,7 +169,7 @@ const Dashboard = () => {
 
             {activeTab === "media" && isPerformer && (
               <div>
-                <h2 className="mb-2 text-2xl font-semibold">Fotografii și videoclipuri</h2>
+                <h2 className="mb-2 text-2xl font-semibold">{t("Fotografii și videoclipuri")}</h2>
                 <MediaManager
                   media={profile.profileData.media || []}
                   name={user?.name}

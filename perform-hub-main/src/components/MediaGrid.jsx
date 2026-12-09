@@ -1,3 +1,4 @@
+import i18n from "../i18n"
 import { IMAGE_WIDTHS, optimizedImage, videoPoster } from "../utils/images"
 
 // An artist's photos and videos as an Instagram-style profile grid: three
@@ -33,7 +34,10 @@ const MediaGrid = ({ media, onOpen, leading = null, labelFor = defaultLabel }) =
 )
 
 function defaultLabel(item, i, total) {
-  return `Deschide ${item.type === "video" ? "videoclipul" : "fotografia"} ${i + 1} din ${total}`
+  const values = { number: i + 1, total }
+  return item.type === "video"
+    ? i18n.t("Deschide videoclipul {{number}} din {{total}}", values)
+    : i18n.t("Deschide fotografia {{number}} din {{total}}", values)
 }
 
 // The picture shown for a photo or video in grids and lists

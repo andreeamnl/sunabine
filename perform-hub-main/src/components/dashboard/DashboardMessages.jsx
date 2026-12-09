@@ -1,6 +1,9 @@
+import { useTranslation } from "react-i18next"
 // Messages after saving: a green one that fades away by itself, and a red
 // one (e.g. an invalid link) that stays until closed
-const DashboardMessages = ({ success, successVisible, error, onCloseError }) => (
+const DashboardMessages = ({ success, successVisible, error, onCloseError }) => {
+  const { t } = useTranslation()
+  return (
   <>
     {success && (
       <div
@@ -21,12 +24,13 @@ const DashboardMessages = ({ success, successVisible, error, onCloseError }) => 
         className="fixed top-6 right-6 z-50 max-w-sm p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 flex items-start gap-3 shadow-lg"
       >
         <span className="font-medium">{error}</span>
-        <button type="button" onClick={onCloseError} className="ml-auto text-red-500 hover:text-red-700" aria-label="Închide">
+        <button type="button" onClick={onCloseError} className="ml-auto text-red-500 hover:text-red-700" aria-label={t("Închide")}>
           ✕
         </button>
       </div>
     )}
   </>
-)
+  )
+}
 
 export default DashboardMessages

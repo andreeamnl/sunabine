@@ -1,11 +1,14 @@
 
 
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useAuthStore } from "../store/authStore"
 import useBookingStore from "../store/bookingStore"
 import { EVENT_TYPES } from "../utils/labels"
+import { locale } from "../i18n"
 
 const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => {
+  const { t } = useTranslation()
   const { user } = useAuthStore()
   const { createBooking, isLoading, error, clearError } = useBookingStore()
 
@@ -35,13 +38,13 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
   const validateForm = () => {
     const errors = {}
 
-    if (!formData.clientName) errors.clientName = "Numele este obligatoriu"
-    if (!formData.clientEmail) errors.clientEmail = "Emailul este obligatoriu"
-    else if (!/\S+@\S+\.\S+/.test(formData.clientEmail)) errors.clientEmail = "Introdu o adresă de email validă"
+    if (!formData.clientName) errors.clientName = t("Numele este obligatoriu")
+    if (!formData.clientEmail) errors.clientEmail = t("Emailul este obligatoriu")
+    else if (!/\S+@\S+\.\S+/.test(formData.clientEmail)) errors.clientEmail = t("Introdu o adresă de email validă")
 
-    if (!formData.clientPhone) errors.clientPhone = "Telefonul este obligatoriu"
-    if (!formData.eventType) errors.eventType = "Alege tipul evenimentului"
-    if (!formData.eventLocation) errors.eventLocation = "Locația evenimentului este obligatorie"
+    if (!formData.clientPhone) errors.clientPhone = t("Telefonul este obligatoriu")
+    if (!formData.eventType) errors.eventType = t("Alege tipul evenimentului")
+    if (!formData.eventLocation) errors.eventLocation = t("Locația evenimentului este obligatorie")
 
     setFormErrors(errors)
     return Object.keys(errors).length === 0
@@ -63,19 +66,19 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
       await createBooking(bookingData)
       setBookingSuccess(true)
     } catch {
-      // The store shows the reason above the form (in Romanian), e.g. that
+      // The store shows the reason above the form, e.g. that
       // someone else just booked this slot
     }
   }
 
-  // "2026-12-06" → "duminică, 6 decembrie 2026"
+  // "2026-12-06" → "duminică, 6 decembrie 2026" / "воскресенье, 6 декабря 2026 г."
   const formatDate = (dateString) =>
-    new Intl.DateTimeFormat("ro-RO", { weekday: "long", year: "numeric", month: "long", day: "numeric" }).format(
+    new Intl.DateTimeFormat(locale(), { weekday: "long", year: "numeric", month: "long", day: "numeric" }).format(
       new Date(`${dateString}T12:00:00`),
     )
 
   // Times stay in 24-hour format ("18:00"); a whole-day request is shown as such
-  const formatSlot = (slot) => (slot.start === "00:00" && slot.end === "23:59" ? "Toată ziua" : `${slot.start}–${slot.end}`)
+  const formatSlot = (slot) => (slot.start === "00:00" && slot.end === "23:59" ? t("Toată ziua") : `${slot.start}–${slot.end}`)
 
   if (bookingSuccess) {
     return (
@@ -86,21 +89,20 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h3 className="text-xl font-bold text-gray-900 mb-2">Cererea a fost trimisă</h3>
+          <h3 className="text-xl font-bold text-gray-900 mb-2">{t("Cererea a fost trimisă")}</h3>
           <p className="text-gray-600">
-            {performer.name} a primit cererea ta. O găsești în contul tău, la Rezervări, unde vezi și când artistul o
-            confirmă.
+            {t("{{name}} a primit cererea ta. O găsești în contul tău, la Rezervări, unde vezi și când artistul o confirmă.", { name: performer.name })}
           </p>
         </div>
 
         <div className="bg-gray-50 rounded-md p-4 mb-6">
           <div className="flex justify-between mb-2">
-            <span className="text-gray-600">Data</span>
+            <span className="text-gray-600">{t("Data")}</span>
             <span className="font-medium">{formatDate(selectedDate)}</span>
           </div>
           {selectedTimeSlot && (
             <div className="flex justify-between">
-              <span className="text-gray-600">Ora</span>
+              <span className="text-gray-600">{t("Ora")}</span>
               <span className="font-medium tabular-nums">{formatSlot(selectedTimeSlot)}</span>
             </div>
           )}
@@ -111,7 +113,7 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
             onClick={onClose}
             className="px-6 py-2 bg-[hsl(var(--primary))] text-white rounded-md hover:bg-[hsl(var(--primary-dark))] transition-colors"
           >
-            Gata
+            {t("Gata")}
           </button>
         </div>
       </div>
@@ -120,16 +122,16 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
 
   return (
     <div className="bg-white rounded-lg p-6 shadow-lg">
-      <h3 className="text-xl font-bold mb-4">Cerere de rezervare: {performer.name}</h3>
+      <h3 className="text-xl font-bold mb-4">{t("Cerere de rezervare: {{name}}", { name: performer.name })}</h3>
 
       <div className="bg-[hsl(var(--muted))] rounded-md p-4 mb-6">
         <div className="flex justify-between mb-2">
-          <span className="text-[hsl(var(--muted-foreground))]">Data</span>
+          <span className="text-[hsl(var(--muted-foreground))]">{t("Data")}</span>
           <span className="font-medium">{formatDate(selectedDate)}</span>
         </div>
         {selectedTimeSlot && (
           <div className="flex justify-between">
-            <span className="text-[hsl(var(--muted-foreground))]">Ora</span>
+            <span className="text-[hsl(var(--muted-foreground))]">{t("Ora")}</span>
             <span className="font-medium tabular-nums">{formatSlot(selectedTimeSlot)}</span>
           </div>
         )}
@@ -151,7 +153,7 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
             <div className="ml-3">
               <p className="text-sm text-red-700">{error}</p>
               <button className="text-xs text-red-600 underline mt-1" onClick={clearError}>
-                Închide
+                {t("Închide")}
               </button>
             </div>
           </div>
@@ -162,7 +164,7 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label htmlFor="clientName" className="block text-sm font-medium text-gray-700 mb-1">
-              Nume <span className="text-red-500">*</span>
+              {t("Nume")} <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
@@ -171,7 +173,7 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
               value={formData.clientName}
               onChange={handleChange}
               className={`input w-full ${formErrors.clientName ? "border-red-500" : ""}`}
-              placeholder="Numele și prenumele"
+              placeholder={t("Numele și prenumele")}
             />
             {formErrors.clientName && <p className="mt-1 text-sm text-red-600">{formErrors.clientName}</p>}
           </div>
@@ -187,14 +189,14 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
               value={formData.clientEmail}
               onChange={handleChange}
               className={`input w-full ${formErrors.clientEmail ? "border-red-500" : ""}`}
-              placeholder="nume@exemplu.md"
+              placeholder={t("nume@exemplu.md")}
             />
             {formErrors.clientEmail && <p className="mt-1 text-sm text-red-600">{formErrors.clientEmail}</p>}
           </div>
 
           <div>
             <label htmlFor="clientPhone" className="block text-sm font-medium text-gray-700 mb-1">
-              Telefon <span className="text-red-500">*</span>
+              {t("Telefon")} <span className="text-red-500">*</span>
             </label>
             <input
               type="tel"
@@ -210,7 +212,7 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
 
           <div>
             <label htmlFor="eventType" className="block text-sm font-medium text-gray-700 mb-1">
-              Tip Eveniment <span className="text-red-500">*</span>
+              {t("Tip Eveniment")} <span className="text-red-500">*</span>
             </label>
             <select
               id="eventType"
@@ -219,11 +221,11 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
               onChange={handleChange}
               className={`input w-full ${formErrors.eventType ? "border-red-500" : ""}`}
             >
-              <option value="">Alege tipul evenimentului</option>
-              {/* Stored values stay in English, as in existing bookings; labels are Romanian */}
+              <option value="">{t("Alege tipul evenimentului")}</option>
+              {/* Stored values stay in English, as in existing bookings; labels are translated */}
               {Object.entries(EVENT_TYPES).map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {t(label)}
                 </option>
               ))}
             </select>
@@ -233,7 +235,7 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
 
         <div>
           <label htmlFor="eventLocation" className="block text-sm font-medium text-gray-700 mb-1">
-          Locația evenimentului
+          {t("Locația evenimentului")}
           <span className="text-red-500">*</span>
           </label>
           <input
@@ -243,14 +245,14 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
             value={formData.eventLocation}
             onChange={handleChange}
             className={`input w-full ${formErrors.eventLocation ? "border-red-500" : ""}`}
-            placeholder="Adresa sau numele localului"
+            placeholder={t("Adresa sau numele localului")}
           />
           {formErrors.eventLocation && <p className="mt-1 text-sm text-red-600">{formErrors.eventLocation}</p>}
         </div>
 
         <div>
           <label htmlFor="eventDetails" className="block text-sm font-medium text-gray-700 mb-1">
-            Detalii Eveniment
+            {t("Detalii Eveniment")}
           </label>
           <textarea
             id="eventDetails"
@@ -259,13 +261,13 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
             onChange={handleChange}
             rows={3}
             className="input w-full"
-            placeholder="Ce fel de eveniment, câți invitați, ce repertoriu doriți…"
+            placeholder={t("Ce fel de eveniment, câți invitați, ce repertoriu doriți…")}
           />
         </div>
 
         <div>
           <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">
-            Mesaj pentru artist
+            {t("Mesaj pentru artist")}
           </label>
           <textarea
             id="message"
@@ -274,7 +276,7 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
             onChange={handleChange}
             rows={2}
             className="input w-full"
-            placeholder="Orice altceva ar trebui să știe artistul"
+            placeholder={t("Orice altceva ar trebui să știe artistul")}
           />
         </div>
 
@@ -284,7 +286,7 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
             onClick={onClose}
             className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors"
           >
-            Renunță
+            {t("Renunță")}
           </button>
           <button
             type="submit"
@@ -306,10 +308,10 @@ const BookingForm = ({ performer, selectedDate, selectedTimeSlot, onClose }) => 
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                   ></path>
                 </svg>
-                Se trimite…
+                {t("Se trimite…")}
               </span>
             ) : (
-              "Trimite cererea"
+              t("Trimite cererea")
             )}
           </button>
         </div>

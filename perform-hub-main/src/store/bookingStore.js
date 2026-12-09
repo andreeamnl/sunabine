@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import axios from "axios"
 import { apiErrorMessage } from "../utils/errors"
+import i18n from "../i18n"
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -29,7 +30,7 @@ const useBookingStore = create((set) => ({
 
       return response.data.booking
     } catch (error) {
-      const errorMessage = apiErrorMessage(error, "Nu am putut trimite cererea.")
+      const errorMessage = apiErrorMessage(error, i18n.t("Nu am putut trimite cererea."))
       set({ error: errorMessage, isLoading: false })
       throw new Error(errorMessage)
     }
@@ -41,7 +42,7 @@ const useBookingStore = create((set) => ({
     try {
       const token = localStorage.getItem("token")
       if (!token) {
-        throw new Error("Autentifică-te pentru a continua.")
+        throw new Error(i18n.t("Autentifică-te pentru a continua."))
       }
 
       const response = await axios.get(`${API_URL}/api/bookings/client`, {
@@ -53,7 +54,7 @@ const useBookingStore = create((set) => ({
       return response.data
     } catch (error) {
       console.error("Error fetching client bookings:", error)
-      const errorMessage = apiErrorMessage(error, "Nu am putut încărca rezervările.")
+      const errorMessage = apiErrorMessage(error, i18n.t("Nu am putut încărca rezervările."))
       set({ error: errorMessage, isLoading: false })
       return []
     }
@@ -65,7 +66,7 @@ const useBookingStore = create((set) => ({
     try {
       const token = localStorage.getItem("token")
       if (!token) {
-        throw new Error("Autentifică-te pentru a continua.")
+        throw new Error(i18n.t("Autentifică-te pentru a continua."))
       }
 
       const response = await axios.get(`${API_URL}/api/bookings/performer`, {
@@ -77,7 +78,7 @@ const useBookingStore = create((set) => ({
       return response.data
     } catch (error) {
       console.error("Error fetching performer bookings:", error)
-      const errorMessage = apiErrorMessage(error, "Nu am putut încărca rezervările.")
+      const errorMessage = apiErrorMessage(error, i18n.t("Nu am putut încărca rezervările."))
       set({ error: errorMessage, isLoading: false })
       return []
     }
@@ -89,7 +90,7 @@ const useBookingStore = create((set) => ({
     try {
       const token = localStorage.getItem("token")
       if (!token) {
-        throw new Error("Autentifică-te pentru a continua.")
+        throw new Error(i18n.t("Autentifică-te pentru a continua."))
       }
 
       const response = await axios.put(
@@ -111,7 +112,7 @@ const useBookingStore = create((set) => ({
 
       return response.data
     } catch (error) {
-      const errorMessage = apiErrorMessage(error, "Nu am putut actualiza rezervarea.")
+      const errorMessage = apiErrorMessage(error, i18n.t("Nu am putut actualiza rezervarea."))
       // Not stored as the list-level `error`: the caller shows it in its
       // confirmation dialog, and storing it too made it appear twice
       set({ isLoading: false })
@@ -126,7 +127,7 @@ const useBookingStore = create((set) => ({
     try {
       const token = localStorage.getItem("token")
       if (!token) {
-        throw new Error("Autentifică-te pentru a continua.")
+        throw new Error(i18n.t("Autentifică-te pentru a continua."))
       }
 
       const response = await axios.put(
@@ -148,7 +149,7 @@ const useBookingStore = create((set) => ({
 
       return response.data
     } catch (error) {
-      const errorMessage = apiErrorMessage(error, "Nu am putut anula rezervarea.")
+      const errorMessage = apiErrorMessage(error, i18n.t("Nu am putut anula rezervarea."))
       // Shown in the confirmation dialog only (see updateBookingStatus)
       set({ isLoading: false })
       throw new Error(errorMessage)
@@ -166,7 +167,7 @@ const useBookingStore = create((set) => ({
       set({ isLoading: false })
       return response.data.available
     } catch (error) {
-      const errorMessage = apiErrorMessage(error, "Nu am putut verifica disponibilitatea.")
+      const errorMessage = apiErrorMessage(error, i18n.t("Nu am putut verifica disponibilitatea."))
       set({ error: errorMessage, isLoading: false })
       return false
     }

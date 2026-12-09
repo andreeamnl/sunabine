@@ -1,10 +1,13 @@
 import { useState, useEffect, useRef } from "react"
+import { useTranslation } from "react-i18next"
 import { Link, useLocation } from "react-router-dom"
 import { useAuthStore } from "../store/authStore"
 import NotificationBell from "./NotificationBell"
+import { LanguageSwitch, LanguageToggle } from "./LanguageSwitch"
 import { useNotificationPolling } from "../hooks/useNotificationPolling"
 
 const Navbar = () => {
+  const { t } = useTranslation()
   const { isAuthenticated, user, logout } = useAuthStore()
   const [isScrolled, setIsScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -78,20 +81,20 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-1">
             <NavLink to="/" isActive={isActive("/")}>
-              Acasă
+              {t("Acasă")}
             </NavLink>
             <NavLink to="/browse" isActive={isActive("/browse")}>
-            Vezi artiștii
+            {t("Vezi artiștii")}
             </NavLink>
             {isAuthenticated ? (
               <>
                 <NavLink to="/dashboard" isActive={isActive("/dashboard")}>
-                Panou principal
+                {t("Panou principal")}
                 </NavLink>
                 <button
                   onClick={handleLogout}
                   className="ml-2 relative px-5 py-2 rounded-full overflow-hidden group"
-                  aria-label="Ieșire"
+                  aria-label={t("Ieșire")}
                 >
                   <span className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-[hsl(var(--primary))] via-[hsl(var(--secondary))] to-[hsl(var(--primary))] opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full bg-[length:200%_100%] animate-gradient-x"></span>
                   <span className="relative z-10 text-[hsl(var(--foreground))] group-hover:text-white transition-colors duration-300 flex items-center">
@@ -118,7 +121,7 @@ const Navbar = () => {
                         strokeLinejoin="round"
                       />
                     </svg>
-                    Ieșire 
+                    {t("Ieșire")}
                   </span>
                 </button>
                 <div className="ml-2">
@@ -138,12 +141,12 @@ const Navbar = () => {
             ) : (
               <>
                 <NavLink to="/login" isActive={isActive("/login")}>
-                Autentificare 
+                {t("Autentificare")}
                 </NavLink>
                 <Link
                   to="/register"
                   className="ml-2 relative px-5 py-2 rounded-full overflow-hidden group"
-                  aria-label="Înregistrare"
+                  aria-label={t("Înregistrare")}
                 >
                   <span className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-[hsl(var(--primary))] via-[hsl(var(--secondary))] to-[hsl(var(--primary))] transition-transform duration-500 rounded-full bg-[length:200%_100%] animate-gradient-x"></span>
                   <span className="relative z-10 text-white font-medium flex items-center">
@@ -177,15 +180,19 @@ const Navbar = () => {
                         strokeLinejoin="round"
                       />
                     </svg>
-                    Înregistrare
+                    {t("Înregistrare")}
                   </span>
                 </Link>
               </>
             )}
+            <div className="!ml-3">
+              <LanguageSwitch />
+            </div>
           </nav>
 
           {/* Mobile menu button */}
           <div className="md:hidden flex items-center">
+            <LanguageToggle />
             {isAuthenticated && <NotificationBell />}
             {isAuthenticated && (
               <Link to="/dashboard" className="ml-1 mr-2">
@@ -200,9 +207,9 @@ const Navbar = () => {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="h-11 w-11 inline-flex items-center justify-center rounded-md focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[hsl(var(--primary))]"
               aria-expanded={mobileMenuOpen}
-              aria-label="Meniu"
+              aria-label={t("Meniu")}
             >
-              <span className="sr-only">Deschide meniul</span>
+              <span className="sr-only">{t("Deschide meniul")}</span>
               <div className="relative w-6 h-5">
                 <span
                   className={`absolute block h-0.5 w-6 bg-current transform transition duration-500 ease-in-out ${
@@ -249,7 +256,7 @@ const Navbar = () => {
                 strokeLinejoin="round"
               />
             </svg>
-            Acasă
+            {t("Acasă")}
           </MobileNavLink>
           <MobileNavLink to="/browse" isActive={isActive("/browse")}>
             <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -261,7 +268,7 @@ const Navbar = () => {
                 strokeLinejoin="round"
               />
             </svg>
-            Vezi artiștii
+            {t("Vezi artiștii")}
           </MobileNavLink>
           {isAuthenticated ? (
             <>
@@ -272,7 +279,7 @@ const Navbar = () => {
                     fill="currentColor"
                   />
                 </svg>
-                Panou principal
+                {t("Panou principal")}
               </MobileNavLink>
               <button
                 onClick={handleLogout}
@@ -301,7 +308,7 @@ const Navbar = () => {
                     strokeLinejoin="round"
                   />
                 </svg>
-                Ieșire
+                {t("Ieșire")}
               </button>
             </>
           ) : (
@@ -330,7 +337,7 @@ const Navbar = () => {
                     strokeLinejoin="round"
                   />
                 </svg>
-                Autentificare
+                {t("Autentificare")}
               </MobileNavLink>
               <div className="pt-2 px-4">
                 <Link
@@ -367,7 +374,7 @@ const Navbar = () => {
                       strokeLinejoin="round"
                     />
                   </svg>
-                  Înregistrare
+                  {t("Înregistrare")}
                 </Link>
               </div>
             </>

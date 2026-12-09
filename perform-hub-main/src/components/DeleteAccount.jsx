@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
 import Overlay from "./Overlay"
 import { useAuthStore } from "../store/authStore"
@@ -7,6 +8,7 @@ import { useAuthStore } from "../store/authStore"
 // password again before deleting; what deleting does is explained in
 // perform-hub-backend-main/utils/deleteAccount.js.
 const DeleteAccount = ({ isPerformer }) => {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { deleteAccount } = useAuthStore()
   const [open, setOpen] = useState(false)
@@ -39,24 +41,26 @@ const DeleteAccount = ({ isPerformer }) => {
   }
 
   const whatGoes = isPerformer
-    ? "profilul public, fotografiile și videoclipurile de pe el, zilele libere și datele tale de contact"
-    : "numele și datele tale de contact, inclusiv din cererile de rezervare trimise"
+    ? t("profilul public, fotografiile și videoclipurile de pe el, zilele libere și datele tale de contact")
+    : t("numele și datele tale de contact, inclusiv din cererile de rezervare trimise")
 
   return (
     <section aria-labelledby="delete-account-title" className="mt-10 rounded-[var(--radius)] border border-red-200 p-6">
       <h3 id="delete-account-title" className="text-lg font-semibold text-red-700">
-        Șterge contul
+        {t("Șterge contul")}
       </h3>
       <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
-        Ștergem contul și datele lui personale: {whatGoes}. Cererile care încă așteaptă un răspuns sunt retrase, iar
-        cealaltă parte este anunțată. Ștergerea nu poate fi anulată.
+        {t(
+          "Ștergem contul și datele lui personale: {{what}}. Cererile care încă așteaptă un răspuns sunt retrase, iar cealaltă parte este anunțată. Ștergerea nu poate fi anulată.",
+          { what: whatGoes },
+        )}
       </p>
       <button
         type="button"
         onClick={() => setOpen(true)}
         className="btn-outline mt-4 h-11 border-red-300 text-red-700 hover:border-red-600 hover:text-red-700"
       >
-        Șterge contul…
+        {t("Șterge contul…")}
       </button>
 
       {open && (
@@ -72,13 +76,13 @@ const DeleteAccount = ({ isPerformer }) => {
               noValidate
             >
               <h2 id="delete-account-confirm-title" className="text-xl font-semibold">
-                Ștergi contul definitiv?
+                {t("Ștergi contul definitiv?")}
               </h2>
               <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
-                Dispar {whatGoes}. Dacă ai rezervări confirmate care urmează, anulează-le întâi din Rezervări.
+                {t("Dispar {{what}}. Dacă ai rezervări confirmate care urmează, anulează-le întâi din Rezervări.", { what: whatGoes })}
               </p>
               <label htmlFor="delete-account-password" className="mt-5 block text-sm font-medium">
-                Scrie parola ca să confirmi
+                {t("Scrie parola ca să confirmi")}
               </label>
               <input
                 id="delete-account-password"
@@ -96,14 +100,14 @@ const DeleteAccount = ({ isPerformer }) => {
               )}
               <div className="mt-6 grid gap-2 sm:grid-cols-2">
                 <button type="button" onClick={close} disabled={busy} className="btn-outline h-11">
-                  Anulează
+                  {t("Anulează")}
                 </button>
                 <button
                   type="submit"
                   disabled={busy || !password}
                   className="inline-flex h-11 items-center justify-center rounded-[calc(var(--radius)-0.25rem)] bg-red-600 px-4 font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
                 >
-                  {busy ? "Se șterge…" : "Șterge definitiv"}
+                  {busy ? t("Se șterge…") : t("Șterge definitiv")}
                 </button>
               </div>
             </form>

@@ -1,24 +1,27 @@
 import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { usePerformerStore } from "../store/performerStore"
 import PerformerCard from "../components/PerformerCard"
 import DateInput from "../components/DateInput"
 import { countUpcomingDates, todayString } from "../utils/availability"
 import { cityOptions, genreOptions, isFreeOn } from "../utils/performers"
-import { countLabel, normalizeText } from "../utils/text"
+import { normalizeText } from "../utils/text"
 import { genreLabel } from "../utils/labels"
 import { usePageMeta } from "../hooks/usePageMeta"
+import { locale } from "../i18n"
 
 // Filters live in the URL (?q=&gen=&oras=&data=), so the homepage search can
 // link here and any search can be bookmarked or shared
 const FILTER_KEYS = ["q", "gen", "oras", "data"]
 
 const formatLongDate = (isoDate) =>
-  new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "long", year: "numeric" }).format(
+  new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long", year: "numeric" }).format(
     new Date(`${isoDate}T12:00:00`),
   )
 
 const BrowsePerformers = () => {
+  const { t } = useTranslation()
   const { performers, fetchPerformers, isLoading } = usePerformerStore()
   const [searchParams, setSearchParams] = useSearchParams()
   const [showFiltersOnMobile, setShowFiltersOnMobile] = useState(false)
@@ -29,9 +32,12 @@ const BrowsePerformers = () => {
 
   const filters = Object.fromEntries(FILTER_KEYS.map((key) => [key, searchParams.get(key) || ""]))
   usePageMeta({
-    title: filters.gen ? `Artiști ${genreLabel(filters.gen)} pentru evenimente` : "Artiști pentru evenimente",
-    description:
+    title: filters.gen
+      ? t("Artiști {{genre}} pentru evenimente", { genre: genreLabel(filters.gen) })
+      : t("Artiști pentru evenimente"),
+    description: t(
       "Muzicieni, trupe și DJ din Moldova pentru nunți, petreceri și evenimente de firmă. Alege după gen, oraș și data evenimentului și vezi cine e liber.",
+    ),
     path: "/browse",
   })
   const activeFilterCount = FILTER_KEYS.filter((key) => filters[key]).length
@@ -69,9 +75,9 @@ const BrowsePerformers = () => {
   return (
     <div className="page-container py-10 sm:py-12">
       <header className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Artiști</h1>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("Artiști")}</h1>
         <p className="mt-2 text-[hsl(var(--muted-foreground))]">
-          Muzicieni, trupe și DJ pentru nunți, petreceri și evenimente de firmă.
+          {t("Muzicieni, trupe și DJ pentru nunți, petreceri și evenimente de firmă.")}
         </p>
       </header>
 
@@ -83,7 +89,7 @@ const BrowsePerformers = () => {
         aria-expanded={showFiltersOnMobile}
         aria-controls="filters"
       >
-        Filtre{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+        {t("Filtre")}{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
       </button>
 
       <form
@@ -94,23 +100,23 @@ const BrowsePerformers = () => {
       >
         <div>
           <label htmlFor="filter-q" className={fieldLabel}>
-            Caută
+            {t("Caută")}
           </label>
           <input
             id="filter-q"
             type="search"
             value={filters.q}
             onChange={(e) => setFilter("q", e.target.value)}
-            placeholder="Nume sau descriere"
+            placeholder={t("Nume sau descriere")}
             className="input bg-white"
           />
         </div>
         <div>
           <label htmlFor="filter-gen" className={fieldLabel}>
-            Gen
+            {t("Gen")}
           </label>
           <select id="filter-gen" value={filters.gen} onChange={(e) => setFilter("gen", e.target.value)} className="input bg-white">
-            <option value="">Orice gen</option>
+            <option value="">{t("Orice gen")}</option>
             {genreOptions(performers).map((genre) => (
               <option key={genre} value={genre}>
                 {genreLabel(genre)}
@@ -120,10 +126,10 @@ const BrowsePerformers = () => {
         </div>
         <div>
           <label htmlFor="filter-oras" className={fieldLabel}>
-            Oraș
+            {t("Oraș")}
           </label>
           <select id="filter-oras" value={filters.oras} onChange={(e) => setFilter("oras", e.target.value)} className="input bg-white">
-            <option value="">Orice oraș</option>
+            <option value="">{t("Orice oraș")}</option>
             {cityOptions(performers).map((city) => (
               <option key={city.value} value={city.value}>
                 {city.label}
@@ -133,7 +139,7 @@ const BrowsePerformers = () => {
         </div>
         <div>
           <label htmlFor="filter-data" className={fieldLabel}>
-            Liber pe data
+            {t("Liber pe data")}
           </label>
           <DateInput
             id="filter-data"
@@ -148,14 +154,14 @@ const BrowsePerformers = () => {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2" aria-live="polite">
         <p className="text-sm text-[hsl(var(--muted-foreground))]">
           {isLoading && performers.length === 0
-            ? "Se încarcă artiștii…"
-            : `${countLabel(results.length, "artist", "artiști")}${
-                filters.data ? ` ${results.length === 1 ? "liber" : "liberi"} pe ${formatLongDate(filters.data)}` : ""
-              }`}
+            ? t("Se încarcă artiștii…")
+            : filters.data
+              ? t("count.artistsFreeOn", { count: results.length, date: formatLongDate(filters.data) })
+              : t("count.artists", { count: results.length })}
         </p>
         {activeFilterCount > 0 && (
           <button type="button" onClick={clearFilters} className="min-h-[44px] px-2 text-sm font-medium text-[hsl(var(--primary))]">
-            Șterge filtrele
+            {t("Șterge filtrele")}
           </button>
         )}
       </div>
@@ -180,14 +186,14 @@ const BrowsePerformers = () => {
         </div>
       ) : (
         <div className="rounded-[var(--radius)] border border-dashed px-6 py-16 text-center">
-          <h2 className="text-lg font-semibold">Niciun artist nu corespunde căutării</h2>
+          <h2 className="text-lg font-semibold">{t("Niciun artist nu corespunde căutării")}</h2>
           <p className="mt-2 text-[hsl(var(--muted-foreground))]">
             {filters.data
-              ? "Încearcă altă dată sau renunță la unul dintre filtre."
-              : "Încearcă alt gen sau alt oraș, ori șterge filtrele."}
+              ? t("Încearcă altă dată sau renunță la unul dintre filtre.")
+              : t("Încearcă alt gen sau alt oraș, ori șterge filtrele.")}
           </p>
           <button type="button" onClick={clearFilters} className="btn-outline mt-6 h-11">
-            Șterge filtrele
+            {t("Șterge filtrele")}
           </button>
         </div>
       )}

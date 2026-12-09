@@ -2,7 +2,7 @@
 
 A booking platform for live performers. Event organisers browse musicians, bands and other artists, check when they're free, and send a booking request for a specific date and time slot. Performers manage their profile, media, availability and incoming bookings from a dashboard.
 
-The interface is in Romanian.
+The interface is in Romanian and Russian (switch in the header).
 
 **Live site:** https://sunabine.onrender.com
 
@@ -45,9 +45,10 @@ sunabine/
 │       │   └── dashboard/       # The dashboard's header, shortcut cards, tabs and tab contents
 │       ├── config/              # Site address, legal details
 │       ├── hooks/               # Page titles, story viewer, the dashboard's editors, notifications
+│       ├── i18n/                # Languages: setup, Russian texts (ru.js), Romanian count forms (ro.js)
 │       ├── pages/               # One file per page (HomePage, PerformerProfile, Dashboard, Stats, …)
 │       ├── store/               # Zustand stores: auth, performers, bookings, notifications
-│       └── utils/               # Text, dates, images, uploads, error messages in Romanian
+│       └── utils/               # Text, dates, images, uploads, error messages
 └── perform-hub-backend-main/    # Backend (Express API)
     ├── app.js / server.js       # The app (used by tests) / starting it
     ├── emails/                  # Email texts and who gets which
@@ -254,6 +255,12 @@ Booking and account events send emails (in Romanian) through [Resend](https://re
 | A password is changed | the account owner, so they notice if it wasn't them |
 
 Emails go out after the response, so a slow or failed email never blocks a booking (failures are logged). Without `RESEND_API_KEY` nothing is sent: when the website runs on `localhost` the whole email is printed to the backend's console (so you can follow a password reset link while developing); anywhere else it's only noted. Until SunăBine has its own domain, the sender is Resend's test address, which **only delivers to the Resend account's own email**; after adding a domain in Resend, set `EMAIL_FROM` (e.g. `SunăBine <rezervari@your-domain.md>`) and emails reach everyone. `npm run emails:preview` writes every email with sample data to `email-previews/` to check how they look.
+
+### Languages
+
+The website is in Romanian and Russian; the RO | RU switch is in the header (a single button on phones). The choice is remembered on that browser; a first-time visitor whose browser is set to Russian gets Russian. Emails are still Romanian only.
+
+The Romanian text stays in the components and is itself the key: `t("Caută")` shows "Caută" in Romanian and the entry for `"Caută"` in `perform-hub-main/src/i18n/ru.js` in Russian. Texts with a number ("5 artiști" / "5 артистов") use named keys (`count.…`) with each grammatical form in `ro.js` and `ru.js`. `npm run lint` (and so every GitHub check) fails if a text has no Russian, or if a translation lost a `{{placeholder}}`. When changing a Romanian text, change its key in `ru.js` too. What artists and clients write themselves (names, descriptions, addresses) isn't translated. The privacy policy and terms are Romanian only for now; in Russian they say so at the top.
 
 ### Privacy policy and terms
 

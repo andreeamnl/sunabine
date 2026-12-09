@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import DeleteAccount from "../DeleteAccount"
 import PerformerImage from "../PerformerImage"
 import PhotoPicker from "../PhotoPicker"
@@ -25,6 +26,7 @@ const PHONE_ICON =
 // banner, and at the bottom, deleting the account. The data being edited
 // comes from useProfileEditor (kept by the dashboard).
 const ProfileTab = ({ editor, name, isPerformer, onSave, saving }) => {
+  const { t } = useTranslation()
   const { profileData, handleProfileChange, setProfileImage, setBannerImage } = editor
 
   return (
@@ -32,11 +34,12 @@ const ProfileTab = ({ editor, name, isPerformer, onSave, saving }) => {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
         <div>
           <h2 className="text-2xl font-semibold mb-2 bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] bg-clip-text text-transparent">
-            Editează-ți profilul
+            {t("Editează-ți profilul")}
           </h2>
           <p className="text-[hsl(var(--muted-foreground))]">
-            Actualizează-ți informațiile de {isPerformer ? "interpret" : "utilizator"}, care vor fi afișate{" "}
-            {isPerformer ? "potențialilor clienți" : "celorlalți"}.
+            {isPerformer
+              ? t("Actualizează-ți informațiile de interpret, care vor fi afișate potențialilor clienți.")
+              : t("Actualizează-ți informațiile de utilizator, care vor fi afișate celorlalți.")}
           </p>
         </div>
         <div className="mt-4 md:mt-0">
@@ -46,13 +49,13 @@ const ProfileTab = ({ editor, name, isPerformer, onSave, saving }) => {
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         <div className="card p-6 hover-lift">
-          <h3 className="text-lg font-medium mb-4">Informații de bază</h3>
+          <h3 className="text-lg font-medium mb-4">{t("Informații de bază")}</h3>
 
           <div className="space-y-4">
             {isPerformer && (
               <div>
                 <label htmlFor="bio" className="block text-sm font-medium mb-2">
-                  Despre tine
+                  {t("Despre tine")}
                 </label>
                 <div className="relative">
                   <textarea
@@ -63,7 +66,7 @@ const ProfileTab = ({ editor, name, isPerformer, onSave, saving }) => {
                     value={profileData.bio}
                     onChange={handleProfileChange}
                     className="input min-h-[120px]"
-                    placeholder="Ce cântați, la ce evenimente, de cât timp…"
+                    placeholder={t("Ce cântați, la ce evenimente, de cât timp…")}
                   />
                   <div className="absolute bottom-2 right-2 text-xs text-[hsl(var(--muted-foreground))]">
                     {profileData.bio.length}/500
@@ -75,14 +78,14 @@ const ProfileTab = ({ editor, name, isPerformer, onSave, saving }) => {
             {isPerformer && (
               <div>
                 <label htmlFor="genre" className="block text-sm font-medium mb-2">
-                  Gen muzical
+                  {t("Gen muzical")}
                 </label>
                 <div className="relative">
                   <select id="genre" name="genre" value={profileData.genre} onChange={handleProfileChange} className="input pl-10">
-                    <option value="">Alege genul</option>
+                    <option value="">{t("Alege genul")}</option>
                     {Object.entries(GENRES).map(([value, label]) => (
                       <option key={value} value={value}>
-                        {label}
+                        {t(label)}
                       </option>
                     ))}
                   </select>
@@ -93,7 +96,7 @@ const ProfileTab = ({ editor, name, isPerformer, onSave, saving }) => {
 
             <div>
               <label htmlFor="location" className="block text-sm font-medium mb-2">
-                Oraș
+                {t("Oraș")}
               </label>
               <div className="relative">
                 <input
@@ -103,7 +106,7 @@ const ProfileTab = ({ editor, name, isPerformer, onSave, saving }) => {
                   value={profileData.location}
                   onChange={handleProfileChange}
                   className="input pl-10"
-                  placeholder="De exemplu: Chișinău"
+                  placeholder={t("De exemplu: Chișinău")}
                 />
                 <FieldIcon d={PIN_ICON} extra={PIN_DOT} />
               </div>
@@ -111,7 +114,7 @@ const ProfileTab = ({ editor, name, isPerformer, onSave, saving }) => {
 
             <div>
               <label htmlFor="phone" className="block text-sm font-medium mb-2">
-                Telefon
+                {t("Telefon")}
               </label>
               <div className="relative">
                 <input
@@ -130,17 +133,17 @@ const ProfileTab = ({ editor, name, isPerformer, onSave, saving }) => {
         </div>
 
         <div className="card p-6 hover-lift">
-          <h3 className="text-lg font-medium mb-4">Imagini de profil</h3>
+          <h3 className="text-lg font-medium mb-4">{t("Imagini de profil")}</h3>
 
           <div className="space-y-6">
             <div>
               <label htmlFor="profileImage" className="block text-sm font-medium mb-3">
-                Poză de profil
+                {t("Poză de profil")}
               </label>
               <div className="flex items-center space-x-4">
                 <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-[hsl(var(--primary))] bg-[hsl(var(--muted))]">
                   {profileData.profileImage ? (
-                    <PerformerImage src={profileData.profileImage} name={name} alt="Previzualizare poză de profil" variant="avatar" />
+                    <PerformerImage src={profileData.profileImage} name={name} alt={t("Previzualizare poză de profil")} variant="avatar" />
                   ) : (
                     <div className="flex items-center justify-center h-full text-[hsl(var(--muted-foreground))]">
                       <svg className="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -155,25 +158,25 @@ const ProfileTab = ({ editor, name, isPerformer, onSave, saving }) => {
                   )}
                 </div>
                 <PhotoPicker
-                  label={profileData.profileImage ? "Schimbă poza" : "Alege o poză"}
-                  title="Poză de profil"
+                  label={profileData.profileImage ? t("Schimbă poza") : t("Alege o poză")}
+                  title={t("Poză de profil")}
                   aspect={1}
                   round
                   onUploaded={setProfileImage}
                 />
               </div>
-              <p className="mt-2 text-xs text-[hsl(var(--muted-foreground))]">Sugestie: imagine pătrată, minim 300x300 pixeli.</p>
+              <p className="mt-2 text-xs text-[hsl(var(--muted-foreground))]">{t("Sugestie: imagine pătrată, minim 300x300 pixeli.")}</p>
             </div>
 
             {isPerformer && (
               <div>
                 <label htmlFor="bannerImage" className="block text-sm font-medium mb-3">
-                  Poză banner
+                  {t("Poză banner")}
                 </label>
                 <div className="flex flex-col space-y-4">
                   <div className="relative w-full h-32 rounded-md overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--muted))]">
                     {profileData.bannerImage ? (
-                      <PerformerImage src={profileData.bannerImage} name={name} alt="Previzualizare banner" variant="banner" />
+                      <PerformerImage src={profileData.bannerImage} name={name} alt={t("Previzualizare banner")} variant="banner" />
                     ) : (
                       <div className="flex items-center justify-center h-full text-[hsl(var(--muted-foreground))]">
                         <svg className="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -189,14 +192,14 @@ const ProfileTab = ({ editor, name, isPerformer, onSave, saving }) => {
                   </div>
                   <div>
                     <PhotoPicker
-                      label={profileData.bannerImage ? "Schimbă bannerul" : "Alege un banner"}
-                      title="Poză banner"
+                      label={profileData.bannerImage ? t("Schimbă bannerul") : t("Alege un banner")}
+                      title={t("Poză banner")}
                       aspect={3}
                       onUploaded={setBannerImage}
                     />
                   </div>
                 </div>
-                <p className="mt-2 text-xs text-[hsl(var(--muted-foreground))]">Sugestie: Imagine lată, de cel puțin 1200x400 pixeli.</p>
+                <p className="mt-2 text-xs text-[hsl(var(--muted-foreground))]">{t("Sugestie: Imagine lată, de cel puțin 1200x400 pixeli.")}</p>
               </div>
             )}
           </div>

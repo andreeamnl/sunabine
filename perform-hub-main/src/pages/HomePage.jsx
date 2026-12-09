@@ -1,27 +1,30 @@
 import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
 import { usePerformerStore } from "../store/performerStore"
 import PerformerCard from "../components/PerformerCard"
 import SearchBar from "../components/SearchBar"
 import { cityOptions, genreOptions } from "../utils/performers"
 import { usePageMeta } from "../hooks/usePageMeta"
+import { tKey } from "../i18n"
 
 const STEPS = [
   {
-    title: "Descoperă artiști",
-    text: "Caută după gen, oraș sau dată: muzicieni, trupe, DJ și formații pentru orice eveniment.",
+    title: tKey("Descoperă artiști"),
+    text: tKey("Caută după gen, oraș sau dată: muzicieni, trupe, DJ și formații pentru orice eveniment."),
   },
   {
-    title: "Verifică când sunt liberi",
-    text: "Fiecare profil arată zilele și orele în care artistul este disponibil.",
+    title: tKey("Verifică când sunt liberi"),
+    text: tKey("Fiecare profil arată zilele și orele în care artistul este disponibil."),
   },
   {
-    title: "Trimite o cerere",
-    text: "Alegi data și ora, iar artistul confirmă rezervarea. Datele lui de contact apar după confirmare.",
+    title: tKey("Trimite o cerere"),
+    text: tKey("Alegi data și ora, iar artistul confirmă rezervarea. Datele lui de contact apar după confirmare."),
   },
 ]
 
 const HomePage = () => {
+  const { t } = useTranslation()
   usePageMeta({ path: "/" })
   const { performers, fetchPerformers, isLoading } = usePerformerStore()
 
@@ -59,13 +62,12 @@ const HomePage = () => {
 
         <div className="page-container py-20 sm:py-28 lg:py-32">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-wider text-white/70">Muzică live pentru evenimente</p>
+            <p className="text-sm font-semibold uppercase tracking-wider text-white/70">{t("Muzică live pentru evenimente")}</p>
             <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Găsește artistul potrivit pentru evenimentul tău
+              {t("Găsește artistul potrivit pentru evenimentul tău")}
             </h1>
             <p className="mt-5 text-lg text-white/85">
-              Muzicieni, trupe și DJ din Moldova. Vezi când sunt liberi și trimite o cerere de rezervare în câteva
-              minute.
+              {t("Muzicieni, trupe și DJ din Moldova. Vezi când sunt liberi și trimite o cerere de rezervare în câteva minute.")}
             </p>
           </div>
 
@@ -80,11 +82,11 @@ const HomePage = () => {
         <div className="page-container">
           <div className="section-header flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="section-title">Artiști recomandați</h2>
-              <p className="section-subtitle">Câțiva dintre artiștii care cântă pe SunăBine</p>
+              <h2 className="section-title">{t("Artiști recomandați")}</h2>
+              <p className="section-subtitle">{t("Câțiva dintre artiștii care cântă pe SunăBine")}</p>
             </div>
             <Link to="/browse" className="text-sm font-semibold">
-              Vezi toți artiștii →
+              {t("Vezi toți artiștii")} →
             </Link>
           </div>
 
@@ -109,7 +111,7 @@ const HomePage = () => {
       <section className="section bg-[hsl(var(--muted))]">
         <div className="page-container">
           <div className="section-header">
-            <h2 className="section-title">Cum funcționează</h2>
+            <h2 className="section-title">{t("Cum funcționează")}</h2>
           </div>
           <ol className="grid gap-8 md:grid-cols-3">
             {STEPS.map((step, index) => (
@@ -117,8 +119,9 @@ const HomePage = () => {
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[hsl(var(--primary))]/10 font-bold text-[hsl(var(--primary))]">
                   {index + 1}
                 </span>
-                <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
-                <p className="mt-2 text-[hsl(var(--muted-foreground))]">{step.text}</p>
+                {/* context "step": Russian needs a different form than the same words on buttons */}
+                <h3 className="mt-4 text-lg font-semibold">{t(step.title, { context: "step" })}</h3>
+                <p className="mt-2 text-[hsl(var(--muted-foreground))]">{t(step.text)}</p>
               </li>
             ))}
           </ol>
@@ -130,13 +133,13 @@ const HomePage = () => {
         <div className="page-container">
           <div className="flex flex-col items-start gap-6 rounded-2xl bg-slate-900 px-6 py-10 sm:px-10 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
-              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Ești artist sau trupă?</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{t("Ești artist sau trupă?")}</h2>
               <p className="mt-2 text-white/75">
-                Creează-ți profilul gratuit, publică datele în care ești liber și primește cereri de rezervare.
+                {t("Creează-ți profilul gratuit, publică datele în care ești liber și primește cereri de rezervare.")}
               </p>
             </div>
             <Link to="/register" className="btn-primary btn-lg flex-none">
-              Creează profil de artist
+              {t("Creează profil de artist")}
             </Link>
           </div>
         </div>

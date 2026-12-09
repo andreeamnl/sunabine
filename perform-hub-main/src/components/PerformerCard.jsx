@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import PerformerImage from "./PerformerImage"
 import FreeDatesBadge from "./FreeDatesBadge"
 import { formatLocation } from "../utils/text"
@@ -8,7 +9,9 @@ import { profilePath } from "../utils/paths"
 // One performer in a grid (home page and browse page share it, so they look
 // the same). The name link is stretched over the whole card, so clicking
 // anywhere opens the profile while screen readers hear just the name.
-const PerformerCard = ({ performer }) => (
+const PerformerCard = ({ performer }) => {
+  const { t } = useTranslation()
+  return (
   <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] border bg-[hsl(var(--card))] shadow-sm transition-shadow duration-200 hover:shadow-lg">
     <div className="relative aspect-[4/3] overflow-hidden bg-[hsl(var(--muted))]">
       <PerformerImage
@@ -43,7 +46,7 @@ const PerformerCard = ({ performer }) => (
           />
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
-        {formatLocation(performer.location) || "Moldova"}
+        {formatLocation(performer.location) || t("Moldova")}
       </p>
 
       {performer.bio && (
@@ -57,6 +60,7 @@ const PerformerCard = ({ performer }) => (
       />
     </div>
   </article>
-)
+  )
+}
 
 export default PerformerCard

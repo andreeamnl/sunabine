@@ -142,7 +142,7 @@ async function main() {
     date,
     timeSlot,
     eventDetails: "Eveniment de test",
-    eventType: "Nuntă",
+    eventType: "Wedding", // stored in English, like the booking form does
     eventLocation: client.location,
     status,
     ...extra,

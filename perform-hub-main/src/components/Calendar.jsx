@@ -1,7 +1,13 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { todayString } from "../utils/availability"
+import { locale, tKey } from "../i18n"
+
+// Weeks start on Monday, as in Moldova
+const WEEKDAYS = [tKey("Lu"), tKey("Ma"), tKey("Mi"), tKey("Jo"), tKey("Vi"), tKey("Sâ"), tKey("Du")]
 
 const Calendar = ({ availableDates = [], onDateClick, selectedDate, selectionMode = "view" }) => {
+  const { t } = useTranslation()
   const [currentMonth, setCurrentMonth] = useState(new Date())
 
   const getMonthData = (date) => {
@@ -101,20 +107,20 @@ const Calendar = ({ availableDates = [], onDateClick, selectedDate, selectionMod
   }
 
   const days = getMonthData(currentMonth)
-  const weekdays = ["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"]
-  const monthTitle = currentMonth.toLocaleDateString("ro-RO", { month: "long", year: "numeric" })
+  const weekdays = WEEKDAYS.map((day) => t(day))
+  const monthTitle = currentMonth.toLocaleDateString(locale(), { month: "long", year: "numeric" })
 
   return (
     <div className="calendar bg-[hsl(var(--card))] rounded-[var(--radius)] p-4 shadow-sm">
       <div className="flex justify-between items-center mb-6">
         <h3 className="text-lg font-medium bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] bg-clip-text text-transparent">
-          {monthTitle.charAt(0).toLocaleUpperCase("ro") + monthTitle.slice(1)}
+          {monthTitle.charAt(0).toLocaleUpperCase(locale()) + monthTitle.slice(1)}
         </h3>
         <div className="flex space-x-2">
           <button
             onClick={handlePrevMonth}
             className="p-2 rounded-full hover:bg-[hsl(var(--muted))] transition-colors"
-            aria-label="Luna anterioară"
+            aria-label={t("Luna anterioară")}
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -123,7 +129,7 @@ const Calendar = ({ availableDates = [], onDateClick, selectedDate, selectionMod
           <button
             onClick={handleNextMonth}
             className="p-2 rounded-full hover:bg-[hsl(var(--muted))] transition-colors"
-            aria-label="Luna următoare"
+            aria-label={t("Luna următoare")}
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -171,18 +177,18 @@ const Calendar = ({ availableDates = [], onDateClick, selectedDate, selectionMod
           <>
             <div className="flex items-center">
               <span className="inline-block w-4 h-4 rounded-full bg-[hsl(var(--secondary))] bg-opacity-20 mr-2"></span>
-              <span className="text-xs text-[hsl(var(--muted-foreground))]">Liberă</span>
+              <span className="text-xs text-[hsl(var(--muted-foreground))]">{t("Liberă")}</span>
             </div>
 
             <div className="flex items-center">
               <span className="inline-block w-4 h-4 rounded-full bg-[hsl(var(--primary))] mr-2"></span>
-              <span className="text-xs text-[hsl(var(--muted-foreground))]">Aleasă</span>
+              <span className="text-xs text-[hsl(var(--muted-foreground))]">{t("Aleasă")}</span>
             </div>
           </>
         ) : (
           <div className="flex items-center">
             <span className="inline-block w-4 h-4 rounded-full bg-[hsl(var(--primary))] mr-2"></span>
-            <span className="text-xs text-[hsl(var(--muted-foreground))]">Zile în care ești liber</span>
+            <span className="text-xs text-[hsl(var(--muted-foreground))]">{t("Zile în care ești liber")}</span>
           </div>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import axios from "axios"
 import { apiErrorMessage } from "../utils/errors"
+import i18n from "../i18n"
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -31,7 +32,7 @@ export const useAuthStore = create((set) => ({
       set({ user: response.data.user, isAuthenticated: true, isLoading: false })
       return true
     } catch (error) {
-      set({ error: apiErrorMessage(error, "Autentificarea a eșuat."), isLoading: false })
+      set({ error: apiErrorMessage(error, i18n.t("Autentificarea a eșuat.")), isLoading: false })
       return false
     }
   },
@@ -43,7 +44,7 @@ export const useAuthStore = create((set) => ({
       await axios.delete(`${API_URL}/api/auth/me`, { data: { password }, withCredentials: true })
       return { ok: true }
     } catch (error) {
-      return { ok: false, error: apiErrorMessage(error, "Nu am putut șterge contul. Încearcă din nou.") }
+      return { ok: false, error: apiErrorMessage(error, i18n.t("Nu am putut șterge contul. Încearcă din nou.")) }
     }
   },
 
@@ -61,7 +62,7 @@ export const useAuthStore = create((set) => ({
       await axios.post(`${API_URL}/api/auth/forgot-password`, { email })
       return { ok: true }
     } catch (error) {
-      return { ok: false, error: apiErrorMessage(error, "Nu am putut trimite linkul. Încearcă din nou.") }
+      return { ok: false, error: apiErrorMessage(error, i18n.t("Nu am putut trimite linkul. Încearcă din nou.")) }
     }
   },
 
@@ -74,7 +75,7 @@ export const useAuthStore = create((set) => ({
       return {
         ok: false,
         linkInvalid: error?.response?.data?.code === "RESET_LINK_INVALID",
-        error: apiErrorMessage(error, "Nu am putut schimba parola. Încearcă din nou."),
+        error: apiErrorMessage(error, i18n.t("Nu am putut schimba parola. Încearcă din nou.")),
       }
     }
   },
@@ -86,7 +87,7 @@ export const useAuthStore = create((set) => ({
       set({ isLoading: false })
       return true
     } catch (error) {
-      set({ error: apiErrorMessage(error, "Înregistrarea a eșuat."), isLoading: false })
+      set({ error: apiErrorMessage(error, i18n.t("Înregistrarea a eșuat.")), isLoading: false })
       return false
     }
   },
@@ -109,7 +110,7 @@ export const useAuthStore = create((set) => ({
 
       set({ user: null, isAuthenticated: false, isLoading: false })
     } catch (error) {
-      set({ error: apiErrorMessage(error, "Ieșirea din cont a eșuat."), isLoading: false })
+      set({ error: apiErrorMessage(error, i18n.t("Ieșirea din cont a eșuat.")), isLoading: false })
     }
   },
 

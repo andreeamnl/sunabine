@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { todayString } from "../utils/availability"
 import { genreLabel } from "../utils/labels"
 import DateInput from "./DateInput"
@@ -8,6 +9,7 @@ import DateInput from "./DateInput"
 // in the URL (/browse?gen=Rock&oras=chisinau&data=2026-12-31), so a search
 // can also be bookmarked or shared.
 const SearchBar = ({ genres = [], cities = [] }) => {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [genre, setGenre] = useState("")
   const [city, setCity] = useState("")
@@ -29,14 +31,14 @@ const SearchBar = ({ genres = [], cities = [] }) => {
     <form
       onSubmit={handleSubmit}
       className="grid grid-cols-1 gap-3 rounded-2xl bg-white p-3 shadow-xl sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:gap-2 sm:p-2"
-      aria-label="Caută artiști"
+      aria-label={t("Caută artiști")}
     >
       <div className="sm:px-3 sm:py-2">
         <label htmlFor="search-genre" className={fieldLabel}>
-          Gen
+          {t("Gen")}
         </label>
         <select id="search-genre" value={genre} onChange={(e) => setGenre(e.target.value)} className="input">
-          <option value="">Orice gen</option>
+          <option value="">{t("Orice gen")}</option>
           {genres.map((g) => (
             <option key={g} value={g}>
               {genreLabel(g)}
@@ -47,10 +49,10 @@ const SearchBar = ({ genres = [], cities = [] }) => {
 
       <div className="sm:border-l sm:px-3 sm:py-2">
         <label htmlFor="search-city" className={fieldLabel}>
-          Oraș
+          {t("Oraș")}
         </label>
         <select id="search-city" value={city} onChange={(e) => setCity(e.target.value)} className="input">
-          <option value="">Orice oraș</option>
+          <option value="">{t("Orice oraș")}</option>
           {cities.map((c) => (
             <option key={c.value} value={c.value}>
               {c.label}
@@ -61,7 +63,7 @@ const SearchBar = ({ genres = [], cities = [] }) => {
 
       <div className="sm:border-l sm:px-3 sm:py-2">
         <label htmlFor="search-date" className={fieldLabel}>
-          Data evenimentului
+          {t("Data evenimentului")}
         </label>
         <DateInput id="search-date" min={todayString()} value={date} onChange={(e) => setDate(e.target.value)} />
       </div>
@@ -70,7 +72,7 @@ const SearchBar = ({ genres = [], cities = [] }) => {
         <svg className="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
         </svg>
-        Caută
+        {t("Caută")}
       </button>
     </form>
   )

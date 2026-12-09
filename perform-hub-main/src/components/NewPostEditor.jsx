@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import Cropper from "react-easy-crop"
 import Overlay from "./Overlay"
 import { centerCrop, cropToJpeg, loadImage } from "../utils/crop"
 import { checkFiles, uploadToCloudinary, UploadError } from "../utils/upload"
+import i18n, { tKey } from "../i18n"
 
 // "New post", the way Instagram does it: the picked photos and videos in a
 // row, each photo framed by dragging and pinching (or the zoom slider) inside
@@ -14,7 +16,7 @@ const ASPECTS = [
   { id: "4:5", label: "4:5", value: 4 / 5 },
   { id: "1:1", label: "1:1", value: 1 },
   { id: "16:9", label: "16:9", value: 16 / 9 },
-  { id: "original", label: "Original", value: null },
+  { id: "original", label: tKey("Original"), value: null },
 ]
 
 let lastId = 0
@@ -33,6 +35,7 @@ const toItem = (file) => ({
 })
 
 const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
+  const { t } = useTranslation()
   const [items, setItems] = useState(() => files.map(toItem))
   const [current, setCurrent] = useState(0)
   const [aspectId, setAspectId] = useState("4:5")
@@ -81,7 +84,8 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
           })
           .catch(() => {
             setItems((list) => list.filter((x) => x.id !== it.id))
-            setNotices((n) => [...n, `„${it.file.name}” nu poate fi deschisă aici. Încearcă o fotografie JPG sau PNG.`])
+            const notice = i18n.t("„{{name}}” nu poate fi deschisă aici. Încearcă o fotografie JPG sau PNG.", { name: it.file.name })
+            setNotices((n) => [...n, notice])
           })
       })
   }, [items])
@@ -155,10 +159,10 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
       }
       setPublishing({ done: list.length, total: list.length, progress: 1 })
       const saved = await onPublish(list.map((it) => it.result))
-      if (!saved) setError("Fișierele s-au încărcat, dar profilul nu s-a putut salva. Încearcă din nou.")
+      if (!saved) setError(t("Fișierele s-au încărcat, dar profilul nu s-a putut salva. Încearcă din nou."))
     } catch (err) {
       console.error("Publishing failed:", err)
-      setError(err instanceof UploadError ? err.message : "Nu am putut pregăti o fotografie. Încearcă din nou.")
+      setError(err instanceof UploadError ? err.message : t("Nu am putut pregăti o fotografie. Încearcă din nou."))
     } finally {
       setPublishing(null)
     }
@@ -184,10 +188,10 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
               disabled={busy}
               className="link-plain h-11 px-3 text-sm disabled:opacity-40"
             >
-              Anulează
+              {t("Anulează")}
             </button>
             <h2 id="new-post-title" className="text-base font-semibold">
-              Postare nouă
+              {t("Postare nouă")}
             </h2>
             <button
               type="button"
@@ -195,7 +199,7 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
               disabled={!ready || busy}
               className="link-plain h-11 px-3 text-sm font-semibold text-[hsl(var(--primary))] disabled:opacity-40"
             >
-              Publică
+              {t("Publică")}
             </button>
           </header>
 
@@ -243,7 +247,7 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
                 <div
                   className="inline-flex rounded-full bg-[hsl(var(--muted))] p-1"
                   role="group"
-                  aria-label="Forma postării"
+                  aria-label={t("Forma postării")}
                 >
                   {ASPECTS.map((a) => (
                     <button
@@ -257,12 +261,12 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
                           : "text-[hsl(var(--muted-foreground))]"
                       }`}
                     >
-                      {a.label}
+                      {t(a.label)}
                     </button>
                   ))}
                 </div>
                 <label className="flex min-w-[8rem] flex-1 items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]">
-                  Mărire
+                  {t("Mărire")}
                   <input
                     type="range"
                     min={1}
@@ -277,13 +281,14 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
             )}
             {item?.type === "image" && (
               <p className="text-xs text-[hsl(var(--muted-foreground))]">
-                Trage fotografia ca s-o încadrezi; apropie sau depărtează două degete ca s-o mărești.
+                {t("Trage fotografia ca s-o încadrezi; apropie sau depărtează două degete ca s-o mărești.")}
               </p>
             )}
             {item?.type === "video" && (
               <p className="text-xs text-[hsl(var(--muted-foreground))]">
-                Videoclipurile se publică întregi, fără decupare
-                {hasPhotos ? "; forma aleasă se aplică fotografiilor" : ""}.
+                {hasPhotos
+                  ? t("Videoclipurile se publică întregi, fără decupare; forma aleasă se aplică fotografiilor.")
+                  : t("Videoclipurile se publică întregi, fără decupare.")}
               </p>
             )}
 
@@ -294,7 +299,7 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
                   <button
                     type="button"
                     onClick={() => setCurrent(i)}
-                    aria-label={`${it.type === "video" ? "Videoclipul" : "Fotografia"} ${i + 1}`}
+                    aria-label={it.type === "video" ? t("Videoclipul {{number}}", { number: i + 1 }) : t("Fotografia {{number}}", { number: i + 1 })}
                     aria-current={i === current}
                     className={`block h-16 w-16 overflow-hidden rounded-md bg-neutral-800 ${
                       i === current ? "ring-2 ring-[hsl(var(--primary))] ring-offset-2" : "opacity-80"
@@ -316,7 +321,7 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
                     type="button"
                     onClick={() => remove(it.id)}
                     disabled={busy}
-                    aria-label={`Scoate ${it.type === "video" ? "videoclipul" : "fotografia"} ${i + 1}`}
+                    aria-label={it.type === "video" ? t("Scoate videoclipul {{number}}", { number: i + 1 }) : t("Scoate fotografia {{number}}", { number: i + 1 })}
                     className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-neutral-900 text-white shadow"
                   >
                     <svg
@@ -336,7 +341,7 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
                   type="button"
                   onClick={() => fileInput.current?.click()}
                   disabled={busy}
-                  aria-label="Adaugă alte fotografii sau videoclipuri"
+                  aria-label={t("Adaugă alte fotografii sau videoclipuri")}
                   className="flex h-16 w-16 flex-none items-center justify-center rounded-md border-2 border-dashed text-[hsl(var(--muted-foreground))]"
                 >
                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -348,14 +353,14 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
 
             {items.length > 1 && (
               <div className="flex items-center gap-2 text-sm">
-                <span className="text-[hsl(var(--muted-foreground))]">Ordinea:</span>
+                <span className="text-[hsl(var(--muted-foreground))]">{t("Ordinea:")}</span>
                 <button
                   type="button"
                   onClick={() => move(-1)}
                   disabled={current === 0 || busy}
                   className="btn-outline h-9 px-3 text-sm"
                 >
-                  ← Mută
+                  ← {t("Mută")}
                 </button>
                 <button
                   type="button"
@@ -363,7 +368,7 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
                   disabled={current === items.length - 1 || busy}
                   className="btn-outline h-9 px-3 text-sm"
                 >
-                  Mută →
+                  {t("Mută")} →
                 </button>
               </div>
             )}
@@ -391,8 +396,8 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
             >
               <p className="font-semibold">
                 {publishing.done < publishing.total
-                  ? `Se încarcă ${publishing.done + 1} din ${publishing.total}…`
-                  : "Se salvează pe profil…"}
+                  ? t("Se încarcă {{number}} din {{total}}…", { number: publishing.done + 1, total: publishing.total })
+                  : t("Se salvează pe profil…")}
               </p>
               <div className="h-2 w-full max-w-xs overflow-hidden rounded-full bg-[hsl(var(--muted))]">
                 <div
@@ -400,7 +405,7 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
                   style={{ width: `${((publishing.done + publishing.progress) / publishing.total) * 100}%` }}
                 />
               </div>
-              <p className="text-xs text-[hsl(var(--muted-foreground))]">Nu închide pagina până se termină.</p>
+              <p className="text-xs text-[hsl(var(--muted-foreground))]">{t("Nu închide pagina până se termină.")}</p>
             </div>
           )}
 
@@ -412,17 +417,17 @@ const NewPostEditor = ({ files, room, onCancel, onPublish }) => {
                 className="w-full max-w-xs rounded-xl bg-white p-5 text-center shadow-xl"
               >
                 <h3 id="discard-title" className="font-semibold">
-                  Renunți la postare?
+                  {t("Renunți la postare?")}
                 </h3>
                 <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">
-                  Fotografiile și încadrările alese se pierd.
+                  {t("Fotografiile și încadrările alese se pierd.")}
                 </p>
                 <div className="mt-4 grid gap-2">
                   <button type="button" onClick={onCancel} className="btn-primary h-11">
-                    Renunță
+                    {t("Renunță")}
                   </button>
                   <button type="button" onClick={() => setConfirmCancel(false)} className="btn-outline h-11">
-                    Continuă editarea
+                    {t("Continuă editarea")}
                   </button>
                 </div>
               </div>

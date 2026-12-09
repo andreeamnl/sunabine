@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import Cropper from "react-easy-crop"
 import Overlay from "./Overlay"
 import { cropToJpeg } from "../utils/crop"
@@ -7,7 +8,8 @@ import { uploadToCloudinary, UploadError } from "../utils/upload"
 // Choosing a profile picture or banner, Instagram-style: pick a photo from the
 // phone, frame it in the shape it will have on the profile (a circle for the
 // profile picture), then it's uploaded. onUploaded gets the photo's address.
-const PhotoPicker = ({ label = "Alege o poză", title, aspect = 1, round = false, onUploaded }) => {
+const PhotoPicker = ({ label, title, aspect = 1, round = false, onUploaded }) => {
+  const { t } = useTranslation()
   const [src, setSrc] = useState(null)
   const [crop, setCrop] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1)
@@ -27,7 +29,7 @@ const PhotoPicker = ({ label = "Alege o poză", title, aspect = 1, round = false
     event.target.value = ""
     if (!file) return
     if (!file.type.startsWith("image/")) {
-      setError("Alege o fotografie.")
+      setError(t("Alege o fotografie."))
       return
     }
     setError("")
@@ -47,7 +49,7 @@ const PhotoPicker = ({ label = "Alege o poză", title, aspect = 1, round = false
       close()
     } catch (err) {
       console.error("Photo upload failed:", err)
-      setError(err instanceof UploadError ? err.message : "Fotografia nu poate fi deschisă. Încearcă una JPG sau PNG.")
+      setError(err instanceof UploadError ? err.message : t("Fotografia nu poate fi deschisă. Încearcă una JPG sau PNG."))
     } finally {
       setProgress(null)
     }
@@ -65,7 +67,7 @@ const PhotoPicker = ({ label = "Alege o poză", title, aspect = 1, round = false
   return (
     <>
       <button type="button" onClick={() => fileInput.current?.click()} className="btn-secondary">
-        {label}
+        {label ?? t("Alege o poză")}
       </button>
       <input ref={fileInput} type="file" accept="image/*" onChange={onFile} className="hidden" />
       {error && !src && <p className="mt-2 text-sm text-red-600">{error}</p>}
@@ -86,7 +88,7 @@ const PhotoPicker = ({ label = "Alege o poză", title, aspect = 1, round = false
                   disabled={busy}
                   className="link-plain h-11 px-3 text-sm disabled:opacity-40"
                 >
-                  Anulează
+                  {t("Anulează")}
                 </button>
                 <h2 className="text-base font-semibold">{title}</h2>
                 <button
@@ -95,7 +97,7 @@ const PhotoPicker = ({ label = "Alege o poză", title, aspect = 1, round = false
                   disabled={!area || busy}
                   className="link-plain h-11 px-3 text-sm font-semibold text-[hsl(var(--primary))] disabled:opacity-40"
                 >
-                  Gata
+                  {t("Gata")}
                 </button>
               </header>
               {/* The preview has the photo's final shape and the photo fills it */}
@@ -121,7 +123,7 @@ const PhotoPicker = ({ label = "Alege o poză", title, aspect = 1, round = false
               </div>
               <div className="space-y-3 p-4">
                 <label className="flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]">
-                  Mărire
+                  {t("Mărire")}
                   <input
                     type="range"
                     min={1}
@@ -132,7 +134,7 @@ const PhotoPicker = ({ label = "Alege o poză", title, aspect = 1, round = false
                     className="flex-1 accent-[hsl(var(--primary))]"
                   />
                 </label>
-                <p className="text-xs text-[hsl(var(--muted-foreground))]">Trage fotografia ca s-o încadrezi.</p>
+                <p className="text-xs text-[hsl(var(--muted-foreground))]">{t("Trage fotografia ca s-o încadrezi.")}</p>
                 {error && (
                   <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
                     {error}
@@ -144,7 +146,7 @@ const PhotoPicker = ({ label = "Alege o poză", title, aspect = 1, round = false
                   className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/90"
                   role="status"
                 >
-                  <p className="font-semibold">Se încarcă…</p>
+                  <p className="font-semibold">{t("Se încarcă…")}</p>
                   <div className="h-2 w-48 overflow-hidden rounded-full bg-[hsl(var(--muted))]">
                     <div
                       className="h-full rounded-full bg-[hsl(var(--primary))]"

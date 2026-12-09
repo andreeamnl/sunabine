@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import Overlay from "./Overlay"
 import PerformerImage from "./PerformerImage"
 import { IMAGE_WIDTHS, optimizedImage, playableVideo } from "../utils/images"
@@ -14,6 +15,7 @@ const HOLD_MS = 200
 const LEFT_ZONE = 0.3 // share of the width that goes back when tapped
 
 const StoryViewer = ({ media, startIndex = 0, name, avatar, onClose }) => {
+  const { t } = useTranslation()
   const [index, setIndex] = useState(startIndex)
   const [progress, setProgress] = useState(0)
   const [ready, setReady] = useState(false)
@@ -182,14 +184,14 @@ const StoryViewer = ({ media, startIndex = 0, name, avatar, onClose }) => {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Fotografii și videoclipuri: ${name}`}
+        aria-label={t("Fotografii și videoclipuri: {{name}}", { name })}
         className="fixed inset-0 z-[100] flex items-center justify-center bg-black sm:bg-neutral-950/95"
       >
         <button
           type="button"
           onClick={prev}
           disabled={index === 0}
-          aria-label="Înapoi"
+          aria-label={t("Înapoi")}
           className="absolute left-6 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow transition hover:bg-white disabled:opacity-0 sm:flex"
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -239,7 +241,7 @@ const StoryViewer = ({ media, startIndex = 0, name, avatar, onClose }) => {
                 <img
                   key={index}
                   src={photoUrl}
-                  alt={`Fotografia ${index + 1} din ${count}`}
+                  alt={t("Fotografia {{number}} din {{total}}", { number: index + 1, total: count })}
                   draggable={false}
                   onLoad={() => setReady(true)}
                   onError={() => setReady(true)}
@@ -259,7 +261,7 @@ const StoryViewer = ({ media, startIndex = 0, name, avatar, onClose }) => {
             <button
               type="button"
               onClick={startVideo}
-              aria-label="Pornește videoclipul"
+              aria-label={t("Pornește videoclipul")}
               className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white"
             >
               <svg className="ml-1 h-8 w-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -299,7 +301,7 @@ const StoryViewer = ({ media, startIndex = 0, name, avatar, onClose }) => {
                   <button
                     type="button"
                     onClick={toggleSound}
-                    aria-label={muted ? "Pornește sunetul" : "Oprește sunetul"}
+                    aria-label={muted ? t("Pornește sunetul") : t("Oprește sunetul")}
                     className="flex h-11 w-11 items-center justify-center text-white"
                   >
                     {muted ? (
@@ -327,7 +329,7 @@ const StoryViewer = ({ media, startIndex = 0, name, avatar, onClose }) => {
                   ref={closeButton}
                   type="button"
                   onClick={onClose}
-                  aria-label="Închide"
+                  aria-label={t("Închide")}
                   className="flex h-11 w-11 items-center justify-center text-white"
                 >
                   <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -342,7 +344,7 @@ const StoryViewer = ({ media, startIndex = 0, name, avatar, onClose }) => {
         <button
           type="button"
           onClick={next}
-          aria-label={index < count - 1 ? "Înainte" : "Închide"}
+          aria-label={index < count - 1 ? t("Înainte") : t("Închide")}
           className="absolute right-6 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow transition hover:bg-white sm:flex"
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">

@@ -1,3 +1,5 @@
+import i18n from "../i18n"
+
 // Availability items are stored either as "YYYY-MM-DD" strings (older data)
 // or as { date: "YYYY-MM-DD", timeSlots: [...] }.
 
@@ -14,12 +16,6 @@ export const upcomingDates = (availability = []) =>
 
 export const countUpcomingDates = (availability) => upcomingDates(availability).length
 
-// Romanian count of free dates: "Nicio dată liberă", "1 dată liberă",
-// "5 date libere", "20 de date libere" (Romanian adds "de" from 20 upwards,
-// except for numbers ending in 01–19)
-export function formatFreeDates(count) {
-  if (count === 0) return "Nicio dată liberă"
-  if (count === 1) return "1 dată liberă"
-  const lastTwoDigits = count % 100
-  return lastTwoDigits >= 1 && lastTwoDigits <= 19 ? `${count} date libere` : `${count} de date libere`
-}
+// Count of free dates in the current language: "Nicio dată liberă",
+// "1 dată liberă", "5 date libere", "20 de date libere" (forms in i18n/ro.js)
+export const formatFreeDates = (count) => i18n.t("count.freeDates", { count })

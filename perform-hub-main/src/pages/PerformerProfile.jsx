@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { usePerformerStore } from "../store/performerStore"
 import { useAuthStore } from "../store/authStore"
 import MediaGrid from "../components/MediaGrid"
@@ -14,17 +15,18 @@ import { useStoryViewer } from "../hooks/useStoryViewer"
 import { usePageMeta } from "../hooks/usePageMeta"
 import { SITE_URL } from "../config/site"
 import { profilePath } from "../utils/paths"
+import { locale } from "../i18n"
 
 // "18:00" → "18:00"; times are shown in 24-hour format, as usual in Moldova
 const formatSlot = (slot) => `${slot.start}–${slot.end}`
 
-// "2026-12-06" → "Duminică, 6 decembrie" (only the first letter capitalized:
-// Romanian month names are lowercase)
+// "2026-12-06" → "Duminică, 6 decembrie" / "Воскресенье, 6 декабря" (only the
+// first letter capitalized: month names are lowercase in both languages)
 const formatDay = (isoDate) => {
-  const text = new Intl.DateTimeFormat("ro-RO", { weekday: "long", day: "numeric", month: "long" }).format(
+  const text = new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long" }).format(
     new Date(`${isoDate}T12:00:00`),
   )
-  return text.charAt(0).toLocaleUpperCase("ro") + text.slice(1)
+  return text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1)
 }
 
 // Upcoming availability as [{ date, timeSlots }], oldest first. Older data
@@ -36,6 +38,7 @@ const upcomingAvailability = (availability = []) =>
     .sort((a, b) => a.date.localeCompare(b.date))
 
 const PerformerProfile = () => {
+  const { t } = useTranslation()
   const { id } = useParams()
   const { currentPerformer, fetchPerformerById, isLoading, error } = usePerformerStore()
   const { isAuthenticated } = useAuthStore()
@@ -55,7 +58,7 @@ const PerformerProfile = () => {
             .join(" – "),
           description:
             shown.bio ||
-            `Rezervă ${shown.name} pentru evenimentul tău: vezi zilele libere și trimite o cerere pe SunăBine.`,
+            t("Rezervă {{name}} pentru evenimentul tău: vezi zilele libere și trimite o cerere pe SunăBine.", { name: shown.name }),
           path: profilePath(id),
           structuredData: {
             "@context": "https://schema.org",
@@ -71,8 +74,8 @@ const PerformerProfile = () => {
           },
         }
       : error
-        ? { title: "Artistul nu a fost găsit", noindex: true }
-        : { title: "Artist", path: profilePath(id) },
+        ? { title: t("Artistul nu a fost găsit"), noindex: true }
+        : { title: t("Artist"), path: profilePath(id) },
   )
 
   useEffect(() => {
@@ -116,12 +119,12 @@ const PerformerProfile = () => {
   if (!currentPerformer) {
     return (
       <div className="page-container py-20 text-center">
-        <h1 className="text-2xl font-bold">Artistul nu a fost găsit</h1>
+        <h1 className="text-2xl font-bold">{t("Artistul nu a fost găsit")}</h1>
         <p className="mt-2 text-[hsl(var(--muted-foreground))]">
-          Profilul pe care îl cauți nu există sau a fost șters.
+          {t("Profilul pe care îl cauți nu există sau a fost șters.")}
         </p>
         <Link to="/browse" className="btn-primary btn-lg mt-6">
-          Vezi toți artiștii
+          {t("Vezi toți artiștii")}
         </Link>
       </div>
     )
@@ -149,7 +152,7 @@ const PerformerProfile = () => {
           <button
             type="button"
             onClick={() => story.open(0)}
-            aria-label={`Vezi fotografiile și videoclipurile lui ${performer.name}`}
+            aria-label={t("Vezi fotografiile și videoclipurile lui {{name}}", { name: performer.name })}
             className="relative z-10 -mt-12 h-24 w-24 flex-none rounded-full bg-gradient-to-tr from-amber-400 via-[hsl(var(--primary))] to-fuchsia-600 p-[3px] shadow-md transition-transform hover:scale-[1.03] active:scale-95 sm:-mt-14 sm:h-28 sm:w-28"
           >
             <span className="block h-full w-full overflow-hidden rounded-full border-[3px] border-white bg-white">
@@ -173,7 +176,7 @@ const PerformerProfile = () => {
           </div>
         </div>
         <div className="sm:ml-auto sm:pb-1">
-          <ShareButton title={`${performer.name} pe SunăBine`} url={`${SITE_URL}${profilePath(id)}`} />
+          <ShareButton title={t("{{name}} pe SunăBine", { name: performer.name })} url={`${SITE_URL}${profilePath(id)}`} />
         </div>
       </div>
 
@@ -182,14 +185,14 @@ const PerformerProfile = () => {
         <div className="space-y-10 lg:col-span-2">
           {performer.bio && (
             <section>
-              <h2 className={sectionTitle}>Despre</h2>
+              <h2 className={sectionTitle}>{t("Despre")}</h2>
               <p className="mt-3 whitespace-pre-line leading-relaxed">{performer.bio}</p>
             </section>
           )}
 
           {hasMedia && (
             <section>
-              <h2 className={sectionTitle}>Foto și video</h2>
+              <h2 className={sectionTitle}>{t("Foto și video")}</h2>
               <div className="mt-4">
                 <MediaGrid media={performer.media} onOpen={story.open} />
               </div>
@@ -197,32 +200,32 @@ const PerformerProfile = () => {
           )}
 
           <section>
-            <h2 className={sectionTitle}>Detalii</h2>
+            <h2 className={sectionTitle}>{t("Detalii")}</h2>
             {/* Label column as wide as the longest label, so labels and values never touch */}
             <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-3">
               {performer.genre && (
                 <>
-                  <dt className="text-[hsl(var(--muted-foreground))]">Gen</dt>
+                  <dt className="text-[hsl(var(--muted-foreground))]">{t("Gen")}</dt>
                   <dd className="font-medium">{genreLabel(performer.genre)}</dd>
                 </>
               )}
               {performer.location && (
                 <>
-                  <dt className="text-[hsl(var(--muted-foreground))]">Locație</dt>
+                  <dt className="text-[hsl(var(--muted-foreground))]">{t("Locație")}</dt>
                   <dd className="font-medium">{formatLocation(performer.location)}</dd>
                 </>
               )}
-              <dt className="text-[hsl(var(--muted-foreground))]">Tip spectacol</dt>
+              <dt className="text-[hsl(var(--muted-foreground))]">{t("Tip spectacol")}</dt>
               <dd className="font-medium">
                 {!performer.performanceType || performer.performanceType === "Live Music"
-                  ? "Muzică live"
+                  ? t("Muzică live")
                   : performer.performanceType}
               </dd>
               {/* Shown only when set above the default of 1, which nobody can edit yet */}
               {performer.groupSize > 1 && (
                 <>
-                  <dt className="text-[hsl(var(--muted-foreground))]">Membri</dt>
-                  <dd className="font-medium">{performer.groupSize} membri</dd>
+                  <dt className="text-[hsl(var(--muted-foreground))]">{t("Membri")}</dt>
+                  <dd className="font-medium">{t("count.members", { count: performer.groupSize })}</dd>
                 </>
               )}
             </dl>
@@ -232,23 +235,23 @@ const PerformerProfile = () => {
         {/* Booking box: stays in view while scrolling on large screens */}
         <aside className="lg:col-span-1">
           <div className="rounded-[var(--radius)] border bg-[hsl(var(--card))] p-5 shadow-sm lg:sticky lg:top-24">
-            <h2 className={sectionTitle}>Rezervă</h2>
+            <h2 className={sectionTitle}>{t("Rezervă")}</h2>
 
             {dates.length === 0 ? (
               <div className="mt-3">
-                <p className="font-medium">Nicio dată liberă momentan</p>
+                <p className="font-medium">{t("Nicio dată liberă momentan")}</p>
                 <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">
-                  {performer.name} nu are încă date publicate. Revino în curând sau descoperă alți artiști.
+                  {t("{{name}} nu are încă date publicate. Revino în curând sau descoperă alți artiști.", { name: performer.name })}
                 </p>
                 <Link to="/browse" className="btn-outline mt-4 h-11 w-full">
-                  Vezi alți artiști
+                  {t("Vezi alți artiști")}
                 </Link>
               </div>
             ) : (
               <>
                 <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">{formatFreeDates(dates.length)}</p>
 
-                <h3 className="mt-5 text-sm font-semibold">1. Alege data</h3>
+                <h3 className="mt-5 text-sm font-semibold">{t("1. Alege data")}</h3>
                 <div className="mt-2 flex max-h-64 flex-col gap-2 overflow-y-auto pr-1">
                   {dates.map((day) => (
                     <button
@@ -269,7 +272,7 @@ const PerformerProfile = () => {
 
                 {selectedDay && (
                   <>
-                    <h3 className="mt-5 text-sm font-semibold">2. Alege ora</h3>
+                    <h3 className="mt-5 text-sm font-semibold">{t("2. Alege ora")}</h3>
                     {needsSlot ? (
                       <div className="mt-2 flex flex-wrap gap-2">
                         {selectedDay.timeSlots.map((slot) => (
@@ -289,24 +292,23 @@ const PerformerProfile = () => {
                         ))}
                       </div>
                     ) : (
-                      <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">Disponibil toată ziua</p>
+                      <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">{t("Disponibil toată ziua")}</p>
                     )}
                   </>
                 )}
 
                 {showLoginPrompt ? (
                   <div className="mt-5 rounded-md bg-[hsl(var(--muted))] p-4">
-                    <p className="font-medium">Autentifică-te pentru a rezerva</p>
+                    <p className="font-medium">{t("Autentifică-te pentru a rezerva")}</p>
                     <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">
-                      Ai nevoie de un cont pentru a trimite o cerere. Datele de contact ale artistului apar după ce
-                      rezervarea este confirmată.
+                      {t("Ai nevoie de un cont pentru a trimite o cerere. Datele de contact ale artistului apar după ce rezervarea este confirmată.")}
                     </p>
                     <div className="mt-4 flex flex-wrap items-center gap-3">
                       <Link to="/login" className="btn-primary h-11">
-                        Autentificare
+                        {t("Autentificare")}
                       </Link>
                       <Link to="/register" className="text-sm font-medium">
-                        Creează un cont
+                        {t("Creează un cont")}
                       </Link>
                     </div>
                   </div>
@@ -317,11 +319,11 @@ const PerformerProfile = () => {
                     disabled={!canRequest}
                     className="btn-primary btn-lg mt-5 w-full"
                   >
-                    {canRequest ? "Trimite o cerere" : selectedDay ? "Alege o oră" : "Alege o dată"}
+                    {canRequest ? t("Trimite o cerere") : selectedDay ? t("Alege o oră") : t("Alege o dată")}
                   </button>
                 )}
                 <p className="mt-3 text-center text-xs text-[hsl(var(--muted-foreground))]">
-                  Nu plătești nimic acum. Artistul confirmă sau refuză cererea.
+                  {t("Nu plătești nimic acum. Artistul confirmă sau refuză cererea.")}
                 </p>
               </>
             )}
@@ -338,7 +340,7 @@ const PerformerProfile = () => {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={`Cerere de rezervare pentru ${performer.name}`}
+            aria-label={t("Cerere de rezervare pentru {{name}}", { name: performer.name })}
             className="w-full max-w-2xl rounded-[var(--radius)] bg-white p-5 shadow-xl sm:p-6"
           >
             <BookingForm

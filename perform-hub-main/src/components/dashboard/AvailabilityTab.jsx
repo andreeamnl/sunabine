@@ -1,11 +1,13 @@
+import { useTranslation } from "react-i18next"
 import Calendar from "../Calendar"
 import TimeSlotSelector from "../TimeSlotSelector"
 import SaveButton from "./SaveButton"
+import { locale } from "../../i18n"
 
-// "2026-12-06" → "dum., 6 dec."
+// "2026-12-06" → "dum., 6 dec." / "вс, 6 дек."
 const formatDay = (dateString) =>
   dateString
-    ? new Date(`${dateString}T12:00:00`).toLocaleDateString("ro-RO", { weekday: "short", month: "short", day: "numeric" })
+    ? new Date(`${dateString}T12:00:00`).toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric" })
     : ""
 
 const StepTitle = ({ number, children }) => (
@@ -35,6 +37,7 @@ const CalendarIcon = () => (
 // selected day, review the list, then save. The data being edited comes from
 // useAvailabilityEditor (kept by the dashboard).
 const AvailabilityTab = ({ editor, onSave, saving }) => {
+  const { t } = useTranslation()
   const { availabilityData, selectedDate, selectedTimeSlots, handleDateClick, handleTimeSlotChange, handleRemoveDate, editDate } =
     editor
 
@@ -43,9 +46,9 @@ const AvailabilityTab = ({ editor, onSave, saving }) => {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
         <div>
           <h2 className="text-2xl font-semibold mb-2 bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] bg-clip-text text-transparent">
-            Setează-ți disponibilitatea
+            {t("Setează-ți disponibilitatea")}
           </h2>
-          <p className="text-[hsl(var(--muted-foreground))]">Alege zilele și orele în care ești disponibil</p>
+          <p className="text-[hsl(var(--muted-foreground))]">{t("Alege zilele și orele în care ești disponibil")}</p>
         </div>
         <div className="mt-4 md:mt-0">
           <SaveButton onClick={onSave} saving={saving} />
@@ -54,17 +57,17 @@ const AvailabilityTab = ({ editor, onSave, saving }) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div className="card p-6 hover-lift">
-          <StepTitle number={1}>Alege zilele</StepTitle>
+          <StepTitle number={1}>{t("Alege zilele")}</StepTitle>
           <Calendar availableDates={availabilityData} selectedDate={selectedDate} onDateClick={handleDateClick} selectionMode="edit" />
         </div>
 
         <div>
-          <StepTitle number={2}>Stabilește orele</StepTitle>
+          <StepTitle number={2}>{t("Stabilește orele")}</StepTitle>
           {selectedDate ? (
             <div className="card p-6 hover-lift">
               <div className="mb-4 flex items-center">
                 <div className="w-3 h-3 rounded-full bg-[hsl(var(--primary))] mr-2"></div>
-                <span className="font-medium">Ziua aleasă:</span>
+                <span className="font-medium">{t("Ziua aleasă:")}</span>
                 <span className="ml-2 text-[hsl(var(--muted-foreground))]">{formatDay(selectedDate)}</span>
               </div>
               <TimeSlotSelector selectedTimeSlots={selectedTimeSlots} onChange={handleTimeSlotChange} />
@@ -87,14 +90,14 @@ const AvailabilityTab = ({ editor, onSave, saving }) => {
                   />
                 </svg>
               </div>
-              <p className="text-[hsl(var(--muted-foreground))]">Alege o zi din calendar ca să adaugi ore.</p>
+              <p className="text-[hsl(var(--muted-foreground))]">{t("Alege o zi din calendar ca să adaugi ore.")}</p>
             </div>
           )}
         </div>
       </div>
 
       <div className="mt-10">
-        <StepTitle number={3}>Zilele tale libere</StepTitle>
+        <StepTitle number={3}>{t("Zilele tale libere")}</StepTitle>
         {availabilityData.length > 0 ? (
           <div className="card divide-y">
             {availabilityData.map((item) => (
@@ -113,7 +116,7 @@ const AvailabilityTab = ({ editor, onSave, saving }) => {
                   </div>
                   {item.timeSlots && item.timeSlots.length > 0 ? (
                     <div className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
-                      <span className="font-medium text-[hsl(var(--foreground))]">Intervale:</span>
+                      <span className="font-medium text-[hsl(var(--foreground))]">{t("Intervale:")}</span>
                       <div className="flex flex-wrap gap-2 mt-1">
                         {item.timeSlots.map((slot, index) => (
                           <span key={index} className="badge bg-[hsl(var(--secondary))] bg-opacity-20 text-[#ffffff]">
@@ -123,14 +126,14 @@ const AvailabilityTab = ({ editor, onSave, saving }) => {
                       </div>
                     </div>
                   ) : (
-                    <div className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">Fără intervale (liber toată ziua)</div>
+                    <div className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">{t("Fără intervale (liber toată ziua)")}</div>
                   )}
                 </div>
                 <button
                   onClick={() => editDate(item)}
                   className="mt-3 sm:mt-0 text-sm text-[hsl(var(--primary))] hover:text-[hsl(var(--primary-dark))] transition-colors"
                 >
-                  Modifică orele
+                  {t("Modifică orele")}
                 </button>
               </div>
             ))}
@@ -139,7 +142,7 @@ const AvailabilityTab = ({ editor, onSave, saving }) => {
           <div className="card p-8 text-center">
             <CalendarIcon />
             <p className="text-[hsl(var(--muted-foreground))] mb-4">
-              Nicio zi aleasă. Apasă în calendar pe zilele în care ești disponibil.
+              {t("Nicio zi aleasă. Apasă în calendar pe zilele în care ești disponibil.")}
             </p>
           </div>
         )}

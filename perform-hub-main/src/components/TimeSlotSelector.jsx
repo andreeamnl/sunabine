@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 // Lets a performer add and remove time slots for one day. Times are in
 // 24-hour format ("18:00"), every half hour.
@@ -8,6 +9,7 @@ const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => {
 })
 
 const TimeSlotSelector = ({ selectedTimeSlots = [], onChange }) => {
+  const { t } = useTranslation()
   const [startTime, setStartTime] = useState("18:00")
   const [endTime, setEndTime] = useState("22:00")
   // Shown under the fields instead of a browser pop-up
@@ -15,7 +17,7 @@ const TimeSlotSelector = ({ selectedTimeSlots = [], onChange }) => {
 
   const handleAddTimeSlot = () => {
     if (startTime >= endTime) {
-      setProblem("Ora de sfârșit trebuie să fie după ora de început.")
+      setProblem(t("Ora de sfârșit trebuie să fie după ora de început."))
       return
     }
 
@@ -26,7 +28,7 @@ const TimeSlotSelector = ({ selectedTimeSlots = [], onChange }) => {
         (startTime <= slot.start && endTime >= slot.end),
     )
     if (overlaps) {
-      setProblem("Intervalul se suprapune cu unul deja adăugat.")
+      setProblem(t("Intervalul se suprapune cu unul deja adăugat."))
       return
     }
 
@@ -43,7 +45,7 @@ const TimeSlotSelector = ({ selectedTimeSlots = [], onChange }) => {
       <div className="mb-2 flex flex-col gap-4 sm:flex-row">
         <div className="flex-1">
           <label htmlFor="start-time" className="mb-2 block text-sm font-medium text-[hsl(var(--foreground))]">
-            De la
+            {t("De la")}
           </label>
           <select id="start-time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="input">
             {TIME_OPTIONS.map((time) => (
@@ -55,7 +57,7 @@ const TimeSlotSelector = ({ selectedTimeSlots = [], onChange }) => {
         </div>
         <div className="flex-1">
           <label htmlFor="end-time" className="mb-2 block text-sm font-medium text-[hsl(var(--foreground))]">
-            Până la
+            {t("Până la")}
           </label>
           <select id="end-time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="input">
             {TIME_OPTIONS.map((time) => (
@@ -67,7 +69,7 @@ const TimeSlotSelector = ({ selectedTimeSlots = [], onChange }) => {
         </div>
         <div className="flex items-end">
           <button type="button" onClick={handleAddTimeSlot} className="btn-primary h-11">
-            Adaugă intervalul
+            {t("Adaugă intervalul")}
           </button>
         </div>
       </div>
@@ -80,7 +82,7 @@ const TimeSlotSelector = ({ selectedTimeSlots = [], onChange }) => {
 
       {selectedTimeSlots.length > 0 && (
         <div className="mt-6">
-          <h4 className="mb-3 text-sm font-medium text-[hsl(var(--foreground))]">Intervale adăugate</h4>
+          <h4 className="mb-3 text-sm font-medium text-[hsl(var(--foreground))]">{t("Intervale adăugate")}</h4>
           <ul className="space-y-3">
             {selectedTimeSlots.map((slot, index) => (
               <li
@@ -94,7 +96,7 @@ const TimeSlotSelector = ({ selectedTimeSlots = [], onChange }) => {
                   type="button"
                   onClick={() => handleRemoveTimeSlot(index)}
                   className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[hsl(var(--muted-foreground))] transition-colors hover:bg-[hsl(var(--background))] hover:text-red-500"
-                  aria-label={`Șterge intervalul ${slot.start}–${slot.end}`}
+                  aria-label={t("Șterge intervalul {{start}}–{{end}}", { start: slot.start, end: slot.end })}
                 >
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

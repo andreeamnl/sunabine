@@ -1,43 +1,49 @@
 import { useEffect, useRef, useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 import { Link, useNavigate } from "react-router-dom"
 import { useNotificationStore } from "../store/notificationStore"
+import i18n, { locale, tKey } from "../i18n"
 
-// "20 decembrie"
+// "20 decembrie" / "20 декабря"
 const day = (isoDate) =>
-  new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "long", timeZone: "UTC" }).format(
+  new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long", timeZone: "UTC" }).format(
     new Date(`${isoDate}T12:00:00Z`),
   )
 
-// "acum 5 minute", "ieri", "3 dec."
-const relative = new Intl.RelativeTimeFormat("ro", { numeric: "auto" })
+// "acum 5 minute", "ieri", "3 dec." (and the same in Russian)
 function timeAgo(iso) {
+  const relative = new Intl.RelativeTimeFormat(locale(), { numeric: "auto" })
   const seconds = (Date.now() - new Date(iso).getTime()) / 1000
-  if (seconds < 60) return "chiar acum"
+  if (seconds < 60) return i18n.t("chiar acum")
   if (seconds < 3600) return relative.format(-Math.round(seconds / 60), "minute")
   if (seconds < 86400) return relative.format(-Math.round(seconds / 3600), "hour")
   if (seconds < 7 * 86400) return relative.format(-Math.round(seconds / 86400), "day")
-  return new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "short" }).format(new Date(iso))
+  return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short" }).format(new Date(iso))
 }
 
-// One line about what happened, from the reader's side
+// One line about what happened, from the reader's side. Names are passed as
+// elements (<client/>, <performer/>), never mixed into the translated text.
 function describe({ type, booking }) {
-  if (!booking) return "O rezervare a fost actualizată"
-  const when = day(booking.date)
-  const client = <strong>{booking.clientName}</strong>
-  const performer = <strong>{booking.performerName || "Artistul"}</strong>
+  if (!booking) return i18n.t("O rezervare a fost actualizată")
+  const values = { when: day(booking.date) }
+  const components = {
+    client: <strong>{booking.clientName}</strong>,
+    performer: <strong>{booking.performerName || i18n.t("Artistul")}</strong>,
+  }
+  const line = (key) => <Trans i18nKey={key} values={values} components={components} />
   switch (type) {
     case "requested":
-      return <>Cerere nouă de la {client} pentru {when}</>
+      return line(tKey("Cerere nouă de la <client/> pentru {{when}}"))
     case "canceledByClient":
-      return <>{client} a anulat rezervarea din {when}</>
+      return line(tKey("<client/> a anulat rezervarea din {{when}}"))
     case "confirmed":
-      return <>{performer} a confirmat rezervarea din {when}</>
+      return line(tKey("<performer/> a confirmat rezervarea din {{when}}"))
     case "rejected":
-      return <>{performer} nu poate accepta cererea pentru {when}</>
+      return line(tKey("<performer/> nu poate accepta cererea pentru {{when}}"))
     case "canceledByPerformer":
-      return <>{performer} a anulat rezervarea din {when}</>
+      return line(tKey("<performer/> a anulat rezervarea din {{when}}"))
     default:
-      return <>Rezervarea din {when} a fost actualizată</>
+      return line(tKey("Rezervarea din {{when}} a fost actualizată"))
   }
 }
 
@@ -45,6 +51,7 @@ function describe({ type, booking }) {
 // shows the latest ones and marks them read; each leads to the dashboard.
 // On phones the list opens across the whole width under the header.
 const NotificationBell = () => {
+  const { t } = useTranslation()
   const { unread, items, loaded, loading, fetchList, markAllRead } = useNotificationStore()
   const [open, setOpen] = useState(false)
   const wrapper = useRef(null)
@@ -80,7 +87,7 @@ const NotificationBell = () => {
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        aria-label={unread === 0 ? "Notificări" : unread === 1 ? "Notificări: 1 nouă" : `Notificări: ${unread} noi`}
+        aria-label={t("count.unreadNotifications", { count: unread })}
         className="relative flex h-11 w-11 items-center justify-center rounded-full text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--muted))]"
       >
         <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -101,17 +108,17 @@ const NotificationBell = () => {
       {open && (
         <div
           role="dialog"
-          aria-label="Notificări"
+          aria-label={t("Notificări")}
           className="absolute inset-x-4 top-full z-50 mt-2 overflow-hidden rounded-xl border bg-white shadow-xl md:inset-x-auto md:right-0 md:w-[22rem]"
         >
           <div className="border-b px-4 py-3">
-            <h2 className="font-semibold">Notificări</h2>
+            <h2 className="font-semibold">{t("Notificări")}</h2>
           </div>
           {loading && !loaded ? (
-            <p className="px-4 py-8 text-center text-sm text-[hsl(var(--muted-foreground))]">Se încarcă…</p>
+            <p className="px-4 py-8 text-center text-sm text-[hsl(var(--muted-foreground))]">{t("Se încarcă…")}</p>
           ) : items.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-[hsl(var(--muted-foreground))]">
-              Nimic nou deocamdată. Aici apar cererile de rezervare și răspunsurile la ele.
+              {t("Nimic nou deocamdată. Aici apar cererile de rezervare și răspunsurile la ele.")}
             </p>
           ) : (
             <ul className="max-h-[60vh] divide-y overflow-y-auto">
@@ -124,7 +131,7 @@ const NotificationBell = () => {
                   >
                     <span
                       className={`mt-1.5 h-2 w-2 flex-none rounded-full ${item.read ? "" : "bg-[hsl(var(--primary))]"}`}
-                      aria-label={item.read ? undefined : "nouă"}
+                      aria-label={item.read ? undefined : t("nouă")}
                     />
                     <span>
                       <span className="block text-sm leading-snug">{describe(item)}</span>
@@ -142,7 +149,7 @@ const NotificationBell = () => {
             onClick={() => setOpen(false)}
             className="block border-t px-4 py-3 text-center text-sm font-medium"
           >
-            Vezi toate rezervările
+            {t("Vezi toate rezervările")}
           </Link>
         </div>
       )}

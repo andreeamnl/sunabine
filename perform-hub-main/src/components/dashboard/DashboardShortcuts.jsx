@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 // The cards under the banner: free dates and photos (artists only) and
 // bookings, each opening its tab
 const Arrow = () => (
@@ -6,7 +8,9 @@ const Arrow = () => (
   </svg>
 )
 
-const DashboardShortcuts = ({ isPerformer, freeDates, mediaCount, onOpen }) => (
+const DashboardShortcuts = ({ isPerformer, freeDates, mediaCount, onOpen }) => {
+  const { t } = useTranslation()
+  return (
   <div
     className={`grid grid-cols-1 md:grid-cols-${isPerformer ? "4" : "3"} gap-6 mb-10 transition-all duration-700 delay-100 transform translate-y-0 opacity-100`}
   >
@@ -24,7 +28,7 @@ const DashboardShortcuts = ({ isPerformer, freeDates, mediaCount, onOpen }) => (
             </svg>
           </div>
           <div className="ml-4">
-            <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Date libere</h3>
+            <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Date libere")}</h3>
             <p className="text-2xl font-bold">{freeDates}</p>
           </div>
         </div>
@@ -32,7 +36,7 @@ const DashboardShortcuts = ({ isPerformer, freeDates, mediaCount, onOpen }) => (
           onClick={() => onOpen("availability")}
           className="mt-4 text-sm text-[hsl(var(--primary))] hover:text-[hsl(var(--primary-dark))] flex items-center"
         >
-          Gestionează disponibilitatea
+          {t("Gestionează disponibilitatea")}
           <Arrow />
         </button>
       </div>
@@ -52,7 +56,7 @@ const DashboardShortcuts = ({ isPerformer, freeDates, mediaCount, onOpen }) => (
             </svg>
           </div>
           <div className="ml-4">
-            <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Foto și video</h3>
+            <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Foto și video")}</h3>
             <p className="text-2xl font-bold">{mediaCount}</p>
           </div>
         </div>
@@ -60,7 +64,7 @@ const DashboardShortcuts = ({ isPerformer, freeDates, mediaCount, onOpen }) => (
           onClick={() => onOpen("media")}
           className="mt-4 text-sm text-[hsl(var(--accent))] hover:text-[hsl(var(--accent-dark))] flex items-center"
         >
-          Gestionează foto și video
+          {t("Gestionează foto și video")}
           <Arrow />
         </button>
       </div>
@@ -79,16 +83,17 @@ const DashboardShortcuts = ({ isPerformer, freeDates, mediaCount, onOpen }) => (
           </svg>
         </div>
         <div className="ml-4">
-          <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Rezervări</h3>
-          <p className="text-2xl font-bold">Vezi</p>
+          <h3 className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Rezervări")}</h3>
+          <p className="text-2xl font-bold">{t("Vezi")}</p>
         </div>
       </div>
       <button onClick={() => onOpen("bookings")} className="mt-4 text-sm text-green-600 hover:text-green-700 flex items-center">
-        Vezi rezervările
+        {t("Vezi rezervările")}
         <Arrow />
       </button>
     </div>
   </div>
-)
+  )
+}
 
 export default DashboardShortcuts

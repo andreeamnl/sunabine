@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useAuthStore } from "../store/authStore"
 import useBookingStore from "../store/bookingStore"
 import { eventTypeLabel, statusLabel } from "../utils/labels"
+import { locale } from "../i18n"
 
 // Clients can cancel online until this many hours before the event (same rule as the API)
 const CLIENT_CANCEL_NOTICE_HOURS = 48
@@ -10,6 +12,7 @@ const hoursUntil = (booking) =>
   (new Date(`${booking.date}T${booking.timeSlot?.start || "00:00"}:00`) - new Date()) / 36e5
 
 const BookingsList = () => {
+  const { t } = useTranslation()
   const { user } = useAuthStore()
   const {
     bookings,
@@ -89,10 +92,10 @@ const BookingsList = () => {
     setExpandedBookingId(expandedBookingId === bookingId ? null : bookingId)
   }
 
-  // "2026-12-06" → "dum., 6 dec. 2026"
+  // "2026-12-06" → "dum., 6 dec. 2026" / "вс, 6 дек. 2026 г."
   const formatDate = (dateString) => {
     try {
-      return new Intl.DateTimeFormat("ro-RO", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(
+      return new Intl.DateTimeFormat(locale(), { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(
         new Date(`${dateString}T12:00:00`),
       )
     } catch {
@@ -158,12 +161,12 @@ const BookingsList = () => {
     <div className="w-full">
       <div className="mb-6">
         <h2 className="text-2xl font-semibold mb-2 bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] bg-clip-text text-transparent">
-          Rezervările tale
+          {t("Rezervările tale")}
         </h2>
         <p className="text-[hsl(var(--muted-foreground))]">
           {user?.role === "performer"
-            ? "Administrează rezervările primite"
-            : "Vezi programările tale cu artiști"}
+            ? t("Administrează rezervările primite")
+            : t("Vezi programările tale cu artiști")}
         </p>
       </div>
 
@@ -183,7 +186,7 @@ const BookingsList = () => {
                 : "bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted-foreground))] hover:bg-opacity-10"
             }`}
           >
-            În curs
+            {t("În curs")}
           </button>
           <button
             onClick={() => setActiveTab("past")}
@@ -193,7 +196,7 @@ const BookingsList = () => {
                 : "bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted-foreground))] hover:bg-opacity-10"
             }`}
           >
-            Trecute
+            {t("Trecute")}
           </button>
         </div>
 
@@ -203,11 +206,11 @@ const BookingsList = () => {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="w-full sm:w-auto px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-[hsl(var(--primary))] focus:border-[hsl(var(--primary))]"
           >
-            <option value="all">Toate statusurile</option>
-            <option value="pending">În așteptare</option>
-            <option value="confirmed">Confirmate</option>
-            <option value="rejected">Refuzate</option>
-            <option value="canceled">Anulate</option>
+            <option value="all">{t("Toate statusurile")}</option>
+            <option value="pending">{t("În așteptare")}</option>
+            <option value="confirmed">{t("Confirmate")}</option>
+            <option value="rejected">{t("Refuzate")}</option>
+            <option value="canceled">{t("Anulate")}</option>
 
           </select>
         </div>
@@ -228,15 +231,15 @@ const BookingsList = () => {
               d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
             />
           </svg>
-          <h3 className="mt-2 text-lg font-medium">Nu există rezervări</h3>
+          <h3 className="mt-2 text-lg font-medium">{t("Nu există rezervări")}</h3>
           <p className="mt-1 text-[hsl(var(--muted-foreground))]">
-            {activeTab === "upcoming" ? "Nu ai nicio rezervare viitoare." : "Nu ai nicio rezervare trecută."}
+            {activeTab === "upcoming" ? t("Nu ai nicio rezervare viitoare.") : t("Nu ai nicio rezervare trecută.")}
           </p>
           <button
             onClick={loadBookings}
             className="mt-4 px-4 py-2 bg-[hsl(var(--primary))] text-white rounded-md hover:bg-opacity-90"
           >
-            Reîncarcă rezervările
+            {t("Reîncarcă rezervările")}
           </button>
         </div>
       ) : (
@@ -255,11 +258,11 @@ const BookingsList = () => {
                         {statusLabel(booking.status)}
                       </span>
                       <span className="mx-2 text-gray-300">•</span>
-                      <span className="text-sm text-gray-500">Nr. {booking._id.substring(0, 8)}</span>
+                      <span className="text-sm text-gray-500">{t("Nr. {{number}}", { number: booking._id.substring(0, 8) })}</span>
                     </div>
 
                     <h3 className="text-lg font-medium text-gray-900 mb-1">
-                      {user?.role === "performer" ? booking.clientName : booking.performer?.name || "Artist (cont închis)"}
+                      {user?.role === "performer" ? booking.clientName : booking.performer?.name || t("Artist (cont închis)")}
                     </h3>
 
                     <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
@@ -344,44 +347,44 @@ const BookingsList = () => {
                       className="mt-3 text-[hsl(var(--primary))] hover:text-[hsl(var(--primary-dark))] transition-colors"
                       onClick={() => toggleExpand(booking._id)}
                     >
-                      {expandedBookingId === booking._id ? "Ascunde detaliile" : "Vezi detaliile"}
+                      {expandedBookingId === booking._id ? t("Ascunde detaliile") : t("Vezi detaliile")}
                     </button>
 
                     {expandedBookingId === booking._id && (
                       <div className="mt-4 pt-4 border-t border-gray-200">
                         {booking.eventDetails && (
                           <div className="mb-3">
-                            <h4 className="text-sm font-medium text-gray-900">Detalii eveniment</h4>
+                            <h4 className="text-sm font-medium text-gray-900">{t("Detalii eveniment")}</h4>
                             <p className="mt-1 text-sm text-gray-600">{booking.eventDetails}</p>
                           </div>
                         )}
 
                         {booking.message && (
                           <div className="mb-3">
-                            <h4 className="text-sm font-medium text-gray-900">Mesaj</h4>
+                            <h4 className="text-sm font-medium text-gray-900">{t("Mesaj")}</h4>
                             <p className="mt-1 text-sm text-gray-600">{booking.message}</p>
                           </div>
                         )}
 
                         {booking.status === "canceled" && booking.cancellationReason && (
                           <div className="mb-3">
-                            <h4 className="text-sm font-medium text-gray-900">Motivul anulării</h4>
+                            <h4 className="text-sm font-medium text-gray-900">{t("Motivul anulării")}</h4>
                             <p className="mt-1 text-sm text-gray-600">{booking.cancellationReason}</p>
                           </div>
                         )}
 
                         {/* Clients see the performer's contact details only once the booking is confirmed */}
                         {user?.role === "performer" && booking.clientAccountDeleted ? (
-                          <p className="text-sm text-gray-600">Clientul și-a închis contul.</p>
+                          <p className="text-sm text-gray-600">{t("Clientul și-a închis contul.")}</p>
                         ) : user?.role !== "performer" && !booking.performer ? (
-                          <p className="text-sm text-gray-600">Artistul și-a închis contul.</p>
+                          <p className="text-sm text-gray-600">{t("Artistul și-a închis contul.")}</p>
                         ) : user?.role !== "performer" && !booking.performer?.email ? (
                           <p className="text-sm text-gray-600">
-                            Datele de contact ale artistului apar aici după ce confirmă rezervarea.
+                            {t("Datele de contact ale artistului apar aici după ce confirmă rezervarea.")}
                           </p>
                         ) : (
                         <div>
-                          <h4 className="text-sm font-medium text-gray-900">Date de contact</h4>
+                          <h4 className="text-sm font-medium text-gray-900">{t("Date de contact")}</h4>
                           <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
                             <div className="flex items-center">
                               <svg
@@ -431,13 +434,13 @@ const BookingsList = () => {
                           onClick={() => openConfirm({ type: "confirm", id: booking._id })}
                           className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                         >
-                          Confirmă
+                          {t("Confirmă")}
                         </button>
                         <button
                           onClick={() => openConfirm({ type: "reject", id: booking._id })}
                           className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[hsl(var(--primary))]"
                         >
-                          Refuză
+                          {t("Refuză")}
                         </button>
                       </div>
                     )}
@@ -447,7 +450,7 @@ const BookingsList = () => {
                         onClick={() => openConfirm({ type: "performerCancel", id: booking._id })}
                         className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50"
                       >
-                        Anulează
+                        {t("Anulează")}
                       </button>
                     )}
 
@@ -456,7 +459,7 @@ const BookingsList = () => {
                       ["pending", "confirmed"].includes(booking.status) &&
                       hoursUntil(booking) < CLIENT_CANCEL_NOTICE_HOURS && (
                         <p className="max-w-xs text-sm text-gray-600 sm:text-right">
-                          Evenimentul e în mai puțin de 48 de ore. Pentru anulare, contactează artistul.
+                          {t("Evenimentul e în mai puțin de 48 de ore. Pentru anulare, contactează artistul.")}
                         </p>
                       )}
 
@@ -465,7 +468,7 @@ const BookingsList = () => {
                         onClick={() => openConfirm({ type: "cancel", id: booking._id })}
                         className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[hsl(var(--primary))]"
                       >
-                        Anulează cererea
+                        {t("Anulează cererea")}
                       </button>
                     )}
 
@@ -479,7 +482,7 @@ const BookingsList = () => {
                               clipRule="evenodd"
                             />
                           </svg>
-                          <span className="text-sm font-medium">Rezervare confirmată</span>
+                          <span className="text-sm font-medium">{t("Rezervare confirmată")}</span>
                         </div>
                         {hoursUntil(booking) >= CLIENT_CANCEL_NOTICE_HOURS && (
                         <div className="mt-2">
@@ -487,7 +490,7 @@ const BookingsList = () => {
                             onClick={() => openConfirm({ type: "cancel", id: booking._id })}
                             className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[hsl(var(--primary))]"
                           >
-                            Anulează rezervarea
+                            {t("Anulează rezervarea")}
                           </button>
                         </div>
                         )}
@@ -507,24 +510,24 @@ const BookingsList = () => {
           <div className="bg-white rounded-lg p-6 max-w-md w-full">
             <h3 className="text-lg font-medium text-gray-900 mb-4">
               {confirmAction.type === "confirm"
-                ? "Confirmi rezervarea?"
+                ? t("Confirmi rezervarea?")
                 : confirmAction.type === "reject"
-                  ? "Refuzi cererea?"
-                  : "Anulezi rezervarea?"}
+                  ? t("Refuzi cererea?")
+                  : t("Anulezi rezervarea?")}
             </h3>
             <p className="text-gray-600 mb-6">
               {confirmAction.type === "confirm"
-                ? "Clientul va vedea rezervarea ca fiind confirmată, împreună cu datele tale de contact."
+                ? t("Clientul va vedea rezervarea ca fiind confirmată, împreună cu datele tale de contact.")
                 : confirmAction.type === "reject"
-                  ? "Clientul va vedea cererea ca fiind refuzată, iar intervalul devine din nou liber."
+                  ? t("Clientul va vedea cererea ca fiind refuzată, iar intervalul devine din nou liber.")
                   : confirmAction.type === "performerCancel"
-                    ? "Clientul va vedea rezervarea ca fiind anulată, împreună cu motivul tău."
-                    : "Anularea nu poate fi revocată."}
+                    ? t("Clientul va vedea rezervarea ca fiind anulată, împreună cu motivul tău.")
+                    : t("Anularea nu poate fi revocată.")}
             </p>
             {confirmAction.type === "performerCancel" && (
               <div className="mb-6">
                 <label htmlFor="cancel-reason" className="mb-1 block text-sm font-medium">
-                  Motivul anulării
+                  {t("Motivul anulării")}
                 </label>
                 <textarea
                   id="cancel-reason"
@@ -533,7 +536,7 @@ const BookingsList = () => {
                   value={cancelReason}
                   onChange={(e) => setCancelReason(e.target.value)}
                   className="input h-auto"
-                  placeholder="De exemplu: un membru al trupei este bolnav"
+                  placeholder={t("De exemplu: un membru al trupei este bolnav")}
                 />
               </div>
             )}
@@ -547,7 +550,7 @@ const BookingsList = () => {
                 onClick={closeConfirm}
                 className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
               >
-                Înapoi
+                {t("Înapoi")}
               </button>
               <button
                 onClick={() => {
@@ -565,7 +568,7 @@ const BookingsList = () => {
                   confirmAction.type === "confirm" ? "bg-green-600 hover:bg-green-700" : "bg-red-600 hover:bg-red-700"
                 }`}
               >
-                {confirmAction.type === "confirm" ? "Da, confirmă" : confirmAction.type === "reject" ? "Da, refuză" : "Da, anulează"}
+                {confirmAction.type === "confirm" ? t("Da, confirmă") : confirmAction.type === "reject" ? t("Da, refuză") : t("Da, anulează")}
               </button>
             </div>
           </div>

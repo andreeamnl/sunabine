@@ -2,6 +2,7 @@
 // the site's photos and videos. Uses the same unsigned upload preset the old
 // upload window used (VITE_CLOUDINARY_* in .env). XMLHttpRequest rather than
 // fetch because only it reports upload progress.
+import i18n from "../i18n"
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
 const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET
@@ -17,7 +18,7 @@ export class UploadError extends Error {}
 export function uploadToCloudinary(file, { resourceType = "image", onProgress } = {}) {
   return new Promise((resolve, reject) => {
     if (!CLOUD_NAME || !UPLOAD_PRESET) {
-      reject(new UploadError("Încărcarea nu este configurată pe acest server."))
+      reject(new UploadError(i18n.t("Încărcarea nu este configurată pe acest server.")))
       return
     }
 
@@ -42,11 +43,11 @@ export function uploadToCloudinary(file, { resourceType = "image", onProgress } 
         resolve({ type: resourceType, url: body.secure_url, public_id: body.public_id })
       } else {
         console.error("Cloudinary upload failed:", xhr.status, body?.error?.message)
-        reject(new UploadError("Nu am putut încărca fișierul. Încearcă din nou."))
+        reject(new UploadError(i18n.t("Nu am putut încărca fișierul. Încearcă din nou.")))
       }
     }
     xhr.onerror = () =>
-      reject(new UploadError("Nu ne-am putut conecta pentru încărcare. Verifică internetul și încearcă din nou."))
+      reject(new UploadError(i18n.t("Nu ne-am putut conecta pentru încărcare. Verifică internetul și încearcă din nou.")))
     xhr.send(form)
   })
 }
@@ -54,7 +55,8 @@ export function uploadToCloudinary(file, { resourceType = "image", onProgress } 
 // Same limit as the server (perform-hub-backend-main/validation/schemas.js)
 export const MAX_MEDIA = 50
 
-// Sorts picked files into ones we can post and Romanian notes about the rest.
+// Sorts picked files into ones we can post and notes (in the visitor's
+// language) about the rest.
 // room: how many more items the profile can take.
 export function checkFiles(files, room) {
   const accepted = []
@@ -64,9 +66,9 @@ export function checkFiles(files, room) {
     const isVideo = file.type.startsWith("video/")
     const isImage = file.type.startsWith("image/")
     if (!isVideo && !isImage) {
-      problems.push(`„${file.name}” nu este o fotografie sau un videoclip.`)
+      problems.push(i18n.t("„{{name}}” nu este o fotografie sau un videoclip.", { name: file.name }))
     } else if (isVideo && file.size > MAX_VIDEO_BYTES) {
-      problems.push(`„${file.name}” este prea mare: un videoclip poate avea cel mult 100 MB.`)
+      problems.push(i18n.t("„{{name}}” este prea mare: un videoclip poate avea cel mult 100 MB.", { name: file.name }))
     } else if (accepted.length >= room) {
       overflow = true
     } else {
@@ -75,7 +77,10 @@ export function checkFiles(files, room) {
   }
   if (overflow) {
     problems.push(
-      `Un profil poate avea cel mult ${MAX_MEDIA} fotografii și videoclipuri, așa că am păstrat doar primele ${room}.`,
+      i18n.t("Un profil poate avea cel mult {{max}} fotografii și videoclipuri, așa că am păstrat doar primele {{room}}.", {
+        max: MAX_MEDIA,
+        room,
+      }),
     )
   }
   return { accepted, problems }

@@ -1,6 +1,9 @@
+import { useTranslation } from "react-i18next"
 // The "Salvează" button of the dashboard's availability and profile tabs,
 // with a spinner while saving
-const SaveButton = ({ onClick, saving }) => (
+const SaveButton = ({ onClick, saving }) => {
+  const { t } = useTranslation()
+  return (
   <button onClick={onClick} disabled={saving} className="btn-primary hover-glow">
     {saving ? (
       <div className="flex items-center">
@@ -12,7 +15,7 @@ const SaveButton = ({ onClick, saving }) => (
             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
           ></path>
         </svg>
-        Se salvează…
+        {t("Se salvează…")}
       </div>
     ) : (
       <div className="flex items-center">
@@ -24,10 +27,11 @@ const SaveButton = ({ onClick, saving }) => (
             d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
           />
         </svg>
-        Salvează
+        {t("Salvează")}
       </div>
     )}
   </button>
-)
+  )
+}
 
 export default SaveButton

@@ -1,10 +1,12 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuthStore } from "../store/authStore"
 import { usePageMeta } from "../hooks/usePageMeta"
 
 const Login = () => {
-  usePageMeta({ title: "Intră în cont", noindex: true })
+  const { t } = useTranslation()
+  usePageMeta({ title: t("Intră în cont"), noindex: true })
   const navigate = useNavigate()
   const { login, isLoading, error } = useAuthStore()
   const [formData, setFormData] = useState({
@@ -46,10 +48,10 @@ const Login = () => {
       <div className="sm:mx-auto sm:w-full sm:max-w-md z-10">
         <div className="text-center">
           <h2 className="text-3xl font-bold bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))] bg-clip-text text-transparent">
-            Bine ai revenit
+            {t("Bine ai revenit")}
           </h2>
           <p className="mt-2 text-[hsl(var(--muted-foreground))]">
-            Intră în cont ca să-ți vezi rezervările sau profilul de artist.
+            {t("Intră în cont ca să-ți vezi rezervările sau profilul de artist.")}
           </p>
         </div>
       </div>
@@ -75,7 +77,7 @@ const Login = () => {
           <form className="space-y-6" onSubmit={handleSubmit}>
             <div className="space-y-2">
               <label htmlFor="email" className="block text-sm font-medium text-[hsl(var(--foreground))]">
-                Adresa de email
+                {t("Adresa de email")}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -102,14 +104,14 @@ const Login = () => {
                   value={formData.email}
                   onChange={handleChange}
                   className="input pl-10"
-                  placeholder="nume@exemplu.md"
+                  placeholder={t("nume@exemplu.md")}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
               <label htmlFor="password" className="block text-sm font-medium text-[hsl(var(--foreground))]">
-                Parola
+                {t("Parola")}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -176,7 +178,7 @@ const Login = () => {
 
             <div className="-mt-2 text-right text-sm">
               <Link to="/forgot-password" state={{ email: formData.email }} className="font-medium">
-                Ai uitat parola?
+                {t("Ai uitat parola?")}
               </Link>
             </div>
 
@@ -204,10 +206,10 @@ const Login = () => {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       ></path>
                     </svg>
-                    Se conectează...
+                    {t("Se conectează...")}
                   </div>
                 ) : (
-                  "Intră în cont"
+                  t("Intră în cont")
                 )}
               </button>
             </div>
@@ -220,7 +222,7 @@ const Login = () => {
               </div>
               <div className="relative flex justify-center text-sm">
                 <span className="px-2 bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))]">
-                  Nou pe SunăBine?
+                  {t("Nou pe SunăBine?")}
                 </span>
               </div>
             </div>
@@ -230,7 +232,7 @@ const Login = () => {
                 to="/register"
                 className="w-full inline-flex justify-center py-3 px-4 border border-[hsl(var(--border))] rounded-md shadow-sm bg-[hsl(var(--card))] text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] hover-lift"
               >
-                Creează un cont
+                {t("Creează un cont")}
               </Link>
             </div>
           </div>

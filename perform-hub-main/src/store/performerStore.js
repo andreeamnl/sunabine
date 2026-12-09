@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import axios from "axios"
 import { apiErrorMessage } from "../utils/errors"
+import i18n from "../i18n"
 
 const API_URL = import.meta.env.VITE_API_URL
 
@@ -20,7 +21,7 @@ export const usePerformerStore = create((set, get) => ({
     } catch (error) {
       console.error("Error fetching performers:", error)
       set({
-        error: apiErrorMessage(error, "Nu am putut încărca artiștii."),
+        error: apiErrorMessage(error, i18n.t("Nu am putut încărca artiștii.")),
         isLoading: false,
       })
     }
@@ -35,7 +36,7 @@ export const usePerformerStore = create((set, get) => ({
       set({ currentPerformer: response.data, isLoading: false })
     } catch (error) {
       set({
-        error: apiErrorMessage(error, "Nu am putut încărca profilul artistului."),
+        error: apiErrorMessage(error, i18n.t("Nu am putut încărca profilul artistului.")),
         currentPerformer: null,
         isLoading: false,
       })
@@ -67,7 +68,7 @@ export const usePerformerStore = create((set, get) => ({
       return true
     } catch (error) {
       set({
-        error: apiErrorMessage(error, "Nu am putut salva disponibilitatea."),
+        error: apiErrorMessage(error, i18n.t("Nu am putut salva disponibilitatea.")),
         isLoading: false,
       })
       console.error("Error updating availability:", error)
@@ -92,7 +93,7 @@ export const usePerformerStore = create((set, get) => ({
       return true
     } catch (error) {
       set({
-        error: apiErrorMessage(error, "Nu am putut salva profilul."),
+        error: apiErrorMessage(error, i18n.t("Nu am putut salva profilul.")),
         isLoading: false,
       })
       console.error("Error updating profile:", error)

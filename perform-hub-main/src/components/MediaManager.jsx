@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import MediaGrid, { MediaThumbnail } from "./MediaGrid"
 import NewPostEditor from "./NewPostEditor"
 import Overlay from "./Overlay"
@@ -12,6 +13,7 @@ import { MAX_MEDIA, checkFiles } from "../utils/upload"
 // delete it. Every change is saved right away through onSave(media), which
 // resolves to true when the profile was saved.
 const MediaManager = ({ media, name, avatar, onSave }) => {
+  const { t } = useTranslation()
   const [pickedFiles, setPickedFiles] = useState(null)
   const [selected, setSelected] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -77,7 +79,6 @@ const MediaManager = ({ media, name, avatar, onSave }) => {
   }, [selected])
 
   const selectedItem = selected !== null ? media[selected] : null
-  const kind = (item) => (item?.type === "video" ? "videoclipul" : "fotografia")
 
   const addTile =
     room > 0 ? (
@@ -89,7 +90,7 @@ const MediaManager = ({ media, name, avatar, onSave }) => {
         <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v14M5 12h14" />
         </svg>
-        <span className="text-sm font-semibold">Adaugă</span>
+        <span className="text-sm font-semibold">{t("Adaugă")}</span>
       </button>
     ) : null
 
@@ -97,15 +98,19 @@ const MediaManager = ({ media, name, avatar, onSave }) => {
     <div>
       <p className="mb-4 text-sm text-[hsl(var(--muted-foreground))]">
         {media.length === 0
-          ? "Încă nu ai nimic aici. Adaugă poze și videoclipuri de la spectacolele tale; pe profil apar ca pe Instagram."
-          : `${media.length} din ${MAX_MEDIA}. Atinge o postare ca s-o vezi, s-o muți sau s-o ștergi.`}
+          ? t("Încă nu ai nimic aici. Adaugă poze și videoclipuri de la spectacolele tale; pe profil apar ca pe Instagram.")
+          : t("{{number}} din {{max}}. Atinge o postare ca s-o vezi, s-o muți sau s-o ștergi.", { number: media.length, max: MAX_MEDIA })}
       </p>
 
       <MediaGrid
         media={media}
         onOpen={(i) => setSelected(i)}
         leading={addTile}
-        labelFor={(item, i, total) => `Opțiuni pentru ${kind(item)} ${i + 1} din ${total}`}
+        labelFor={(item, i, total) =>
+          item.type === "video"
+            ? t("Opțiuni pentru videoclipul {{number}} din {{total}}", { number: i + 1, total })
+            : t("Opțiuni pentru fotografia {{number}} din {{total}}", { number: i + 1, total })
+        }
       />
 
       {notices.length > 0 && (
@@ -139,7 +144,11 @@ const MediaManager = ({ media, name, avatar, onSave }) => {
             <div
               role="dialog"
               aria-modal="true"
-              aria-label={`Opțiuni pentru ${kind(selectedItem)} ${selected + 1}`}
+              aria-label={
+                selectedItem.type === "video"
+                  ? t("Opțiuni pentru videoclipul {{number}}", { number: selected + 1 })
+                  : t("Opțiuni pentru fotografia {{number}}", { number: selected + 1 })
+              }
               onClick={(event) => event.stopPropagation()}
               className="w-full rounded-t-2xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl sm:max-w-sm sm:rounded-2xl"
             >
@@ -148,18 +157,21 @@ const MediaManager = ({ media, name, avatar, onSave }) => {
                   <MediaThumbnail item={selectedItem} className="h-full w-full object-cover" />
                 </div>
                 <p className="text-sm font-semibold">
-                  {selectedItem.type === "video" ? "Videoclipul" : "Fotografia"} {selected + 1} din {media.length}
+                  {selectedItem.type === "video"
+                    ? t("Videoclipul {{number}} din {{total}}", { number: selected + 1, total: media.length })
+                    : t("Fotografia {{number}} din {{total}}", { number: selected + 1, total: media.length })}
                 </p>
               </div>
 
               {confirmDelete ? (
                 <div className="space-y-2">
                   <p className="text-sm">
-                    Ștergi {kind(selectedItem)} de pe profil? Nu poate fi{" "}
-                    {selectedItem.type === "video" ? "recuperat" : "recuperată"}.
+                    {selectedItem.type === "video"
+                      ? t("Ștergi videoclipul de pe profil? Nu poate fi recuperat.")
+                      : t("Ștergi fotografia de pe profil? Nu poate fi recuperată.")}
                   </p>
                   <button type="button" onClick={remove} disabled={saving} className="btn-primary h-11 w-full">
-                    {saving ? "Se șterge…" : "Șterge"}
+                    {saving ? t("Se șterge…") : t("Șterge")}
                   </button>
                   <button
                     type="button"
@@ -167,7 +179,7 @@ const MediaManager = ({ media, name, avatar, onSave }) => {
                     disabled={saving}
                     className="btn-outline h-11 w-full"
                   >
-                    Anulează
+                    {t("Anulează")}
                   </button>
                 </div>
               ) : (
@@ -179,18 +191,18 @@ const MediaManager = ({ media, name, avatar, onSave }) => {
                       story.open(index)
                     }}
                   >
-                    Vezi
+                    {t("Vezi")}
                   </SheetButton>
                   <SheetButton onClick={() => move(-1)} disabled={selected === 0 || saving}>
-                    Mută mai în față
+                    {t("Mută mai în față")}
                   </SheetButton>
                   <SheetButton onClick={() => move(1)} disabled={selected === media.length - 1 || saving}>
-                    Mută mai în spate
+                    {t("Mută mai în spate")}
                   </SheetButton>
                   <SheetButton onClick={() => setConfirmDelete(true)} disabled={saving} danger>
-                    Șterge
+                    {t("Șterge")}
                   </SheetButton>
-                  <SheetButton onClick={closeMenu}>Închide</SheetButton>
+                  <SheetButton onClick={closeMenu}>{t("Închide")}</SheetButton>
                 </div>
               )}
             </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import AuthCard from "../components/AuthCard"
 import { useAuthStore } from "../store/authStore"
@@ -10,7 +11,8 @@ const MIN_LENGTH = 8 // same as the server
 // The token is read once and removed from the address bar, so it doesn't stay
 // in the browser history or get copied along with the address.
 const ResetPassword = () => {
-  usePageMeta({ title: "Alege o parolă nouă", noindex: true })
+  const { t } = useTranslation()
+  usePageMeta({ title: t("Alege o parolă nouă"), noindex: true })
   const location = useLocation()
   const navigate = useNavigate()
   const { resetPassword, logout, isAuthenticated } = useAuthStore()
@@ -50,13 +52,13 @@ const ResetPassword = () => {
 
   if (done) {
     return (
-      <AuthCard title="Parola a fost schimbată">
+      <AuthCard title={t("Parola a fost schimbată")}>
         <div className="space-y-4 text-center">
           <p>
-            Te poți conecta acum cu parola nouă. Din motive de siguranță, te-am deconectat de pe celelalte dispozitive.
+            {t("Te poți conecta acum cu parola nouă. Din motive de siguranță, te-am deconectat de pe celelalte dispozitive.")}
           </p>
           <Link to="/login" className="btn-primary link-plain h-11 w-full">
-            Intră în cont
+            {t("Intră în cont")}
           </Link>
         </div>
       </AuthCard>
@@ -65,13 +67,13 @@ const ResetPassword = () => {
 
   if (linkInvalid) {
     return (
-      <AuthCard title="Linkul nu mai este valabil">
+      <AuthCard title={t("Linkul nu mai este valabil")}>
         <div className="space-y-4 text-center">
           <p>
-            Linkurile pentru parolă nouă funcționează o singură dată și doar o oră. Cere unul nou, durează un minut.
+            {t("Linkurile pentru parolă nouă funcționează o singură dată și doar o oră. Cere unul nou, durează un minut.")}
           </p>
           <Link to="/forgot-password" className="btn-primary link-plain h-11 w-full">
-            Cere un link nou
+            {t("Cere un link nou")}
           </Link>
         </div>
       </AuthCard>
@@ -79,7 +81,7 @@ const ResetPassword = () => {
   }
 
   return (
-    <AuthCard title="Alege o parolă nouă" subtitle={`Cel puțin ${MIN_LENGTH} caractere.`}>
+    <AuthCard title={t("Alege o parolă nouă")} subtitle={t("Cel puțin {{min}} caractere.", { min: MIN_LENGTH })}>
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
         {error && (
           <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
@@ -88,7 +90,7 @@ const ResetPassword = () => {
         )}
         <div className="space-y-2">
           <label htmlFor="new-password" className="block text-sm font-medium">
-            Parola nouă
+            {t("Parola nouă")}
           </label>
           <div className="relative">
             <input
@@ -108,18 +110,18 @@ const ResetPassword = () => {
               onClick={() => setShowPassword((shown) => !shown)}
               className="link-plain absolute inset-y-0 right-0 px-3 text-sm font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
             >
-              {showPassword ? "Ascunde" : "Arată"}
+              {showPassword ? t("Ascunde") : t("Arată")}
             </button>
           </div>
           {tooShort && (
             <p id="new-password-error" className="text-sm text-red-600">
-              Parola trebuie să aibă cel puțin {MIN_LENGTH} caractere.
+              {t("Parola trebuie să aibă cel puțin {{min}} caractere.", { min: MIN_LENGTH })}
             </p>
           )}
         </div>
         <div className="space-y-2">
           <label htmlFor="confirm-password" className="block text-sm font-medium">
-            Repetă parola
+            {t("Repetă parola")}
           </label>
           <input
             id="confirm-password"
@@ -134,7 +136,7 @@ const ResetPassword = () => {
           />
           {mismatch && (
             <p id="confirm-password-error" className="text-sm text-red-600">
-              Parolele nu coincid.
+              {t("Parolele nu coincid.")}
             </p>
           )}
         </div>
@@ -143,7 +145,7 @@ const ResetPassword = () => {
           disabled={saving || password.length < MIN_LENGTH || password !== confirm}
           className="btn-primary h-11 w-full"
         >
-          {saving ? "Se salvează…" : "Salvează parola"}
+          {saving ? t("Se salvează…") : t("Salvează parola")}
         </button>
       </form>
     </AuthCard>

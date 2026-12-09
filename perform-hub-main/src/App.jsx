@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom"
 import { lazy, Suspense, useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import Navbar from "./components/Navbar"
 import Footer from "./components/Footer"
 import ScrollToTop from "./components/ScrollToTop"
@@ -25,6 +26,8 @@ const Stats = lazy(() => import("./pages/Stats"))
 
 function App() {
   const { checkAuth } = useAuthStore()
+  // Re-renders the whole site when the language changes
+  const { t } = useTranslation()
 
   useEffect(() => {
     // A refused login token (expired, or the password changed) re-checks the
@@ -70,7 +73,7 @@ function App() {
             <Route
               path="/stats"
               element={
-                <Suspense fallback={<div className="page-container py-16 text-center text-[hsl(var(--muted-foreground))]">Se încarcă…</div>}>
+                <Suspense fallback={<div className="page-container py-16 text-center text-[hsl(var(--muted-foreground))]">{t("Se încarcă…")}</div>}>
                   <Stats />
                 </Suspense>
               }
@@ -78,7 +81,7 @@ function App() {
             <Route
               path="/dashboard"
               element={
-                <Suspense fallback={<div className="page-container py-16 text-center text-[hsl(var(--muted-foreground))]">Se încarcă…</div>}>
+                <Suspense fallback={<div className="page-container py-16 text-center text-[hsl(var(--muted-foreground))]">{t("Se încarcă…")}</div>}>
                   <Dashboard />
                 </Suspense>
               }
