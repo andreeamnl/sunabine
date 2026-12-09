@@ -158,14 +158,16 @@ Results appear as a green tick or red cross next to each commit on GitHub, and u
 
 ### Speed and accessibility
 
-Checked with [Lighthouse](https://developer.chrome.com/docs/lighthouse) 13.6 (December 2026), on a simulated mid-range phone with slow 4G and on desktop, for the home page, the artists page, an artist's profile and the login page:
+Checked on the live site with [Lighthouse](https://developer.chrome.com/docs/lighthouse) 13.6 (9 December 2026), on a simulated mid-range phone with slow 4G and on desktop, for the home page, the artists page, an artist's profile and the login page:
 
 | | Phone | Desktop |
 |---|---|---|
-| Performance | 96–100 | 100 |
+| Performance | 92–99 | 100 |
 | Accessibility | 100 | 100 |
 | Best practices | 100 | 100 |
 | SEO | 100 (login is kept out of search results on purpose) | 100 |
+
+Nothing on any page moves while it loads. On a slow phone connection the largest photo on the artists page and on profiles appears after about 3 seconds (Google's "good" is under 2.5): the photo can only start loading once the app and the list of artists have arrived. Getting under that would need pages rendered on the server.
 
 What keeps it there: pages people rarely land on first (login, sign-up, password, legal, dashboard), the booking form and the photo viewer are downloaded only when opened; the first photos on screen load first and the home page's photo starts downloading with the page; loading placeholders are a screen tall and built separately from the page they stand in for, so nothing jumps when it appears; text and buttons meet the 4.5:1 contrast standard. To check again:
 
