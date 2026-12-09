@@ -4,7 +4,24 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ec1329" />
+    <meta name="theme-color" content="#e71328" />
+    <!-- Connect early to where the data and photos come from -->
+    <link rel="preconnect" href="%VITE_API_URL%" crossorigin />
+    <link rel="preconnect" href="https://res.cloudinary.com" />
+    <!-- The home page's photo is the largest thing on it: start downloading
+         it with the page instead of after the app's code has loaded -->
+    <script>
+      if (location.pathname === "/") {
+        const hero = document.createElement("link")
+        hero.rel = "preload"
+        hero.as = "image"
+        hero.type = "image/webp"
+        hero.setAttribute("imagesrcset", "/hero-768.webp 768w, /hero-1280.webp 1280w, /hero-1920.webp 1920w")
+        hero.setAttribute("imagesizes", "100vw")
+        hero.setAttribute("fetchpriority", "high")
+        document.head.appendChild(hero)
+      }
+    </script>
     <!-- Defaults for search engines and link previews; each page updates the
          title and description (src/hooks/usePageMeta.js). Previews made by
          apps that don't run JavaScript (WhatsApp, Facebook) use these; for

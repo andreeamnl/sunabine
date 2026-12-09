@@ -4,8 +4,9 @@ import { IMAGE_WIDTHS, optimizedImage, videoPoster } from "../utils/images"
 // An artist's photos and videos as an Instagram-style profile grid: three
 // columns of portrait tiles; videos carry a play mark. Tapping a tile calls
 // onOpen with its position. `leading` is an optional extra first tile (the
-// "add" button in the dashboard).
-const MediaGrid = ({ media, onOpen, leading = null, labelFor = defaultLabel }) => (
+// "add" button in the dashboard). The first `eager` tiles load right away
+// (on a profile, the first row is often among the first things on screen).
+const MediaGrid = ({ media, onOpen, leading = null, labelFor = defaultLabel, eager = 0 }) => (
   <ul className="grid grid-cols-3 gap-0.5 overflow-hidden rounded-[var(--radius)]">
     {leading && <li>{leading}</li>}
     {media.map((item, i) => (
@@ -18,6 +19,7 @@ const MediaGrid = ({ media, onOpen, leading = null, labelFor = defaultLabel }) =
         >
           <MediaThumbnail
             item={item}
+            eager={i < eager}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           />
           {item.type === "video" && (
@@ -41,12 +43,12 @@ function defaultLabel(item, i, total) {
 }
 
 // The picture shown for a photo or video in grids and lists
-export function MediaThumbnail({ item, className }) {
+export function MediaThumbnail({ item, className, eager = false }) {
   const src =
     item.type === "video"
       ? videoPoster(item.url, IMAGE_WIDTHS.thumbnail)
       : optimizedImage(item.url, IMAGE_WIDTHS.thumbnail)
-  if (src) return <img src={src} alt="" loading="lazy" draggable={false} className={className} />
+  if (src) return <img src={src} alt="" loading={eager ? "eager" : "lazy"} draggable={false} className={className} />
   // A video stored elsewhere: its first frame
   return <video src={`${item.url}#t=0.1`} muted playsInline preload="metadata" className={className} />
 }

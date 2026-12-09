@@ -9,7 +9,8 @@ import { profilePath } from "../utils/paths"
 // One performer in a grid (home page and browse page share it, so they look
 // the same). The name link is stretched over the whole card, so clicking
 // anywhere opens the profile while screen readers hear just the name.
-const PerformerCard = ({ performer }) => {
+// priority: one of the first cards on screen, whose photo should load first
+const PerformerCard = ({ performer, priority = false }) => {
   const { t } = useTranslation()
   return (
   <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] border bg-[hsl(var(--card))] shadow-sm transition-shadow duration-200 hover:shadow-lg">
@@ -17,6 +18,7 @@ const PerformerCard = ({ performer }) => {
       <PerformerImage
         src={performer.profileImage}
         name={performer.name}
+        priority={priority}
         imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
       />
       {performer.genre && (

@@ -31,7 +31,16 @@ const initialsOf = (name = "") =>
 //   variant="avatar" – round profile pictures (bold initials)
 //   variant="banner" – wide profile banners (gradient only; the avatar on top
 //                      already shows the initials)
-const PerformerImage = ({ src, name = "", alt, variant = "cover", imgClassName = "w-full h-full object-cover" }) => {
+// priority: the photo is among the first things on screen (a profile's
+// banner, the first cards of a list): load it right away, before others.
+const PerformerImage = ({
+  src,
+  name = "",
+  alt,
+  variant = "cover",
+  imgClassName = "w-full h-full object-cover",
+  priority = variant === "banner",
+}) => {
   const [failed, setFailed] = useState(false)
 
   // A new photo (e.g. just uploaded) gets a fresh chance to load
@@ -43,7 +52,10 @@ const PerformerImage = ({ src, name = "", alt, variant = "cover", imgClassName =
         src={optimizedImage(src, WIDTH_FOR_VARIANT[variant] ?? IMAGE_WIDTHS.card)}
         alt={alt ?? name}
         className={imgClassName}
-        loading={variant === "banner" ? "eager" : "lazy"}
+        loading={priority ? "eager" : "lazy"}
+        // Lowercase on purpose: React 18 passes it to the browser as-is
+        // eslint-disable-next-line react/no-unknown-property
+        fetchpriority={priority ? "high" : undefined}
         decoding="async"
         onError={() => setFailed(true)}
       />

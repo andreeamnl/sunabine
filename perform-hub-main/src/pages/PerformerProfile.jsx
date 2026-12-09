@@ -1,12 +1,10 @@
-import { useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { usePerformerStore } from "../store/performerStore"
 import { useAuthStore } from "../store/authStore"
 import MediaGrid from "../components/MediaGrid"
-import StoryViewer from "../components/StoryViewer"
 import ShareButton from "../components/ShareButton"
-import BookingForm from "../components/BookingForm"
 import PerformerImage from "../components/PerformerImage"
 import { formatFreeDates, todayString } from "../utils/availability"
 import { formatLocation } from "../utils/text"
@@ -16,6 +14,11 @@ import { usePageMeta } from "../hooks/usePageMeta"
 import { SITE_URL } from "../config/site"
 import { profilePath } from "../utils/paths"
 import { locale } from "../i18n"
+
+// Opened only when someone taps a photo or asks to book: downloaded then,
+// not with the profile
+const StoryViewer = lazy(() => import("../components/StoryViewer"))
+const BookingForm = lazy(() => import("../components/BookingForm"))
 
 // "18:00" → "18:00"; times are shown in 24-hour format, as usual in Moldova
 const formatSlot = (slot) => `${slot.start}–${slot.end}`
@@ -105,10 +108,14 @@ const PerformerProfile = () => {
   // booking is confirmed
   const handleBookClick = () => (isAuthenticated ? setShowBookingForm(true) : setShowLoginPrompt(true))
 
-  // Placeholder while loading (also on the very first render, before loading starts)
+  // Placeholder while loading (also on the very first render, before loading
+  // starts). At least a screen tall, so the footer isn't in view and then
+  // pushed down when the profile appears. Its own key makes React build the
+  // profile fresh instead of stretching the placeholder's grey bars into it,
+  // which browsers count as the page jumping.
   if (isLoading || (!currentPerformer && !error)) {
     return (
-      <div className="page-container py-10" aria-busy="true">
+      <div key="loading" className="page-container min-h-screen py-6 sm:py-10" aria-busy="true">
         <div className="h-40 animate-pulse rounded-[var(--radius)] bg-[hsl(var(--muted))] sm:h-56" />
         <div className="mt-6 h-8 w-1/3 animate-pulse rounded bg-[hsl(var(--muted))]" />
         <div className="mt-3 h-4 w-1/4 animate-pulse rounded bg-[hsl(var(--muted))]" />
@@ -140,7 +147,7 @@ const PerformerProfile = () => {
   const hasMedia = performer.media?.length > 0
 
   return (
-    <div className="page-container py-6 sm:py-10">
+    <div key="profile" className="page-container py-6 sm:py-10">
       {/* Header: banner, then avatar, name, genre and city on white for easy reading */}
       <div className="relative h-40 overflow-hidden rounded-[var(--radius)] bg-[hsl(var(--muted))] sm:h-56">
         <PerformerImage src={performer.bannerImage} name={performer.name} alt="" variant="banner" />
@@ -156,12 +163,12 @@ const PerformerProfile = () => {
             className="relative z-10 -mt-12 h-24 w-24 flex-none rounded-full bg-gradient-to-tr from-amber-400 via-[hsl(var(--primary))] to-fuchsia-600 p-[3px] shadow-md transition-transform hover:scale-[1.03] active:scale-95 sm:-mt-14 sm:h-28 sm:w-28"
           >
             <span className="block h-full w-full overflow-hidden rounded-full border-[3px] border-white bg-white">
-              <PerformerImage src={performer.profileImage} name={performer.name} variant="avatar" />
+              <PerformerImage src={performer.profileImage} name={performer.name} variant="avatar" priority />
             </span>
           </button>
         ) : (
           <div className="relative z-10 -mt-12 h-24 w-24 flex-none overflow-hidden rounded-full border-4 border-white bg-white shadow-md sm:-mt-14 sm:h-28 sm:w-28">
-            <PerformerImage src={performer.profileImage} name={performer.name} variant="avatar" />
+            <PerformerImage src={performer.profileImage} name={performer.name} variant="avatar" priority />
           </div>
         )}
         <div className="pb-1">
@@ -194,7 +201,7 @@ const PerformerProfile = () => {
             <section>
               <h2 className={sectionTitle}>{t("Foto și video")}</h2>
               <div className="mt-4">
-                <MediaGrid media={performer.media} onOpen={story.open} />
+                <MediaGrid media={performer.media} onOpen={story.open} eager={3} />
               </div>
             </section>
           )}
@@ -343,24 +350,28 @@ const PerformerProfile = () => {
             aria-label={t("Cerere de rezervare pentru {{name}}", { name: performer.name })}
             className="w-full max-w-2xl rounded-[var(--radius)] bg-white p-5 shadow-xl sm:p-6"
           >
-            <BookingForm
-              performer={performer}
-              selectedDate={selectedDate}
-              selectedTimeSlot={selectedTimeSlot || { start: "00:00", end: "23:59" }}
-              onClose={() => setShowBookingForm(false)}
-            />
+            <Suspense fallback={<p className="py-10 text-center text-[hsl(var(--muted-foreground))]">{t("Se încarcă…")}</p>}>
+              <BookingForm
+                performer={performer}
+                selectedDate={selectedDate}
+                selectedTimeSlot={selectedTimeSlot || { start: "00:00", end: "23:59" }}
+                onClose={() => setShowBookingForm(false)}
+              />
+            </Suspense>
           </div>
         </div>
       )}
 
       {story.index !== null && hasMedia && (
-        <StoryViewer
-          media={performer.media}
-          startIndex={story.index}
-          name={performer.name}
-          avatar={performer.profileImage}
-          onClose={story.close}
-        />
+        <Suspense fallback={null}>
+          <StoryViewer
+            media={performer.media}
+            startIndex={story.index}
+            name={performer.name}
+            avatar={performer.profileImage}
+            onClose={story.close}
+          />
+        </Suspense>
       )}
     </div>
   )

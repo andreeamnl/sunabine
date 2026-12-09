@@ -232,13 +232,15 @@ const BrowsePerformers = () => {
         </div>
       ) : results.items.length > 0 ? (
         <>
+          {/* For screen readers: the cards' names (h3) sit under this heading */}
+          <h2 className="sr-only">{t("Rezultatele căutării")}</h2>
           {/* While a new search runs, the previous results stay (slightly faded) */}
           <div
             className={`grid gap-6 transition-opacity sm:grid-cols-2 lg:grid-cols-3 ${status === "loading" ? "opacity-60" : ""}`}
             aria-busy={status === "loading"}
           >
-            {results.items.map((performer) => (
-              <PerformerCard key={performer._id} performer={performer} />
+            {results.items.map((performer, index) => (
+              <PerformerCard key={performer._id} performer={performer} priority={index < 3} />
             ))}
           </div>
           {results.hasMore && (

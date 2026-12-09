@@ -3,12 +3,15 @@
 @tailwind utilities;
 
 :root {
-  --primary: 354 85% 50%;
+  /* 49%, not 50%: white text on it (and it on white) reaches the 4.5:1
+     contrast that small text needs (4.64:1; 50% was 4.47:1) */
+  --primary: 354 85% 49%;
   --primary-dark: 354 85% 40%;
   --primary-light: 354 85% 60%;
   --secondary: 340 70% 50%;
   --secondary-dark: 340 70% 40%;
-  --accent: 15 80% 50%;
+  /* 45%: 4.7:1 on white (50% was 3.9:1, too faint for text) */
+  --accent: 15 80% 45%;
   --accent-dark: 15 80% 40%;
   /* Neutral white/slate base with the brand red as the single accent
      (the background used to be tinted pink everywhere) */
@@ -28,12 +31,15 @@
 }
 
 .dark {
-  --primary: 354 85% 50%;
+  /* 49%, not 50%: white text on it (and it on white) reaches the 4.5:1
+     contrast that small text needs (4.64:1; 50% was 4.47:1) */
+  --primary: 354 85% 49%;
   --primary-dark: 354 85% 40%;
   --primary-light: 354 85% 60%;
   --secondary: 340 70% 50%;
   --secondary-dark: 340 70% 40%;
-  --accent: 15 80% 50%;
+  /* 45%: 4.7:1 on white (50% was 3.9:1, too faint for text) */
+  --accent: 15 80% 45%;
   --accent-dark: 15 80% 40%;
   --background: 0 10% 5%;
   --foreground: 0 20% 98%;
@@ -47,6 +53,12 @@
   --border: 0 10% 20%;
   --input: 0 10% 20%;
   --ring: 354 85% 50%;
+}
+
+/* The scrollbar's space is always kept, so pages don't shift sideways when
+   one grows tall enough to scroll (e.g. a profile after it loads) */
+html {
+  scrollbar-gutter: stable;
 }
 
 body {

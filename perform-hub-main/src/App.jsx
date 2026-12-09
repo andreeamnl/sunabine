@@ -7,21 +7,22 @@ import ScrollToTop from "./components/ScrollToTop"
 import HomePage from "./pages/HomePage"
 import BrowsePerformers from "./pages/BrowsePerformers"
 import PerformerProfile from "./pages/PerformerProfile"
-import Login from "./pages/Login"
-import Register from "./pages/Register"
-import ForgotPassword from "./pages/ForgotPassword"
-import ResetPassword from "./pages/ResetPassword"
-import PrivacyPolicy from "./pages/PrivacyPolicy"
-import Terms from "./pages/Terms"
-import AccountDeleted from "./pages/AccountDeleted"
 import NotFound from "./pages/NotFound"
 import { useAuthStore } from "./store/authStore"
 import axios from "axios"
 
-// Only signed-in users open the dashboard, and it carries the photo editor,
-// so it's downloaded when first needed instead of with every page
+// The pages people arrive on (home, artists, a shared profile) come with the
+// site; the rest are downloaded when first opened, so the first visit loads
+// less. The dashboard also carries the photo editor; the stats page is for
+// SunăBine's team only.
+const Login = lazy(() => import("./pages/Login"))
+const Register = lazy(() => import("./pages/Register"))
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"))
+const ResetPassword = lazy(() => import("./pages/ResetPassword"))
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"))
+const Terms = lazy(() => import("./pages/Terms"))
+const AccountDeleted = lazy(() => import("./pages/AccountDeleted"))
 const Dashboard = lazy(() => import("./pages/Dashboard"))
-// The private stats page, for SunăBine's team only
 const Stats = lazy(() => import("./pages/Stats"))
 
 function App() {
@@ -52,6 +53,14 @@ function App() {
     }
   }, [checkAuth])
 
+  // A page that's downloaded when first opened. The placeholder is a screen
+  // tall, so the footer doesn't jump when the page appears.
+  const later = (page) => (
+    <Suspense fallback={<div className="page-container min-h-screen py-16 text-center text-[hsl(var(--muted-foreground))]">{t("Se încarcă…")}</div>}>
+      {page}
+    </Suspense>
+  )
+
   return (
     <Router>
       <ScrollToTop />
@@ -63,29 +72,15 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/browse" element={<BrowsePerformers />} />
             <Route path="/performer/:id" element={<PerformerProfile />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/privacy" element={<PrivacyPolicy />} />
-            <Route path="/terms" element={<Terms />} />
-            <Route path="/account-deleted" element={<AccountDeleted />} />
-            <Route
-              path="/stats"
-              element={
-                <Suspense fallback={<div className="page-container py-16 text-center text-[hsl(var(--muted-foreground))]">{t("Se încarcă…")}</div>}>
-                  <Stats />
-                </Suspense>
-              }
-            />
-            <Route
-              path="/dashboard"
-              element={
-                <Suspense fallback={<div className="page-container py-16 text-center text-[hsl(var(--muted-foreground))]">{t("Se încarcă…")}</div>}>
-                  <Dashboard />
-                </Suspense>
-              }
-            />
+            <Route path="/login" element={later(<Login />)} />
+            <Route path="/register" element={later(<Register />)} />
+            <Route path="/forgot-password" element={later(<ForgotPassword />)} />
+            <Route path="/reset-password" element={later(<ResetPassword />)} />
+            <Route path="/privacy" element={later(<PrivacyPolicy />)} />
+            <Route path="/terms" element={later(<Terms />)} />
+            <Route path="/account-deleted" element={later(<AccountDeleted />)} />
+            <Route path="/stats" element={later(<Stats />)} />
+            <Route path="/dashboard" element={later(<Dashboard />)} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
