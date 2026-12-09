@@ -110,18 +110,6 @@ body {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
   }
 
-  .badge-primary {
-    @apply bg-[hsl(var(--primary))] text-white;
-  }
-
-  .badge-secondary {
-    @apply bg-[hsl(var(--secondary))] text-white;
-  }
-
-  .badge-outline {
-    @apply border border-[hsl(var(--border))] text-[hsl(var(--foreground))] hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))] transition-colors;
-  }
-
   /* ---- Page layout: one spacing scale for the whole site ---- */
 
   /* Horizontal frame for page content */
@@ -159,22 +147,6 @@ body {
   aspect-ratio: 1 / 1;
 }
 
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Gradient backgrounds */
-.bg-gradient-primary {
-  @apply bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--secondary))];
-}
-
-.bg-gradient-secondary {
-  @apply bg-gradient-to-r from-[hsl(var(--secondary))] to-[hsl(var(--accent))];
-}
-
 /* Hover effects */
 .hover-lift {
   @apply transition-transform duration-300 hover:translate-y-[-4px];
@@ -182,15 +154,6 @@ body {
 
 .hover-glow {
   @apply transition-all duration-300 hover:shadow-[0_0_15px_rgba(var(--primary),0.5)];
-}
-
-/* Glass effect */
-.glass {
-  @apply bg-white/80 backdrop-blur-md border border-white/20;
-}
-
-.dark .glass {
-  @apply bg-black/50 backdrop-blur-md border border-white/10;
 }
 
 /* Interactive elements */

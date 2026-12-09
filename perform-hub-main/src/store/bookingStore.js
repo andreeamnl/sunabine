@@ -19,7 +19,6 @@ const useBookingStore = create((set) => ({
         withCredentials: true,
       }
 
-      console.log("Creating booking with token:", token ? "Token exists" : "No token")
       const response = await axios.post(`${API_URL}/api/bookings`, bookingData, config)
 
       // Add the new booking to the store
@@ -45,13 +44,11 @@ const useBookingStore = create((set) => ({
         throw new Error("Autentifică-te pentru a continua.")
       }
 
-      console.log("Fetching client bookings with token:", token ? "Token exists" : "No token")
       const response = await axios.get(`${API_URL}/api/bookings/client`, {
         withCredentials: true,
         headers: { Authorization: `Bearer ${token}` },
       })
 
-      console.log("Client bookings response:", response.data)
       set({ bookings: response.data, isLoading: false })
       return response.data
     } catch (error) {
@@ -76,7 +73,6 @@ const useBookingStore = create((set) => ({
         headers: { Authorization: `Bearer ${token}` },
       })
 
-      console.log("Performer bookings response:", response.data)
       set({ bookings: response.data, isLoading: false })
       return response.data
     } catch (error) {

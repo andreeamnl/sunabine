@@ -1,6 +1,4 @@
-"use client"
-
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuthStore } from "../store/authStore"
 import { GENRES } from "../utils/labels"
@@ -30,16 +28,8 @@ const Register = () => {
   const [step, setStep] = useState(1)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [animateIn, setAnimateIn] = useState(true) // content visible immediately, no fade-in delay
   const [formErrors, setFormErrors] = useState({})
   const [formTouched, setFormTouched] = useState({})
-
-  useEffect(() => {
-    // Trigger animation after component mounts
-    setTimeout(() => {
-      setAnimateIn(true)
-    }, 100)
-  }, [])
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -162,9 +152,7 @@ const Register = () => {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md z-10">
         <div
-          className={`card p-8 shadow-lg transition-all duration-700 ${
-            animateIn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
+          className="card p-8 shadow-lg transition-all duration-700 opacity-100 translate-y-0"
         >
           {error && (
             <div className="mb-6 p-4 bg-red-100 border border-red-200 text-red-700 rounded-[var(--radius)] flex items-center">

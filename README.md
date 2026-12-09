@@ -36,17 +36,28 @@ The interface is in Romanian.
 
 ```
 sunabine/
+├── .github/workflows/           # Checks on every push; nightly database backup
 ├── perform-hub-main/            # Frontend (React + Vite)
 │   ├── public/                  # Static images
+│   ├── scripts/seo-files.mjs    # After each build: robots.txt, sitemap, link-preview pages
 │   └── src/
-│       ├── components/          # BookingForm, Calendar, TimeSlotSelector, MediaGallery, …
-│       ├── pages/               # HomePage, BrowsePerformers, PerformerProfile, Login, Register, Dashboard
-│       └── store/               # Zustand stores: auth, performers, bookings
+│       ├── components/          # Shared pieces: PerformerCard, StoryViewer, NewPostEditor, NotificationBell, …
+│       │   └── dashboard/       # The dashboard's header, shortcut cards, tabs and tab contents
+│       ├── config/              # Site address, legal details
+│       ├── hooks/               # Page titles, story viewer, the dashboard's editors, notifications
+│       ├── pages/               # One file per page (HomePage, PerformerProfile, Dashboard, Stats, …)
+│       ├── store/               # Zustand stores: auth, performers, bookings, notifications
+│       └── utils/               # Text, dates, images, uploads, error messages in Romanian
 └── perform-hub-backend-main/    # Backend (Express API)
-    ├── middleware/auth.js       # JWT verification
-    ├── models/                  # User (clients + performers), Booking
-    ├── routes/                  # auth, performers, bookings
-    └── server.js                # App entry point
+    ├── app.js / server.js       # The app (used by tests) / starting it
+    ├── emails/                  # Email texts and who gets which
+    ├── middleware/              # Login check, input validation, rate limits
+    ├── models/                  # User, Booking, Notification
+    ├── routes/                  # auth, performers, bookings, notifications, stats
+    ├── scripts/                 # seed (sample data), backup, restore, email previews
+    ├── tests/                   # Vitest + Supertest, in-memory MongoDB
+    ├── utils/                   # Booking rules, emails, backups, stats, deleting accounts, logging
+    └── validation/              # Input rules (zod)
 ```
 
 ## Running locally

@@ -1,6 +1,4 @@
-"use client"
-
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuthStore } from "../store/authStore"
 import { usePageMeta } from "../hooks/usePageMeta"
@@ -14,16 +12,6 @@ const Login = () => {
     password: "",
   })
   const [showPassword, setShowPassword] = useState(false)
-  const [animateForm, setAnimateForm] = useState(true) // form visible immediately, no fade-in delay
-
-  useEffect(() => {
-    // Trigger animation after component mounts
-    const timer = setTimeout(() => {
-      setAnimateForm(true)
-    }, 100)
-
-    return () => clearTimeout(timer)
-  }, [])
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -68,9 +56,7 @@ const Login = () => {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md z-10">
         <div
-          className={`card p-8 shadow-lg transition-all duration-700 ${
-            animateForm ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
+          className="card p-8 shadow-lg transition-all duration-700 opacity-100 translate-y-0"
         >
           {error && (
             <div className="mb-6 p-4 bg-red-100 border border-red-200 text-red-700 rounded-[var(--radius)] flex items-center">

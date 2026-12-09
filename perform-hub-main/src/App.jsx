@@ -1,5 +1,3 @@
-"use client"
-
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom"
 import { lazy, Suspense, useEffect } from "react"
 import Navbar from "./components/Navbar"
@@ -29,20 +27,14 @@ function App() {
   const { checkAuth } = useAuthStore()
 
   useEffect(() => {
-    const token = localStorage.getItem("token")
-    console.log("App mounted, token exists:", !!token)
-
-    // Set up axios interceptor to handle token expiration
+    // A refused login token (expired, or the password changed) re-checks the
+    // session, which logs the person out
     const interceptor = axios.interceptors.response.use(
       (response) => response,
       (error) => {
         if (error.response && (error.response.status === 401 || error.response.status === 403)) {
-          console.log("Authentication error detected in response")
-          // Only redirect to login if we're not already on the login page
           if (window.location.pathname !== "/login" && window.location.pathname !== "/register") {
-            console.log("Redirecting to login page due to auth error")
-            // Instead of immediate redirect, we'll let the component handle it
-            checkAuth() // This will update the auth state
+            checkAuth()
           }
         }
         return Promise.reject(error)
